@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "population": {
+    "label": "Estimated resident population, Australia",
+    "value": 27990860,
+    "unit": "persons",
+    "asAt": "2026-06-30",
+    "asAtTime": "2026-06-30T23:59:59+10:00",
+    "annualGrowth": 389218,
+    "annualGrowthNote": "Change from 30 June 2025 (27,601,642) to 30 June 2026. The live figure on the page projects this growth forward and is an estimate, not an ABS figure.",
+    "definition": "Estimated resident population (ERP), persons, original series.",
+    "source": "ABS, National, state and territory population, June 2026 (released 17 Dec 2026), Table 4, series A2060842F",
+    "sourceUrl": "https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/latest-release",
+    "lastChecked": "2026-12-23",
+    "nextOfficialUpdate": "2027-03-18"
+  },
+  "taxpayers": {
+    "label": "Taxable individuals, Australia (incl. overseas residents lodging Australian returns)",
+    "value": 13239911,
+    "unit": "persons",
+    "asAt": "2023-24 income year",
+    "definition": "Individual tax returns with 'Taxable' status (returns processed by 31 October 2025). This is the latest year the ATO has published.",
+    "source": "ATO, Taxation statistics 2023-24, Individuals Table 2A",
+    "sourceUrl": "https://data.gov.au/data/dataset/taxation-statistics-2023-24",
+    "lastChecked": "2026-12-23"
+  },
+  "states": {
+    "NSW": { "population": 8681330, "taxpayers": 4043818, "gsp": 907428000000 },
+    "VIC": { "population": 7171474, "taxpayers": 3379413, "gsp": 674894000000 },
+    "QLD": { "population": 5761166, "taxpayers": 2701157, "gsp": 562806000000 },
+    "WA":  { "population": 3110163, "taxpayers": 1489910, "gsp": 477711000000 },
+    "SA":  { "population": 1920514, "taxpayers": 896334,  "gsp": 169337000000 },
+    "TAS": { "population": 580797,  "taxpayers": 266894,  "gsp": 47249000000 },
+    "ACT": { "population": 490175,  "taxpayers": 266797,  "gsp": 61823000000 },
+    "NT":  { "population": 270184,  "taxpayers": 114589,  "gsp": 37249000000 }
+  },
+  "stateSources": {
+    "population": { "asAt": "2026-06-30", "source": "ABS, National, state and territory population, June 2026, Table 4 (310104.xlsx)", "sourceUrl": "https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/latest-release", "lastChecked": "2026-12-23" },
+    "taxpayers": { "asAt": "2023-24 income year", "source": "ATO, Taxation statistics 2023-24, Individuals Table 2A (taxable individuals by state of residence)", "sourceUrl": "https://data.gov.au/data/dataset/taxation-statistics-2023-24", "lastChecked": "2026-12-23" },
+    "gsp": { "asAt": "2025-26", "unit": "AUD, current prices", "source": "ABS, Australian National Accounts: State Accounts, 2025-26 (released 18 Nov 2026), Table 1", "sourceUrl": "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-state-accounts/latest-release", "lastChecked": "2026-12-23" }
+  }
+}

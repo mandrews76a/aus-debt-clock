@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "notes": "Federal (Australian Government) figures. Times carry explicit Australian offsets: +11:00 (AEDT) in summer, +10:00 (AEST) in winter. End-of-day figures use 23:59:59 local time.",
+  "figures": {
+    "grossDebtActual": {
+      "label": "Gross debt (latest official actual)",
+      "value": 1008892000000,
+      "unit": "AUD",
+      "asAt": "2026-12-04",
+      "asAtTime": "2026-12-04T23:59:59+11:00",
+      "definition": "Face value of Australian Government Securities (AGS) on issue that are subject to the Treasurer's Direction. This is the amount the government must repay to investors when the securities mature.",
+      "source": "MYEFO 2026-27, Part 4: Debt Statement, Table 4.3 (data: AOFM)",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    "grossDebtForecast": {
+      "label": "Gross debt (official forecast)",
+      "value": 1026000000000,
+      "unit": "AUD",
+      "pctGdp": 33.2,
+      "asAt": "2027-06-30",
+      "asAtTime": "2027-06-30T23:59:59+10:00",
+      "definition": "Forecast face value of AGS on issue subject to the Treasurer's Direction at the end of 2026-27 (33.2% of GDP).",
+      "source": "MYEFO 2026-27, Table 1.2 and Table 4.1",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    "netDebtActual": {
+      "label": "Net debt (latest official actual)",
+      "value": 549969000000,
+      "unit": "AUD",
+      "asAt": "2026-06-30",
+      "asAtTime": "2026-06-30T23:59:59+10:00",
+      "definition": "Interest-bearing liabilities (including AGS at market value) minus selected financial assets: cash and deposits, advances paid, and investments, loans and placements. Australian Government general government sector.",
+      "source": "MYEFO 2026-27, Appendix E, Table E.4 (2025-26 outcome)",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    "netDebtForecast": {
+      "label": "Net debt (official forecast)",
+      "value": 584453000000,
+      "unit": "AUD",
+      "asAt": "2027-06-30",
+      "asAtTime": "2027-06-30T23:59:59+10:00",
+      "definition": "Forecast net debt at the end of 2026-27 (18.9% of GDP). Same definition as the actual figure.",
+      "source": "MYEFO 2026-27, Table 4.7 and Table E.4",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    "interestYearStart": {
+      "label": "Start of 2026-27 financial year",
+      "value": 0,
+      "unit": "AUD",
+      "asAt": "2026-07-01",
+      "asAtTime": "2026-07-01T00:00:00+10:00",
+      "definition": "Interest paid so far in the financial year is zero at its start.",
+      "source": "Financial year convention",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    "interestAgs": {
+      "label": "Interest payments on government securities, 2026-27",
+      "value": 29011000000,
+      "unit": "AUD",
+      "asAt": "2027-06-30",
+      "asAtTime": "2027-06-30T23:59:59+10:00",
+      "period": "2026-27",
+      "definition": "Estimated cash interest payments on Australian Government Securities over the 2026-27 financial year (0.9% of GDP). Updated at MYEFO from the May 2026 Budget estimate.",
+      "source": "MYEFO 2026-27, Part 4: Debt Statement, Table 4.9",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    }
+  },
+  "clocks": {
+    "gross": { "from": "grossDebtActual", "to": "grossDebtForecast" },
+    "net": { "from": "netDebtActual", "to": "netDebtForecast" },
+    "interest": { "from": "interestYearStart", "to": "interestAgs" }
+  },
+  "nextOfficialUpdate": {
+    "label": "2027-28 Budget (May 2027). AOFM publishes securities on issue weekly.",
+    "expected": "2027-05"
+  }
+}

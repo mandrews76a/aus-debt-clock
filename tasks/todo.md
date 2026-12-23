@@ -45,7 +45,14 @@ Questions for you
 - [x] Phase 2: tailwind.js → css/site.css; font name fixed; headline fits 320–1920px; state toggle; amber not green; WCAG AA computed; reduced motion; no per-tick announcements
 - [x] Phase 3: IMF pipeline + validation, monthly PR workflow, compare UI, URL state, members + rank, summary sentence, Compare links, UPDATING.md
 - [x] Tests: 28 unit tests, 20 browser checks passing
-- [ ] Phase 4: waiting for approval
+- [x] Phase 4 approved (23 Dec 2026)
+- [x] 4.1 What does this mean for me? (income share; nothing stored)
+- [x] 4.2 Debt history chart 1970-71 to 2029-30 with GFC, COVID and changes of government
+- [x] 4.3 Interest vs major spending areas (MYEFO Table B.1, same year/source)
+- [x] 4.4 Explainers (figures from data/federal.json facts)
+- [x] 4.5 Download image + Share (Save Snapshot was already removed in phase 2)
+- [x] 4.6 Meta description, social image, favicon, sources.html
+- [x] Shared line chart module (js/linechart.js) used by comparison and history
 
 ## Review
 - Gross clock rate is now ~$952/s (was a fixed $2,790/s); it runs from $1,008.9b (4 Dec 2026) to $1,026b (30 Jun 2027).

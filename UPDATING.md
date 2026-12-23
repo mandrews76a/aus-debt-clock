@@ -27,6 +27,11 @@ No reliable machine-readable source is available. The AOFM website and the ACT a
 | Taxpayers by state | `data/population.json` → `taxpayers`, `states.*.taxpayers` | ATO Taxation statistics, Individuals Table 2A (taxable individuals by state) on data.gov.au | Yearly (around June) |
 | Gross state product | `data/population.json` → `states.*.gsp` | ABS State Accounts, Table 1 (current prices) | Yearly (November) |
 | AUD/USD rate | `data/fx.json` | RBA statistical table F11.1 (FXRUSD) | When the IMF data updates |
+| Explainer facts | `data/federal.json` → `facts` | Budget/MYEFO Debt Statement (non-resident holdings, average term, interest % of GDP) | Each Budget and MYEFO |
+| Debt history | `data/history.json` | Budget/MYEFO historical tables (MYEFO Appendix E, Tables E.4 and E.5) | Each Budget and MYEFO |
+| Spending by function | `data/spending.json` | Budget Paper 1 / MYEFO expenses by function table (MYEFO Appendix B, Table B.1) | Each Budget and MYEFO |
+| Taxable income by state | `data/population.json` → `taxableIncome`, `states.*.taxableIncome` | ATO Taxation statistics, Individuals Table 2A ("Taxable income or loss $") | Yearly (around June) |
+| Social preview image | `og-image.png` | Run `node scripts/make-og-image.mjs` after updating figures | After each update |
 
 ### When the clock stops
 After a forecast's date passes, the clock holds at the forecast and shows "Data needs updating". To restart it, add the new latest actual and the next forecast.

@@ -79,3 +79,50 @@ test('compare: group members include rank for Australia', () => {
   assert.equal(g.auIsMember, false);
   assert.match(g.rankText, /would rank 8th highest of 8/);
 });
+
+// ---------- phase 4 ----------
+import { personalShare } from '../js/personal.js';
+const federal = load('federal');
+const history = load('history');
+const spending = load('spending');
+
+test('personal share matches a hand-worked example', () => {
+  // $100,000 / $1,295,674,406,714 national taxable income = 7.7180e-8
+  //   x $29,011m interest           = $2,239.07
+  //   x $584,453m federal net debt  = $45,108.01
+  // NSW: $100,000 / $417,911,448,036 = 2.39285e-7 x $129,348m = $30,951.05
+  const r = personalShare(100000, 'NSW', { federal, states, pop });
+  assert.ok(Math.abs(r.interest - 2239.07) < 0.01, r.interest);
+  assert.ok(Math.abs(r.federalNetDebt - 45108.01) < 0.01, r.federalNetDebt);
+  assert.ok(Math.abs(r.stateNetDebt - 30951.05) < 0.01, r.stateNetDebt);
+  assert.ok(Math.abs(r.totalNetDebt - (r.federalNetDebt + r.stateNetDebt)) < 1e-6);
+});
+
+test('personal share: unavailable state debt and bad input are handled', () => {
+  const r = personalShare(80000, 'ACT', { federal, states, pop });
+  assert.equal(r.stateNetDebt, null);
+  assert.equal(r.totalNetDebt, null);
+  assert.ok(r.federalNetDebt > 0);
+  assert.ok(personalShare(0, 'NSW', { federal, states, pop }).error);
+  assert.ok(personalShare(NaN, 'NSW', { federal, states, pop }).error);
+});
+
+test('state taxable incomes plus overseas add up to the national total', () => {
+  const sum = Object.values(pop.states).reduce((a, s) => a + s.taxableIncome, 0);
+  assert.equal(sum + 4875311895, pop.taxableIncome.value); // overseas residents: ATO Table 2A
+});
+
+test('history: continuous financial years, estimates flagged, matches MYEFO 2025-26', () => {
+  const ys = history.rows.map((r) => Number(r.year.slice(0, 4)));
+  ys.forEach((y, i) => i && assert.equal(y, ys[i - 1] + 1));
+  const r = history.rows.find((x) => x.year === '2025-26');
+  assert.deepEqual([r.grossPctGdp, r.netPctGdp, r.estimate], [33.1, 18.7, false]);
+  assert.ok(history.rows.filter((x) => x.estimate).every((x) => x.year >= history.estimatesFrom));
+  for (const e of history.events) assert.ok(history.rows.some((x) => x.year === e.year), e.year);
+});
+
+test('spending comparison: one year, one source, interest included and consistent', () => {
+  assert.equal(spending.year, '2026-27');
+  assert.equal(spending.items.filter((i) => i.isInterest).length, 1);
+  assert.ok(spending.items.reduce((a, i) => a + i.value, 0) < spending.totalExpenses);
+});

@@ -34,7 +34,7 @@ try {
     if (errors.length) fail(`${width}px console errors: ${errors.join(' | ')}`);
     const o = await page.evaluate(() => {
       const doc = document.documentElement;
-      const clipped = [...document.querySelectorAll('.clock, .big, .stat-small, .bar, .state-row, h1, h2')]
+      const clipped = [...document.querySelectorAll('.clock, .big, .stat-small, .bar, .state-row, .me-row, h1, h2')]
         .filter((e) => e.scrollWidth > e.clientWidth + 1)
         .map((e) => e.id || e.className);
       return { page: doc.scrollWidth - window.innerWidth, clipped };
@@ -142,6 +142,43 @@ try {
       reached = await page.evaluate(() => document.activeElement?.closest('#state-toggle') != null);
     }
     reached ? pass('state toggle reachable with Tab') : fail('state toggle not reachable with Tab');
+    await ctx.close();
+  }
+
+  // Phase 4: personal share, history, spending, image download, sources page
+  {
+    const { ctx, page, errors } = await open(390, BASE, { acceptDownloads: true });
+    await page.focus('#me-income');
+    await page.keyboard.type('80000');
+    await page.selectOption('#me-state', 'QLD');
+    await page.keyboard.press('Enter');
+    const rows = await page.$$eval('#me-result .me-row strong', (e) => e.map((x) => x.textContent));
+    rows.length === 4 && rows.every((r) => r.startsWith('$')) ? pass('personal share calculates by keyboard') : fail(`personal share: ${rows}`);
+    await page.selectOption('#me-state', 'NT');
+    await page.click('#me-form button');
+    const nt = await page.$$eval('#me-result .me-row strong', (e) => e.map((x) => x.textContent));
+    nt[2] === 'Data unavailable' && nt[3] === 'Data unavailable' ? pass('personal share says unavailable for NT') : fail(`NT: ${nt}`);
+    const hist = await page.evaluate(() => ({ paths: document.querySelectorAll('#history-chart path').length, markers: document.querySelectorAll('#history-chart .marker-num').length, rows: document.querySelectorAll('#history-table tbody tr').length }));
+    hist.paths >= 4 && hist.markers === 9 && hist.rows === 60 ? pass('history chart: lines, 9 events, 60-year table') : fail(`history: ${JSON.stringify(hist)}`);
+    const sp = await page.$$eval('#spending-bars .v', (e) => e.map((x) => parseFloat(x.textContent.replace(/[^0-9.]/g, ''))));
+    sp.length >= 8 && sp.every((v, i) => i === 0 || sp[i - 1] >= v) ? pass('spending bars sorted') : fail(`spending: ${sp}`);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#download-image')]);
+    /\.png$/.test(dl.suggestedFilename()) ? pass('Download image produces a PNG') : fail('download image');
+    const facts = await page.$$eval('[data-fact]', (e) => e.map((x) => x.textContent));
+    facts.every((t) => t && t !== '–' && t !== 'data unavailable') ? pass('explainer facts filled from data') : fail(`facts: ${facts}`);
+    if (errors.length) fail(`phase 4 console errors: ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+  for (const width of [320, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(BASE + 'sources.html');
+    await page.waitForFunction(() => document.querySelectorAll('#tables table').length >= 5);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    !errors.length && over <= 0 ? pass(`sources page at ${width}px: no errors or overflow`) : fail(`sources ${width}px: overflow ${over}, ${errors}`);
     await ctx.close();
   }
 

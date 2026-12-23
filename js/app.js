@@ -2,6 +2,7 @@ import { interpolate, clockFromFigures, parseOffsetTime } from './clock.js';
 import { aud, audWords, int, dateLabel } from './format.js';
 import { stateRows, STATE_MEASURES } from './states.js';
 import { initCompare } from './compare-ui.js';
+import { initExtras } from './extras.js';
 
 const $ = (id) => document.getElementById(id);
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -106,6 +107,7 @@ function tick(state) {
   if (n) $('net-clock').textContent = aud(n.value);
   if (i) $('interest-clock').textContent = aud(i.value);
   if (p) $('pop-clock').textContent = int(p.value);
+  state.latest = { gross: g?.value ?? null, net: n?.value ?? null, perPerson: g && p ? g.value / p.value : null };
   if (g && p) {
     $('per-person').textContent = aud(g.value / p.value);
     $('net-per-person').textContent = n ? aud(n.value / p.value) : 'Data unavailable';
@@ -231,10 +233,15 @@ function sourcesList(federal, statesData, popData, fx, imf) {
 }
 
 // ---------- boot ----------
-const [federal, popData, statesData, fx, imf] = await Promise.all(
-  ['data/federal.json', 'data/population.json', 'data/states.json', 'data/fx.json', 'data/imf.json'].map(loadJson),
+const [federal, popData, statesData, fx, imf, history, spending] = await Promise.all(
+  ['data/federal.json', 'data/population.json', 'data/states.json', 'data/fx.json', 'data/imf.json', 'data/history.json', 'data/spending.json'].map(loadJson),
 );
-startClock(setupFederal(federal, popData));
+const clockState = setupFederal(federal, popData);
+startClock(clockState);
 setupStates(statesData, popData);
 initCompare({ imf, fx, federal });
+initExtras({
+  federal, states: statesData, pop: popData, history, spending, imf, fx,
+  current: () => (clockState ? (tick(clockState), clockState.latest) : {}),
+});
 sourcesList(federal, statesData, popData, fx, imf);

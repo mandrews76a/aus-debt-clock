@@ -19,24 +19,96 @@
     "value": 13239911,
     "unit": "persons",
     "asAt": "2023-24 income year",
-    "definition": "Individual tax returns with 'Taxable' status (returns processed by 31 October 2025). This is the latest year the ATO has published.",
+    "definition": "Individual returns with Taxable status, meaning net tax payable above zero (the ATO counts of Taxable returns and returns with net tax are identical). Returns processed by 31 October 2025; the latest year published.",
     "source": "ATO, Taxation statistics 2023-24, Individuals Table 2A",
     "sourceUrl": "https://data.gov.au/data/dataset/taxation-statistics-2023-24",
     "lastChecked": "2026-12-23"
   },
   "states": {
-    "NSW": { "population": 8681330, "taxpayers": 4043818, "gsp": 907428000000 },
-    "VIC": { "population": 7171474, "taxpayers": 3379413, "gsp": 674894000000 },
-    "QLD": { "population": 5761166, "taxpayers": 2701157, "gsp": 562806000000 },
-    "WA":  { "population": 3110163, "taxpayers": 1489910, "gsp": 477711000000 },
-    "SA":  { "population": 1920514, "taxpayers": 896334,  "gsp": 169337000000 },
-    "TAS": { "population": 580797,  "taxpayers": 266894,  "gsp": 47249000000 },
-    "ACT": { "population": 490175,  "taxpayers": 266797,  "gsp": 61823000000 },
-    "NT":  { "population": 270184,  "taxpayers": 114589,  "gsp": 37249000000 }
+    "NSW": {
+      "population": 8681330,
+      "taxpayers": 4043818,
+      "gsp": 907428000000,
+      "taxableIncome": 417911448036
+    },
+    "VIC": {
+      "population": 7171474,
+      "taxpayers": 3379413,
+      "gsp": 674894000000,
+      "taxableIncome": 325867787475
+    },
+    "QLD": {
+      "population": 5761166,
+      "taxpayers": 2701157,
+      "gsp": 562806000000,
+      "taxableIncome": 253293942978
+    },
+    "WA": {
+      "population": 3110163,
+      "taxpayers": 1489910,
+      "gsp": 477711000000,
+      "taxableIncome": 153581874308
+    },
+    "SA": {
+      "population": 1920514,
+      "taxpayers": 896334,
+      "gsp": 169337000000,
+      "taxableIncome": 78728226056
+    },
+    "TAS": {
+      "population": 580797,
+      "taxpayers": 266894,
+      "gsp": 47249000000,
+      "taxableIncome": 22365826789
+    },
+    "ACT": {
+      "population": 490175,
+      "taxpayers": 266797,
+      "gsp": 61823000000,
+      "taxableIncome": 28303100685
+    },
+    "NT": {
+      "population": 270184,
+      "taxpayers": 114589,
+      "gsp": 37249000000,
+      "taxableIncome": 10746888492
+    }
   },
   "stateSources": {
-    "population": { "asAt": "2026-06-30", "source": "ABS, National, state and territory population, June 2026, Table 4 (310104.xlsx)", "sourceUrl": "https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/latest-release", "lastChecked": "2026-12-23" },
-    "taxpayers": { "asAt": "2023-24 income year", "source": "ATO, Taxation statistics 2023-24, Individuals Table 2A (taxable individuals by state of residence)", "sourceUrl": "https://data.gov.au/data/dataset/taxation-statistics-2023-24", "lastChecked": "2026-12-23" },
-    "gsp": { "asAt": "2025-26", "unit": "AUD, current prices", "source": "ABS, Australian National Accounts: State Accounts, 2025-26 (released 18 Nov 2026), Table 1", "sourceUrl": "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-state-accounts/latest-release", "lastChecked": "2026-12-23" }
+    "population": {
+      "asAt": "2026-06-30",
+      "source": "ABS, National, state and territory population, June 2026, Table 4 (310104.xlsx)",
+      "sourceUrl": "https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/latest-release",
+      "lastChecked": "2026-12-23"
+    },
+    "taxpayers": {
+      "asAt": "2023-24 income year",
+      "source": "ATO, Taxation statistics 2023-24, Individuals Table 2A (taxable individuals by state of residence)",
+      "sourceUrl": "https://data.gov.au/data/dataset/taxation-statistics-2023-24",
+      "lastChecked": "2026-12-23"
+    },
+    "gsp": {
+      "asAt": "2025-26",
+      "unit": "AUD, current prices",
+      "source": "ABS, Australian National Accounts: State Accounts, 2025-26 (released 18 Nov 2026), Table 1",
+      "sourceUrl": "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-state-accounts/latest-release",
+      "lastChecked": "2026-12-23"
+    },
+    "taxableIncome": {
+      "asAt": "2023-24 income year",
+      "source": "ATO, Taxation statistics 2023-24, Individuals Table 2A (taxable income or loss by state of residence)",
+      "sourceUrl": "https://data.gov.au/data/dataset/taxation-statistics-2023-24",
+      "lastChecked": "2026-12-23"
+    }
+  },
+  "taxableIncome": {
+    "label": "Total taxable income of all individuals (incl. overseas residents)",
+    "value": 1295674406714,
+    "unit": "AUD",
+    "asAt": "2023-24 income year",
+    "definition": "Sum of taxable income or loss on all individual returns processed by 31 October 2025.",
+    "source": "ATO, Taxation statistics 2023-24, Individuals Table 2A",
+    "sourceUrl": "https://data.gov.au/data/dataset/taxation-statistics-2023-24",
+    "lastChecked": "2026-12-23"
   }
 }

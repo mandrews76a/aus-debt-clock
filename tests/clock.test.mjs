@@ -50,3 +50,9 @@ test('every figure is fully sourced', () => {
     }
   }
 });
+
+test('explainer facts are fully sourced', () => {
+  for (const [k, f] of Object.entries(federal.facts || {})) {
+    for (const field of ['value', 'unit', 'asAt', 'definition', 'source', 'sourceUrl', 'lastChecked']) assert.ok(f[field] !== undefined && f[field] !== '', `${k}.${field}`);
+  }
+});

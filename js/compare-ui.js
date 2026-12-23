@@ -3,20 +3,15 @@ import {
   barRows, lineSeries, summarySentence, groupMembers, groupNote, defaultYear, yearStatus, formatValue,
   displayName, flag, valueAt,
 } from './compare.js';
-import { pct, aud, dateLabel } from './format.js';
+import { pct, dateLabel } from './format.js';
+import { renderLineChart, onResize } from './linechart.js';
 
 const $ = (id) => document.getElementById(id);
-const SVG = 'http://www.w3.org/2000/svg';
 const COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)'];
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
   Object.assign(e, props);
   e.append(...kids);
-  return e;
-};
-const svg = (tag, attrs = {}) => {
-  const e = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
   return e;
 };
 
@@ -263,18 +258,12 @@ export function initCompare({ imf, fx, federal }) {
     $('compare-source').textContent = `Source: IMF DataMapper, ${imf.release}${measure === 'net' ? ` and ${imf.sources.net.source}` : ''}${measure === 'interest' ? ` and ${imf.sources.interest.source}` : ''}. Figures from ${PROJECTION_FROM} onwards are IMF projections (dashed lines). Data downloaded ${dateLabel(imf.generatedAt)}.`;
   }
 
-  // ----- line chart (SVG) -----
+  // ----- line chart -----
   let lastSeries = null;
-  let resizeTimer = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => lastSeries && renderLines(lastSeries), 150);
-  });
+  onResize(() => lastSeries && renderLines(lastSeries));
   function renderLines(series) {
     lastSeries = series;
-    const box = $('line-chart');
     const { measure } = state;
-    const all = series.flatMap((s) => s.points);
     const legend = $('line-legend');
     legend.replaceChildren(
       ...series.map((s) => {
@@ -290,127 +279,23 @@ export function initCompare({ imf, fx, federal }) {
         return li;
       })(),
     );
-    if (!all.length) {
-      box.replaceChildren(el('p', { className: 'unavailable', textContent: 'Data unavailable for this measure.' }));
-      $('line-table').replaceChildren();
-      return;
-    }
-    // Draw at the container's real width so text stays 12px on phones.
-    const W = Math.max(280, Math.round(box.clientWidth || 720));
-    const H = Math.round(Math.max(240, Math.min(340, W * 0.55)));
-    const m = { l: 48, r: W < 500 ? 84 : 110, t: 12, b: 28 };
-    const years = [...new Set(all.map((p) => p.year))].sort((a, b) => a - b);
-    const x0 = years[0], x1 = years.at(-1);
-    let y0 = Math.min(0, ...all.map((p) => p.value));
-    let y1 = Math.max(...all.map((p) => p.value));
-    const step = niceStep((y1 - y0) / 5);
-    y0 = Math.floor(y0 / step) * step;
-    y1 = Math.ceil(y1 / step) * step || step;
-    const X = (yr) => m.l + ((yr - x0) / Math.max(1, x1 - x0)) * (W - m.l - m.r);
-    const Y = (v) => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
-    const fmtAxis = (v) => (measure === 'perPerson' ? `$${Math.round(v / 1000)}k` : `${v}%`);
-
-    const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Line chart of ${imf.measures[measure].label} from ${x0} to ${x1}. The same data is available as a table below.` });
-    const grid = svg('g', { class: 'grid axis' });
-    for (let v = y0; v <= y1 + 1e-9; v += step) {
-      grid.append(svg('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }));
-      const t = svg('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end' });
-      t.textContent = fmtAxis(+v.toFixed(2));
-      grid.append(t);
-    }
-    const xStep = W < 500 ? 10 : 5;
-    for (let yr = Math.ceil(x0 / xStep) * xStep; yr <= x1; yr += xStep) {
-      const t = svg('text', { x: X(yr), y: H - 8, 'text-anchor': 'middle' });
-      t.textContent = String(yr);
-      grid.append(t);
-    }
-    root.append(grid);
-    if (y0 < 0) root.append(svg('line', { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: 'var(--text-3)' }));
-    // projection boundary
-    if (PROJECTION_FROM > x0 && PROJECTION_FROM <= x1) {
-      root.append(svg('line', { x1: X(PROJECTION_FROM - 1), x2: X(PROJECTION_FROM - 1), y1: m.t, y2: H - m.b, stroke: 'var(--border)', 'stroke-dasharray': '2 4' }));
-    }
-    const labels = [];
-    for (const s of series) {
-      if (!s.points.length) continue;
-      const col = colorOf.get(s.code);
-      const w = s.code === 'AUS' ? 3 : 2;
-      const path = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.year).toFixed(1)},${Y(p.value).toFixed(1)}`).join('');
-      const hist = s.points.filter((p) => !p.projected);
-      const proj = s.points.filter((p) => p.year >= PROJECTION_FROM - 1);
-      if (hist.length) root.append(svg('path', { d: path(hist), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linejoin': 'round' }));
-      if (proj.length > 1) root.append(svg('path', { d: path(proj), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-dasharray': '6 5' }));
-      const last = s.points.at(-1);
-      labels.push({ y: Y(last.value), x: X(last.year), text: s.name.replace(/ \(.*\)$/, ''), col });
-    }
-    // end labels, nudged apart so they do not overlap
-    labels.sort((a, b) => a.y - b.y);
-    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
-    for (const l of labels) {
-      const t = svg('text', { x: l.x + 8, y: l.y + 4, class: 'end-label', fill: l.col, style: `fill:${l.col}` });
-      const maxChars = W < 500 ? 9 : 14;
-      t.textContent = l.text.length > maxChars ? l.text.slice(0, maxChars - 1) + '…' : l.text;
-      root.append(t);
-    }
-    // hover crosshair + tooltip
-    const cross = svg('line', { y1: m.t, y2: H - m.b, stroke: 'var(--text-3)', visibility: 'hidden' });
-    root.append(cross);
-    const hit = svg('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' });
-    root.append(hit);
-    const tip = el('div', { className: 'tooltip', hidden: true });
-    const show = (clientX) => {
-      const r = root.getBoundingClientRect();
-      const sx = ((clientX - r.left) / r.width) * W;
-      const yr = Math.round(x0 + ((sx - m.l) / (W - m.l - m.r)) * (x1 - x0));
-      if (yr < x0 || yr > x1) return;
-      cross.setAttribute('x1', X(yr));
-      cross.setAttribute('x2', X(yr));
-      cross.setAttribute('visibility', 'visible');
-      tip.replaceChildren(el('strong', { textContent: `${yr}${yr >= PROJECTION_FROM ? ' (IMF projection)' : ''}` }));
-      for (const s of series) {
-        const p = s.points.find((q) => q.year === yr);
-        const row = el('div', { className: 'row' });
-        const sw = el('span', { className: 'swatch' });
-        sw.style.background = colorOf.get(s.code);
-        const name = el('span');
-        name.append(sw, s.name.replace(/ \(.*\)$/, ''));
-        row.append(name, el('span', { textContent: p ? formatValue(measure, p.value) : '–' }));
-        tip.append(row);
-      }
-      tip.hidden = false;
-      const px = (X(yr) / W) * r.width;
-      tip.style.left = `${Math.min(Math.max(0, px + 12), r.width - tip.offsetWidth)}px`;
-      tip.style.top = '8px';
-    };
-    hit.addEventListener('pointermove', (e) => show(e.clientX));
-    hit.addEventListener('pointerleave', () => {
-      tip.hidden = true;
-      cross.setAttribute('visibility', 'hidden');
+    renderLineChart($('line-chart'), {
+      series: series.map((s) => ({
+        name: s.name,
+        shortName: s.name.replace(/ \(.*\)$/, ''),
+        color: colorOf.get(s.code),
+        width: s.code === 'AUS' ? 3 : 2,
+        points: s.points.map((p) => ({ x: p.year, label: String(p.year), value: p.value, projected: p.projected })),
+      })),
+      formatY: (v) => (measure === 'perPerson' ? `$${Math.round(v / 1000)}k` : `${v}%`),
+      formatValue: (v) => formatValue(measure, v),
+      projectionFrom: PROJECTION_FROM,
+      projectedNote: 'IMF projection',
+      ariaLabel: `Line chart of ${imf.measures[measure].label} over time. The same data is available as a table below.`,
+      tableEl: $('line-table'),
     });
-    box.replaceChildren(root, tip);
-
-    // table view
-    const table = el('table');
-    const head = el('tr', {}, el('th', { textContent: 'Year' }), ...series.map((s) => el('th', { textContent: s.name.replace(/ \(.*\)$/, '') })));
-    table.append(el('thead', {}, head));
-    const tb = el('tbody');
-    for (const yr of years) {
-      tb.append(
-        el('tr', {},
-          el('td', { textContent: `${yr}${yr >= PROJECTION_FROM ? ' (proj.)' : ''}` }),
-          ...series.map((s) => el('td', { textContent: formatValue(measure, s.points.find((p) => p.year === yr)?.value ?? null) })),
-        ),
-      );
-    }
-    table.append(tb);
-    $('line-table').replaceChildren(table);
   }
 
   render();
 }
 
-function niceStep(raw) {
-  const p = 10 ** Math.floor(Math.log10(raw || 1));
-  const n = raw / p;
-  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
-}

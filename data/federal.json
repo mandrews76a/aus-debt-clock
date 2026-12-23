@@ -72,12 +72,77 @@
     }
   },
   "clocks": {
-    "gross": { "from": "grossDebtActual", "to": "grossDebtForecast" },
-    "net": { "from": "netDebtActual", "to": "netDebtForecast" },
-    "interest": { "from": "interestYearStart", "to": "interestAgs" }
+    "gross": {
+      "from": "grossDebtActual",
+      "to": "grossDebtForecast"
+    },
+    "net": {
+      "from": "netDebtActual",
+      "to": "netDebtForecast"
+    },
+    "interest": {
+      "from": "interestYearStart",
+      "to": "interestAgs"
+    }
   },
   "nextOfficialUpdate": {
     "label": "2027-28 Budget (May 2027). AOFM publishes securities on issue weekly.",
     "expected": "2027-05"
+  },
+  "facts": {
+    "nonResidentShare": {
+      "value": 57,
+      "unit": "%",
+      "asAt": "September quarter 2026",
+      "definition": "Share of Australian Government Securities held by non-residents.",
+      "source": "MYEFO 2026-27, Part 4: Debt Statement, page 100",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    "nonResidentSharePeak": {
+      "value": 76,
+      "unit": "%",
+      "asAt": "2012",
+      "definition": "Approximate historical high of non-resident holdings (\"around 76 per cent\").",
+      "source": "MYEFO 2026-27, Part 4: Debt Statement, page 100",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    "averageTermYears": {
+      "value": 6.6,
+      "unit": "years",
+      "asAt": "2026-12-04",
+      "definition": "Weighted average term to maturity of Treasury Bonds on issue.",
+      "source": "MYEFO 2026-27, Part 4: Debt Statement, page 98",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    "interestPctGdpNow": {
+      "value": 1,
+      "unit": "% of GDP",
+      "asAt": "2026-27",
+      "definition": "Total federal interest payments (cash).",
+      "source": "MYEFO 2026-27, Table 4.9",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    "interestPctGdpLater": {
+      "value": 1.3,
+      "unit": "% of GDP",
+      "asAt": "2029-30",
+      "definition": "Total federal interest payments (cash), estimate.",
+      "source": "MYEFO 2026-27, Table 4.9",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    "grossDebtPeakPctGdp": {
+      "value": 36.3,
+      "unit": "% of GDP",
+      "asAt": "2028-29",
+      "definition": "Gross debt, where it is projected to stabilise.",
+      "source": "MYEFO 2026-27, Table 1.2",
+      "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    }
   }
 }

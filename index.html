@@ -4,6 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Australian Debt Clock</title>
+  <meta name="description" content="A live estimate of Australian government debt based only on official figures, with state comparisons and a fair international comparison using IMF data. Fully sourced and politically neutral.">
+  <meta name="theme-color" content="#020617">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://mandrews76a.github.io/aus-debt-clock/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Australian Debt Clock">
+  <meta property="og:description" content="Live estimate of Australian government debt, based on official figures, with state and international comparisons.">
+  <meta property="og:url" content="https://mandrews76a.github.io/aus-debt-clock/">
+  <meta property="og:image" content="https://mandrews76a.github.io/aus-debt-clock/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Australian Debt Clock: live estimate of federal gross debt">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="fonts/jetbrains-mono.css">
   <link rel="stylesheet" href="css/site.css">
   <script type="module" src="js/app.js"></script>
@@ -48,6 +61,11 @@
           </div>
         </div>
 
+        <div class="btn-row share-row">
+          <button type="button" class="btn" id="download-image">Download image</button>
+          <button type="button" class="btn" id="share-page">Share</button>
+        </div>
+        <p class="small-note" id="share-msg" role="status"></p>
         <p class="explain"><strong>Gross debt</strong> is the face value of all the government bonds and notes it has issued: what it must repay. <strong>Net debt</strong> is gross debt minus certain financial assets the government holds, such as cash, deposits, loans and investments. Between official figures the clock moves in a straight line from the latest official actual to the next official forecast.</p>
       </section>
 
@@ -124,12 +142,93 @@
         <ol class="state-list" id="state-list"></ol>
         <p class="small-note" id="state-sources"></p>
       </section>
+
+      <!-- ===== What does this mean for me? ===== -->
+      <section class="card" id="me" aria-labelledby="me-heading">
+        <h2 id="me-heading">What does this mean for me?</h2>
+        <p class="small-note">An illustrative share of federal interest and of federal and state net debt, based on your income. Calculated in your browser; nothing is stored or sent.</p>
+        <form id="me-form" class="controls" novalidate>
+          <label class="field" for="me-income">Your annual taxable income ($)
+            <input type="text" inputmode="numeric" id="me-income" autocomplete="off" placeholder="e.g. 80000" class="text-input">
+          </label>
+          <label class="field" for="me-state">Your state or territory
+            <select id="me-state"></select>
+          </label>
+          <div><button type="submit" class="btn">Show my share</button></div>
+        </form>
+        <div id="me-result" class="me-result" aria-live="polite"></div>
+        <details>
+          <summary>Assumptions</summary>
+          <ul id="me-assumptions" class="small-list"></ul>
+        </details>
+      </section>
+
+      <!-- ===== History ===== -->
+      <section class="card" aria-labelledby="history-heading">
+        <h2 id="history-heading">Federal debt over time, as a share of the economy</h2>
+        <ul class="legend">
+          <li><span class="swatch" style="background:var(--s1)"></span>Gross debt</li>
+          <li><span class="swatch" style="background:var(--s2)"></span>Net debt</li>
+          <li><span class="dash"></span>Official estimate</li>
+        </ul>
+        <div class="chart-box" id="history-chart"></div>
+        <ol class="small-list history-key" id="history-key" aria-label="Numbered events on the chart"></ol>
+        <details>
+          <summary>Show the chart as a table</summary>
+          <div class="table-wrap" id="history-table"></div>
+        </details>
+        <p class="small-note" id="history-source"></p>
+      </section>
+
+      <!-- ===== Interest vs spending ===== -->
+      <section class="card" aria-labelledby="spending-heading">
+        <h2 id="spending-heading">Interest compared with major federal spending areas</h2>
+        <div class="bars" id="spending-bars"></div>
+        <p class="small-note" id="spending-note"></p>
+      </section>
+
+      <!-- ===== Explainers ===== -->
+      <section class="card" aria-labelledby="explain-heading">
+        <h2 id="explain-heading">Explainers</h2>
+        <details>
+          <summary>Gross debt or net debt: what's the difference?</summary>
+          <p><strong>Gross debt</strong> (forecast <span id="ex-gross">–</span> at 30 June 2027) is the face value of all the bonds and notes the federal government has sold. It is what must eventually be repaid or refinanced.</p>
+          <p><strong>Net debt</strong> (forecast <span id="ex-net">–</span>) starts from the government's interest-bearing liabilities and subtracts certain financial assets it holds: cash and deposits, advances paid, and investments, loans and placements. The gap of about <span id="ex-gap">–</span> is mostly those assets, although the two measures also value bonds differently (gross uses face value, net uses market value).</p>
+          <p>Gross debt shows how much the government owes to lenders. Net debt shows its position once those assets are counted. Neither includes other obligations such as public servants' future superannuation.</p>
+        </details>
+        <details>
+          <summary>Who is owed the money?</summary>
+          <p>The federal government borrows by selling bonds and notes through the Australian Office of Financial Management. Whoever buys them is owed the money and receives the interest.</p>
+          <p>In the <span data-fact="nonResidentShare" data-part="asAt">–</span>, <span data-fact="nonResidentShare">–</span> of these securities were held by investors outside Australia, down from around <span data-fact="nonResidentSharePeak">–</span> in <span data-fact="nonResidentSharePeak" data-part="asAt">–</span>. The rest are held in Australia, for example by banks, superannuation funds and the Reserve Bank of Australia. States borrow separately, mainly through their own state treasury corporations.</p>
+        </details>
+        <details>
+          <summary>Is this level of debt a problem?</summary>
+          <p>Economists disagree. These are the strongest arguments on each side.</p>
+          <h3>Reasons for concern</h3>
+          <ul>
+            <li>Interest is a growing cost. Federal interest payments are estimated to rise from <span data-fact="interestPctGdpNow">–</span> of GDP in <span data-fact="interestPctGdpNow" data-part="asAt">–</span> to <span data-fact="interestPctGdpLater">–</span> in <span data-fact="interestPctGdpLater" data-part="asAt">–</span>. Money spent on interest cannot be spent on services or returned as lower taxes.</li>
+            <li>Gross debt is projected to keep rising as a share of the economy, to <span data-fact="grossDebtPeakPctGdp">–</span> in <span data-fact="grossDebtPeakPctGdp" data-part="asAt">–</span>.</li>
+            <li>Higher debt can leave less room to borrow in the next crisis, as governments did during the global financial crisis and COVID-19.</li>
+            <li>When interest rates rise, maturing debt has to be refinanced at higher cost.</li>
+            <li>Borrowing for day-to-day spending passes the cost to future taxpayers.</li>
+          </ul>
+          <h3>Reasons for less concern</h3>
+          <ul>
+            <li>By international standards Australia's debt is relatively low: <span id="ex-intl">–</span>.</li>
+            <li>The government borrows in its own currency, and its bonds have a weighted average term of <span data-fact="averageTermYears">–</span>, so higher rates feed through gradually.</li>
+            <li>Borrowing can pay for long-lived assets, such as infrastructure, that also benefit future taxpayers.</li>
+            <li>What matters most is debt relative to the size of the economy. If the economy grows faster than the interest bill, that ratio can fall without the debt being repaid.</li>
+            <li>The government holds financial assets against its debt, which is why net debt is much lower than gross debt.</li>
+          </ul>
+        </details>
+      </section>
     </main>
 
     <footer class="site">
       <h2>Sources and method</h2>
       <ul id="source-list"></ul>
       <p>The clocks interpolate in a straight line between two official figures. The rate is calculated from those figures, never set by hand, and the clock stops at the forecast once its date passes. All dates use Australian Eastern time, so every visitor sees the same number.</p>
+      <p><a href="sources.html">Full sources and method</a>: every figure, its definition, date and source.</p>
       <p>This site is independent and politically neutral. It reports official figures without comment. <a href="https://github.com/mandrews76a/aus-debt-clock">Source code and data</a>.</p>
     </footer>
   </div>

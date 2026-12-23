@@ -160,6 +160,18 @@ tr.au td { color: var(--accent); font-weight: 700; }
 .members li { break-inside: avoid; margin-bottom: .2rem; }
 .members li.au { color: var(--accent); font-weight: 700; }
 
+input.text-input { font: inherit; font-size: 1rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: .45rem .9rem; min-height: 44px; width: 100%; }
+.me-result { display: grid; gap: .75rem; margin: 1rem 0; }
+.me-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; border-bottom: 1px solid var(--surface-2); padding-bottom: .5rem; }
+.me-row .big { font-size: 1.25rem; }
+.small-list { font-size: .85rem; color: var(--text-2); padding-left: 1.25rem; margin: .5rem 0; }
+.small-list li { margin-bottom: .25rem; }
+.history-key { columns: 1; }
+@media (min-width: 768px) { .history-key { columns: 2; } }
+.chart-box .marker-num { fill: var(--text-2); font-size: 11px; font-weight: 700; }
+.share-row { justify-content: center; margin-top: 1.25rem; }
+details > p, details > ul, details > h3 { margin-left: .25rem; }
+details h3 { margin-top: 1rem; }
 footer.site { font-size: .85rem; color: var(--text-3); margin-top: 2rem; }
 footer.site h2 { font-size: 1rem; }
 footer.site ul { padding-left: 1.2rem; }
@@ -172,3 +184,4 @@ footer.site ul { padding-left: 1.2rem; }
   .card, .hero { background: #fff; border-color: #999; }
   .clock, .big, .stat-small, h1, h2, h3 { color: #000 !important; }
 }
+td.wrap-cell { white-space: normal; min-width: 14rem; text-align: left; }

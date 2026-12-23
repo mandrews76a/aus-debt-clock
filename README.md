@@ -4,7 +4,7 @@ A static site showing live estimates of Australian government debt, based only o
 
 - `index.html`, `css/`, `js/`, `fonts/`: the site (served by GitHub Pages, no build step)
 - `data/`: every figure, with its source, definition and date checked
-- `scripts/fetch-imf.mjs`: monthly IMF download (run by GitHub Actions)
+- `scripts/fetch-imf.mjs`, `scripts/fetch-money.mjs`: monthly IMF and money supply downloads (run by GitHub Actions)
 - `UPDATING.md`: what to update by hand, where and when
 - `tests/`: `npm test` (unit tests) and `npm run test:browser` (Playwright layout/keyboard checks)
 

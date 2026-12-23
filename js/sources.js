@@ -1,5 +1,6 @@
 // Builds the Sources and Method tables from the same data files the clock uses.
 import { dateLabel, int } from './format.js';
+import { moneyFigureRows, monthLabel } from './money.js';
 
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -33,8 +34,8 @@ function table(title, rows) {
   return [el('h3', { textContent: title }), el('div', { className: 'table-wrap' }, t)];
 }
 
-const [federal, pop, states, fx, imf, history, spending] = await Promise.all(
-  ['federal', 'population', 'states', 'fx', 'imf', 'history', 'spending'].map((f) => load(`data/${f}.json`)),
+const [federal, pop, states, fx, imf, history, spending, money] = await Promise.all(
+  ['federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money'].map((f) => load(`data/${f}.json`)),
 );
 const out = document.getElementById('tables');
 if (federal) {
@@ -66,4 +67,27 @@ if (imf) {
     gl.append(el('li', { textContent: `${e.name} (${methods}): ${e.members.map((c) => imf.entities[c]?.name || c).join(', ')}${e.note ? `. ${e.note}` : ''}` }));
   }
   out.append(gl);
+}
+
+if (money) {
+  out.append(el('h3', { textContent: 'Money supply', id: 'money' }));
+  out.append(el('p', {}, `Downloaded ${dateLabel(money.generatedAt)} by scripts/fetch-money.mjs. All money amounts are stored in millions of each country's own currency. Growth uses each central bank's official rate where one is published. % of GDP divides the month-end total by nominal GDP over the latest four quarters (US and Japanese GDP is published at an annual rate, so it is averaged, not added). Per person uses IMF population estimates (ABS for Australia) and RBA exchange rates on the last trading day of the month.`));
+  const t = el('table');
+  t.append(el('thead', {}, el('tr', {}, ...['Figure', 'Value', 'Month', 'Seasonal adjustment', 'Units', 'Series code', 'Source', 'Retrieved'].map((h) => el('th', { textContent: h })))));
+  const tb = el('tbody');
+  for (const r of moneyFigureRows(money)) {
+    tb.append(el('tr', {},
+      el('td', { className: 'wrap-cell', textContent: r.label }),
+      el('td', { textContent: r.value == null ? 'Data unavailable' : String(r.value) }),
+      el('td', { textContent: /^\d{4}-\d{2}$/.test(r.month) ? monthLabel(r.month) : r.month }),
+      el('td', { className: 'wrap-cell', textContent: r.seasonal }),
+      el('td', { className: 'wrap-cell', textContent: r.units }),
+      el('td', { textContent: r.series }),
+      el('td', { className: 'wrap-cell' }, link(r.source || '', r.url)),
+      el('td', { textContent: r.retrieved ? dateLabel(r.retrieved) + (r.stale ? ' (update failed; last good figure)' : '') : '' })));
+  }
+  t.append(tb);
+  out.append(el('div', { className: 'table-wrap' }, t));
+  out.append(el('p', {}, 'Breaks in the data: ', ...money.breaks.flatMap((b, i) => [i ? ' ' : '', `${monthLabel(b.month)}, ${b.label}: ${b.detail} (${b.source}).`])));
+  out.append(el('p', {}, 'Attribution: ', [...new Set(Object.values(money.countries).filter((c) => c.attribution).map((c) => c.attribution))].join('. '), '. Exchange rates: Source: RBA. GDP: ABS (via RBA), US Bureau of Economic Analysis, Eurostat, Office for National Statistics, Cabinet Office of Japan.'));
 }

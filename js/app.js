@@ -3,6 +3,8 @@ import { aud, audWords, int, dateLabel } from './format.js';
 import { stateRows, STATE_MEASURES } from './states.js';
 import { initCompare } from './compare-ui.js';
 import { initExtras } from './extras.js';
+import { initMoney } from './money-ui.js';
+import { renderAllExplainers } from './explainer.js';
 
 const $ = (id) => document.getElementById(id);
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -212,7 +214,7 @@ function linkTo(s) {
 }
 
 // ---------- sources list ----------
-function sourcesList(federal, statesData, popData, fx, imf) {
+function sourcesList(federal, statesData, popData, fx, imf, money) {
   const ul = $('source-list');
   const add = (text, url, checked) => {
     const li = document.createElement('li');
@@ -231,12 +233,17 @@ function sourcesList(federal, statesData, popData, fx, imf) {
   if (statesData) for (const s of statesData.states) if (s.source) add(`${s.name}: ${s.source}`, s.sourceUrl, s.lastChecked);
   if (fx) add(`${fx.source} (${fx.definition})`, fx.sourceUrl, fx.lastChecked);
   if (imf) add(`IMF DataMapper: ${imf.release}; interest: ${imf.sources.interest.source}`, 'https://www.imf.org/external/datamapper/', imf.generatedAt);
+  if (money) {
+    for (const c of Object.values(money.countries)) if (c.status === 'ok') add(`Money supply, ${c.name} (${c.localName}): ${c.source}`, c.sourceUrl, c.retrieved);
+  }
 }
 
 // ---------- boot ----------
-const [federal, popData, statesData, fx, imf, history, spending] = await Promise.all(
-  ['data/federal.json', 'data/population.json', 'data/states.json', 'data/fx.json', 'data/imf.json', 'data/history.json', 'data/spending.json'].map(loadJson),
+const [federal, popData, statesData, fx, imf, history, spending, money, explainers] = await Promise.all(
+  ['data/federal.json', 'data/population.json', 'data/states.json', 'data/fx.json', 'data/imf.json', 'data/history.json', 'data/spending.json', 'data/money.json', 'data/explainers.json'].map(loadJson),
 );
+const exData = { federal, population: popData, states: statesData };
+if (explainers) renderAllExplainers(document, explainers, exData);
 const clockState = setupFederal(federal, popData);
 startClock(clockState);
 setupStates(statesData, popData);
@@ -245,4 +252,5 @@ initExtras({
   federal, states: statesData, pop: popData, history, spending, imf, fx,
   current: () => (clockState ? (tick(clockState), clockState.latest) : {}),
 });
-sourcesList(federal, statesData, popData, fx, imf);
+if (explainers) initMoney({ money, imf, pop: popData, explainers, data: exData });
+sourcesList(federal, statesData, popData, fx, imf, money);

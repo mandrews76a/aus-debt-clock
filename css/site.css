@@ -185,3 +185,46 @@ footer.site ul { padding-left: 1.2rem; }
   .clock, .big, .stat-small, h1, h2, h3 { color: #000 !important; }
 }
 td.wrap-cell { white-space: normal; min-width: 14rem; text-align: left; }
+
+/* ----- explainers (shared by debt and money figures) ----- */
+.explainer { margin: .75rem auto 0; max-width: 46rem; text-align: left; }
+.ex-short { color: var(--text-2); font-size: .9rem; margin: 0 0 .25rem; }
+.ex-btn { font: inherit; font-size: .85rem; color: var(--focus); background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: .3rem .8rem; min-height: 44px; cursor: pointer; }
+.ex-btn:hover { border-color: var(--text-3); }
+.ex-btn[aria-expanded="true"] { border-color: var(--focus); }
+.ex-btn::after { content: " +"; }
+.ex-btn[aria-expanded="true"]::after { content: " −"; }
+.ex-body { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: .75rem 1rem; margin-top: .5rem; font-size: .9rem; }
+.ex-body dl { margin: 0; }
+.ex-body dt { color: var(--text); font-weight: 700; margin-top: .5rem; }
+.ex-body dt:first-child { margin-top: 0; }
+.ex-body dd { margin: .1rem 0 0; color: var(--text-2); }
+.ex-body q { color: var(--text); }
+.ex-list { display: grid; gap: .75rem; margin: 1rem 0; }
+@media (min-width: 768px) { .ex-list { grid-template-columns: 1fr 1fr; } }
+.ex-item { border: 1px solid var(--surface-2); border-radius: 10px; padding: .75rem; }
+.ex-item h4 { margin: 0; color: var(--text); font-size: .95rem; }
+.ex-item .explainer { margin-top: .25rem; }
+.ex-item.is-selected { border-color: var(--s2); }
+
+/* ----- money supply ----- */
+.money .lead-note { color: var(--text); font-size: 1.05rem; border-left: 3px solid var(--s2); padding: .25rem 0 .25rem .75rem; margin: .5rem 0 1rem; }
+.money-head { text-align: center; margin: 1rem 0; container-type: inline-size; }
+.money-big { font-family: var(--mono); font-weight: 700; color: var(--text); font-size: clamp(2rem, 12cqi, 3.5rem); line-height: 1.1; margin: .25rem 0; font-variant-numeric: tabular-nums; }
+.money .seg button[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 0 0 2px var(--s2); }
+.group-row { margin-top: .5rem; }
+.nest { margin: 1rem 0; }
+.nest-row { display: grid; gap: .75rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .nest-row { grid-template-columns: 2fr 1fr; align-items: start; } }
+.nest .box { border: 2px solid var(--border); border-radius: 10px; padding: .5rem; margin-top: .4rem; background: var(--surface); }
+.nest .box:first-child { margin-top: 0; }
+.nest .box .box { background: var(--surface-2); }
+.nest .box .box .box { background: var(--surface); }
+.nest .box .box .box .box { background: var(--surface-2); }
+.nest .box.base { border-style: dashed; }
+.nest .box.reserves { border-style: dotted; }
+.nest .box.is-selected { border-color: var(--s2); box-shadow: 0 0 0 1px var(--s2); }
+.nest .box-name { display: block; color: var(--text); font-weight: 700; font-size: .9rem; }
+.nest .box-add { display: block; color: var(--text-2); font-size: .8rem; }
+.nest figcaption { font-size: .85rem; color: var(--text-2); margin-top: .5rem; }
+.bar .lbl .method { display: block; color: var(--text-3); font-size: .75rem; font-weight: 400; }

@@ -37,4 +37,4 @@ No reliable machine-readable source is available. The AOFM website and the ACT a
 After a forecast's date passes, the clock holds at the forecast and shows "Data needs updating". To restart it, add the new latest actual and the next forecast.
 
 ### Still to verify (as at 23 Dec 2026)
-- ACT and NT general government net debt for 30 June 2027 (`data/states.json` has `null`). Their Treasury sites blocked automated access.
+- ACT and NT general government net debt for 30 June 2027 were supplied by the site owner from the budget papers on 23 Dec 2026 (`checkedBy` in `data/states.json`), because their Treasury sites block automated access. For NT, use the general government figure, not the non-financial public sector figure ($12.56b), which includes government-owned corporations.

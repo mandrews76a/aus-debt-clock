@@ -157,7 +157,9 @@ try {
     await page.selectOption('#me-state', 'NT');
     await page.click('#me-form button');
     const nt = await page.$$eval('#me-result .me-row strong', (e) => e.map((x) => x.textContent));
-    nt[2] === 'Data unavailable' && nt[3] === 'Data unavailable' ? pass('personal share says unavailable for NT') : fail(`NT: ${nt}`);
+    nt.length === 4 && nt.every((r) => r.startsWith('$')) ? pass('personal share includes NT net debt') : fail(`NT: ${nt}`);
+    const note = await page.textContent('#state-sources');
+    note.includes('ACT figure excludes superannuation-related investments.') ? pass('ACT note shown under states') : fail(`state note: ${note}`);
     const hist = await page.evaluate(() => ({ paths: document.querySelectorAll('#history-chart path').length, markers: document.querySelectorAll('#history-chart .marker-num').length, rows: document.querySelectorAll('#history-table tbody tr').length }));
     hist.paths >= 4 && hist.markers === 9 && hist.rows === 60 ? pass('history chart: lines, 9 events, 60-year table') : fail(`history: ${JSON.stringify(hist)}`);
     const sp = await page.$$eval('#spending-bars .v', (e) => e.map((x) => parseFloat(x.textContent.replace(/[^0-9.]/g, ''))));

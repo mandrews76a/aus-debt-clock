@@ -18,6 +18,19 @@ test('state data: one measure, one date, all eight jurisdictions', () => {
   }
   const qld = states.states.find((s) => s.code === 'QLD');
   assert.equal(qld.netDebt, 51329000000); // not the $147.8b borrowings figure
+  const nt = states.states.find((s) => s.code === 'NT');
+  assert.equal(nt.netDebt, 9944600000); // general government, not the $12.56b non-financial public sector figure
+  assert.equal(states.states.find((s) => s.code === 'ACT').netDebt, 12483400000);
+});
+
+test('a state with no figure is listed last as "Data unavailable"', () => {
+  const partial = { ...states, states: states.states.map((s) => (s.code === 'ACT' ? { ...s, netDebt: null } : s)) };
+  for (const key of Object.keys(STATE_MEASURES)) {
+    const { rows } = stateRows(partial, pop, key);
+    assert.equal(rows.at(-1).code, 'ACT');
+    assert.equal(rows.at(-1).label, 'Data unavailable');
+    assert.equal(rows.at(-1).widthPct, 0);
+  }
 });
 
 for (const key of Object.keys(STATE_MEASURES)) {
@@ -99,7 +112,8 @@ test('personal share matches a hand-worked example', () => {
 });
 
 test('personal share: unavailable state debt and bad input are handled', () => {
-  const r = personalShare(80000, 'ACT', { federal, states, pop });
+  const partial = { ...states, states: states.states.map((s) => (s.code === 'ACT' ? { ...s, netDebt: null } : s)) };
+  const r = personalShare(80000, 'ACT', { federal, states: partial, pop });
   assert.equal(r.stateNetDebt, null);
   assert.equal(r.totalNetDebt, null);
   assert.ok(r.federalNetDebt > 0);

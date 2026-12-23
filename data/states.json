@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "measure": "General government sector net debt",
   "asAt": "2027-06-30",
-  "basis": "One measure and one date for every state and territory: general government sector net debt forecast for 30 June 2027, from each 2026-27 budget. Net debt is borrowings minus cash, deposits, loans and investments the government holds; each budget's exact definition is in its source. Mid-year updates published since may differ slightly.",
+  "basis": "One measure and one date for every state and territory: general government sector net debt for 30 June 2027 as estimated in each 2026-27 budget. These are budget estimates, not actuals. Net debt is borrowings minus cash, deposits, loans and investments the government holds; each budget's exact definition is in its source. Mid-year updates published since may differ slightly.",
   "nextOfficialUpdate": "Each state's 2027-28 budget (mid-2027)",
   "states": [
     {
@@ -53,16 +53,19 @@
       "laterUpdate": "2026-27 Revised Estimates Report (Dec 2026): $8,343.7m"
     },
     {
-      "code": "ACT", "name": "Australian Capital Territory", "netDebt": null, "unit": "AUD", "asAt": "2027-06-30",
-      "definition": null,
-      "source": "ACT 2026-27 Budget Outlook (not yet verified: the ACT Treasury site blocked automated access)",
+      "code": "ACT", "name": "Australian Capital Territory", "netDebt": 12483400000, "unit": "AUD", "asAt": "2027-06-30",
+      "definition": "General government sector net debt, budget estimate. Excludes superannuation-related investments.",
+      "note": "ACT figure excludes superannuation-related investments.",
+      "source": "ACT 2026-27 Budget Outlook, Table 3.8.1 (p. 223) and Table 4.1.2 (p. 236)",
+      "checkedBy": "Site owner, from the budget paper (the ACT Treasury site blocks automated access)",
       "sourceUrl": "https://www.treasury.act.gov.au/__data/assets/pdf_file/0003/3080667/2026-27-Budget-Outlook.pdf",
       "lastChecked": "2026-12-23"
     },
     {
-      "code": "NT", "name": "Northern Territory", "netDebt": null, "unit": "AUD", "asAt": "2027-06-30",
-      "definition": null,
-      "source": "NT 2026-27 Budget Paper No. 2 (not yet verified: the NT Treasury site blocked automated access)",
+      "code": "NT", "name": "Northern Territory", "netDebt": 9944600000, "unit": "AUD", "asAt": "2027-06-30",
+      "definition": "General government sector net debt, budget estimate. Not the $12.56b non-financial public sector figure, which includes government-owned corporations.",
+      "source": "NT 2026-27 Budget Paper No. 2, Chapter 8, general government sector balance sheet (p. 91)",
+      "checkedBy": "Site owner, from the budget paper (the NT Treasury site blocks automated access)",
       "sourceUrl": "https://budget.nt.gov.au/__data/assets/pdf_file/0004/1609744/2026-27-budget-bp2.pdf",
       "lastChecked": "2026-12-23"
     }

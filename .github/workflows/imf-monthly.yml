@@ -1,0 +1,51 @@
+name: Monthly IMF data update
+
+on:
+  schedule:
+    - cron: '0 22 3 * *'   # 3rd of each month, 22:00 UTC (morning of the 4th in Australia)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Fails (and the job goes red) if data is missing or a value moves implausibly.
+      # On failure data/imf.json is left unchanged.
+      - name: Download and validate IMF data
+        run: node scripts/fetch-imf.mjs
+
+      - name: Unit tests
+        run: node --test tests/
+
+      - name: Open a pull request if the data changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- data/imf.json; then
+            echo "No change in IMF data."
+            exit 0
+          fi
+          release=$(node -e "console.log(require('./data/imf.json').release)")
+          branch="data/imf-$(date -u +%Y-%m)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/imf.json
+          git commit -m "Update IMF data ($release)"
+          git push --force origin "$branch"
+          if gh pr view "$branch" >/dev/null 2>&1; then
+            echo "Pull request already open for $branch; updated it."
+          else
+            gh pr create --base main --head "$branch" \
+              --title "Update IMF data ($release)" \
+              --body "Automated monthly IMF DataMapper download. Validation and unit tests passed. Please review the changes to data/imf.json (especially the 2026 check values in tests/imf.test.mjs, which will need updating when the IMF publishes a new World Economic Outlook) before merging."
+          fi

@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "note": "Plain-English explainers. Each has a one-sentence version (short) and an expanded version under 120 words (what, contains, goodFor, notTell, risesFalls and the official definition). officialFrom pulls the definition and source from another data file instead of repeating it here.",
+  "headings": {
+    "what": "What it is",
+    "contains": "What's in it",
+    "goodFor": "What it's good for",
+    "notTell": "What it does not tell you",
+    "risesFalls": "When it rises or falls",
+    "official": "Official definition"
+  },
+  "items": {
+    "au-currency": {
+      "title": "Currency (Australia)",
+      "short": "The notes and coins held by people and businesses, not counting cash held by banks.",
+      "what": "All the cash Australians keep in wallets, tills and safes.",
+      "contains": "The $50 note in your wallet and the coins in a shop's till.",
+      "goodFor": "Showing how much cash people choose to hold.",
+      "notTell": "How much people spend. Most spending now uses cards and bank transfers.",
+      "risesFalls": "It rises when people decide to keep more cash on hand, and falls when they keep less.",
+      "official": { "text": "'Currency' comprises holdings of notes and coins by the private non-bank sector.", "source": "Reserve Bank of Australia, Table D3 notes", "url": "https://www.rba.gov.au/statistics/tables/#money-credit" }
+    },
+    "au-base": {
+      "title": "Money base (Australia)",
+      "short": "Cash plus the money banks keep in their accounts at the Reserve Bank, often called M0.",
+      "what": "The money the Reserve Bank, Australia's central bank, supplies directly. A central bank is the bank for banks and the government.",
+      "contains": "Cash held by the public, plus banks' deposits at the Reserve Bank, called reserves. Banks use reserves to pay each other.",
+      "goodFor": "Seeing what the Reserve Bank's own actions are doing.",
+      "notTell": "How much money households have. Their bank deposits are not in it.",
+      "risesFalls": "It rose sharply in 2020 and 2021, when the Reserve Bank bought government bonds and lent to banks. It falls as those are repaid.",
+      "official": { "text": "'Money base' is defined as holdings of notes and coins by the private sector plus deposits of banks with the Reserve Bank and other Reserve Bank liabilities to the private non-bank sector.", "source": "Reserve Bank of Australia, Table D3 notes", "url": "https://www.rba.gov.au/statistics/tables/#money-credit" }
+    },
+    "au-m1": {
+      "title": "M1 (Australia)",
+      "short": "Money you can spend right now: cash plus everyday transaction accounts.",
+      "what": "The most easily spent money in the economy.",
+      "contains": "Cash, plus the money in the everyday bank account your debit card uses.",
+      "goodFor": "Seeing how much money is ready to spend.",
+      "notTell": "Whether people will spend it. Money can sit in an everyday account for months.",
+      "risesFalls": "It can rise when people move savings into everyday accounts, for example when savings accounts pay little interest. It can fall when they move money back.",
+      "official": { "text": "'M1' is defined as 'Currency' plus 'Transaction deposits with ADIs'. (ADIs are banks, building societies and credit unions.)", "source": "Reserve Bank of Australia, Table D3 notes", "url": "https://www.rba.gov.au/statistics/tables/#money-credit" }
+    },
+    "au-m3": {
+      "title": "M3 (Australia)",
+      "short": "M1 plus all other bank deposits, such as savings accounts and term deposits.",
+      "what": "Australia's measure of all the money people and businesses keep in banks, plus cash.",
+      "contains": "Your everyday account, your savings account and a term deposit, which is money locked away for a set time.",
+      "goodFor": "Tracking the total kept in Australian banks.",
+      "notTell": "It is not the same as M3 in Europe or Japan, so compare with care.",
+      "risesFalls": "It rises mostly when banks lend more, because a new loan creates a new deposit. It grows more slowly when lending slows.",
+      "official": { "text": "'M3' is defined as 'M1' plus all other deposits at ADIs (including negotiable certificates of deposits) from the private non-ADI sector.", "source": "Reserve Bank of Australia, Table D3 notes", "url": "https://www.rba.gov.au/statistics/tables/#money-credit" }
+    },
+    "au-broad": {
+      "title": "Broad money (Australia)",
+      "short": "The widest official count of money in Australia: cash, bank deposits and similar holdings.",
+      "what": "Australia's broadest measure of money.",
+      "contains": "Everything in M3, plus money that people and businesses have lent to some other financial companies that are not banks.",
+      "goodFor": "Giving the fullest picture of how much money exists in Australia.",
+      "notTell": "How much of it will be spent, or what prices will do next.",
+      "risesFalls": "It rises mainly when banks and other lenders lend more. Faster growth means new money is being created faster.",
+      "official": { "text": "'Broad money' is defined as 'M3' plus 'Other borrowings from private sector by AFIs'.", "source": "Reserve Bank of Australia, Table D3 notes", "url": "https://www.rba.gov.au/statistics/tables/#money-credit" }
+    },
+    "m2": {
+      "title": "M2 (in general)",
+      "short": "M1 plus savings that are easy to get at, such as savings accounts and smaller or shorter-term deposits.",
+      "what": "A middle-sized measure of money used by many countries. Australia's Reserve Bank does not publish it.",
+      "contains": "Cash, everyday accounts, savings accounts and short-term deposits.",
+      "goodFor": "Comparing countries that use M2 as their main measure, such as the United States and China.",
+      "notTell": "The same thing everywhere. Each country decides what goes in.",
+      "risesFalls": "It usually rises when banks lend more or people keep more in deposits.",
+      "official": { "text": "M2 (intermediate money) includes M1 plus deposits with an agreed maturity of up to two years …", "source": "European Central Bank (one example: each country's definition differs)", "url": "https://www.ecb.europa.eu/stats/money_credit_banking/monetary_aggregates/html/index.en.html" }
+    },
+    "m3": {
+      "title": "M3 (in general)",
+      "short": "M2-type money plus larger or less easily spent holdings. What's included varies by country.",
+      "what": "A wider measure of money. Australia, the euro area and Japan all publish an M3, but each defines it differently.",
+      "contains": "Usually cash and most deposits, sometimes with larger deposits or short-term investments added.",
+      "goodFor": "Seeing the bigger pool of money that can be turned into spending money quite easily.",
+      "notTell": "The same thing in every country. Always check which country's M3 you are reading.",
+      "risesFalls": "It usually rises when banks lend more.",
+      "official": { "text": "M3 (broad money) includes M2 plus repurchase agreements, money market fund shares/units …", "source": "European Central Bank (one example: each country's definition differs)", "url": "https://www.ecb.europa.eu/stats/money_credit_banking/monetary_aggregates/html/index.en.html" }
+    },
+    "us-m2": {
+      "title": "M2 (United States)",
+      "short": "The main US measure of money: cash, checking and savings accounts, small time deposits and retail money market funds.",
+      "what": "The broad measure of money published by the Federal Reserve, the US central bank.",
+      "contains": "An American's checking account, savings account, a time deposit under $100,000, and a money market fund, which is a low-risk investment fund.",
+      "goodFor": "Tracking money held by American households and businesses.",
+      "notTell": "It leaves out large time deposits, so it is narrower than Australia's broad money.",
+      "risesFalls": "It usually grows when lending grows. Unusually, it rose very fast in 2020 and 2021, then fell in 2022 and 2023.",
+      "official": { "text": "M2 consists of M1 plus (1) small-denomination time deposits … and (2) balances in retail money market funds …", "source": "Federal Reserve Board, H.6 release", "url": "https://www.federalreserve.gov/releases/h6/current/default.htm" }
+    },
+    "ea-m3": {
+      "title": "M3 (euro area)",
+      "short": "The euro area's broad money: cash, deposits up to two years, and some short-term money market holdings.",
+      "what": "The European Central Bank's main measure of money for the 21 countries that use the euro.",
+      "contains": "A family's current and savings accounts, a two-year term deposit, and units in money market funds, which are very low-risk investment funds.",
+      "goodFor": "Watching how much money exists across the whole euro area.",
+      "notTell": "Anything about one country on its own.",
+      "risesFalls": "It mainly rises when banks lend more. The official growth rate leaves out changes that are not real flows of money, such as reclassifications.",
+      "official": { "text": "M3 (broad money) includes M2 plus repurchase agreements, money market fund shares/units …", "source": "European Central Bank, Monetary aggregates", "url": "https://www.ecb.europa.eu/stats/money_credit_banking/monetary_aggregates/html/index.en.html" }
+    },
+    "gb-m4ex": {
+      "title": "M4ex (United Kingdom)",
+      "short": "The UK's broad money measure, leaving out certain financial firms whose deposits mostly reflect money moving around the financial system.",
+      "what": "The Bank of England's measure of broad money held by households, ordinary businesses and most financial firms.",
+      "contains": "A UK family's current and savings accounts, and a company's bank deposits.",
+      "goodFor": "Following money that is used in the everyday economy.",
+      "notTell": "It is not the same as broad money in Australia or M3 in Europe.",
+      "risesFalls": "It rises when UK banks lend more, or when people and firms keep more in deposits.",
+      "official": { "text": "M4 excluding intermediate OFCs (M4ex) is a more economically relevant measure of broad money than the headline measure of M4. (OFCs are other financial corporations.)", "source": "Bank of England, M4ex data notes", "url": "https://www.bankofengland.co.uk/statistics/details/further-details-about-m4-excluding-intermediate-other-financial-corporations-data" }
+    },
+    "jp-m3": {
+      "title": "M3 (Japan)",
+      "short": "Japan's broad money: cash plus deposits at all deposit-taking institutions, including Japan Post Bank.",
+      "what": "The Bank of Japan's main measure of money.",
+      "contains": "Cash, a family's ordinary and time deposits, including at Japan Post Bank, and certificates of deposit, which are large deposits that can be sold.",
+      "goodFor": "Seeing how much money Japanese households and firms hold.",
+      "notTell": "Japan reports the average during each month, not the month-end amount, so it is not exactly comparable.",
+      "risesFalls": "It has grown slowly in recent years. It is large compared with Japan's economy because Japanese households keep much of their savings in deposits.",
+      "official": { "text": "M3 consists of M1, \"quasi-money,\" and \"CDs\" issued by depository institutions.", "source": "Bank of Japan, Guide to Japan's Money Stock Statistics", "url": "https://www.boj.or.jp/en/statistics/outline/exp/exms01.htm" }
+    },
+    "cn-m2": {
+      "title": "M2 (China)",
+      "short": "China's main measure of money, which the People's Bank of China calls 'money and quasi-money'.",
+      "what": "M1 plus 'quasi-money': deposits that are close to cash but not instantly spendable.",
+      "contains": "Cash, and the money people and companies keep in Chinese banks.",
+      "goodFor": "It is one of the main monthly figures China's central bank publishes.",
+      "notTell": "No current figure is shown here, because China's English-language statistics are out of date.",
+      "risesFalls": "It rises mainly when Chinese banks lend more. China widened its M1 definition in January 2025.",
+      "official": { "text": "M2: Money & quasi-money.", "source": "People's Bank of China, Money Supply table", "url": "http://www.pbc.gov.cn/en/3688247/3688975/index.html" }
+    },
+    "ca-m2pp": {
+      "title": "M2++ (Canada)",
+      "short": "Canada's broadest measure of money: deposits, plus some savings bonds and money invested in mutual funds.",
+      "what": "The widest measure of money published by the Bank of Canada, Canada's central bank.",
+      "contains": "Cash, chequing and savings accounts, term deposits, and money put into mutual funds, which are shared investment funds.",
+      "goodFor": "Capturing money that Canadians move between deposits and investment funds.",
+      "notTell": "It includes mutual funds, which most countries leave out, so it is broader than theirs.",
+      "risesFalls": "It rises when Canadians add to deposits or invest more in funds. It counts money put in, not what the funds are worth.",
+      "official": { "text": "M2+(gross) plus Canada Savings Bonds and other retail instruments plus cumulative net contributions to mutual funds other than Canadian dollar money market mutual funds …", "source": "Bank of Canada, Monetary aggregates", "url": "https://www.bankofcanada.ca/rates/indicators/key-variables/monetary-aggregates/" }
+    },
+    "nz-broad": {
+      "title": "Broad money (New Zealand)",
+      "short": "New Zealand's broad money measure, published by the Reserve Bank of New Zealand.",
+      "what": "New Zealand's widest official count of money.",
+      "contains": "Cash, and the money New Zealanders keep in bank accounts and deposits.",
+      "goodFor": "Comparing with Australia's broad money.",
+      "notTell": "No figure is shown here, because the Reserve Bank of New Zealand's website blocks automated downloads.",
+      "risesFalls": "Like other broad measures, it rises mainly when banks lend more.",
+      "official": { "text": "Not shown: the definition could not be checked because the Reserve Bank of New Zealand's website blocks automated access.", "source": "Reserve Bank of New Zealand, Statistics", "url": "https://www.rbnz.govt.nz/statistics" }
+    },
+    "gross-debt": {
+      "title": "Gross debt",
+      "short": "The total face value of the bonds the federal government has sold and must repay.",
+      "what": "What the Australian Government owes people and organisations that lent it money by buying its bonds. A bond is a loan with a set repayment date.",
+      "contains": "A government bond bought by a super fund, a bank or an overseas investor.",
+      "goodFor": "Showing how much must be repaid or refinanced, which means paid off by borrowing again.",
+      "notTell": "What the government owns. No assets are subtracted.",
+      "risesFalls": "It rises when the government borrows to cover a deficit, which is spending more than it collects.",
+      "officialFrom": "federal:grossDebtActual"
+    },
+    "net-debt": {
+      "title": "Net debt",
+      "short": "Gross debt minus certain money and loans the government holds.",
+      "what": "The government's debt after taking off some of its financial assets.",
+      "contains": "Bonds owed, minus things like cash in the bank and loans the government has made.",
+      "goodFor": "Showing the debt position once ready money is counted.",
+      "notTell": "Other obligations, such as public servants' future super.",
+      "risesFalls": "It rises when the government runs a deficit and falls with a surplus.",
+      "officialFrom": "federal:netDebtActual"
+    },
+    "debt-per-person": {
+      "title": "Debt per person",
+      "short": "Federal debt divided by everyone living in Australia, including children.",
+      "what": "A way to make a huge number easier to picture.",
+      "contains": "The live debt figure divided by the estimated population.",
+      "goodFor": "Comparing debt over time as the population grows.",
+      "notTell": "What you personally owe. Nobody receives a bill for this amount.",
+      "risesFalls": "It rises when debt grows faster than the population.",
+      "officialFrom": "population:population"
+    },
+    "debt-per-taxpayer": {
+      "title": "Debt per taxpayer",
+      "short": "Federal debt divided by the number of people who paid income tax.",
+      "what": "Debt spread across people who actually pay income tax.",
+      "contains": "The live debt figure divided by the latest count of taxpayers.",
+      "goodFor": "Relating debt to the people whose taxes fund the budget.",
+      "notTell": "What you owe. Companies and GST also pay for government.",
+      "risesFalls": "It rises when debt grows faster than the number of taxpayers.",
+      "officialFrom": "population:taxpayers"
+    },
+    "interest": {
+      "title": "Interest",
+      "short": "What the government pays lenders each year for the money it has borrowed.",
+      "what": "The cost of the federal government's debt.",
+      "contains": "Interest on government bonds, paid to the investors who hold them.",
+      "goodFor": "Showing how much of the budget goes on debt rather than services.",
+      "notTell": "Interest on state government debt, which is separate.",
+      "risesFalls": "It rises when debt grows or interest rates go up.",
+      "officialFrom": "federal:interestAgs"
+    },
+    "pct-gdp": {
+      "title": "Debt as a % of GDP",
+      "short": "Debt compared with the size of the whole economy.",
+      "what": "Debt divided by GDP, the value of everything produced in Australia in a year.",
+      "contains": "If debt is 50% of GDP, it equals half of what the economy produces in a year.",
+      "goodFor": "Comparing over time and with other countries.",
+      "notTell": "Who holds the debt, or how much it costs.",
+      "risesFalls": "It falls if the economy grows faster than debt.",
+      "officialFrom": "federal:grossDebtForecast"
+    },
+    "state-debt": {
+      "title": "State and territory net debt",
+      "short": "What each state or territory government owes, minus some of its financial assets.",
+      "what": "Debt of state and territory governments, which borrow separately from the federal government.",
+      "contains": "Borrowing for things like hospitals, schools, roads and public transport.",
+      "goodFor": "Comparing states, especially per person or as a share of their economy.",
+      "notTell": "Federal debt. The two should not be added without care.",
+      "risesFalls": "It rises when a state borrows more, for example to build infrastructure.",
+      "officialFrom": "states:basis"
+    }
+  }
+}

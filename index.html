@@ -37,6 +37,7 @@
         <div id="gross-clock" class="clock" aria-hidden="true">–</div>
         <p id="gross-sr" class="visually-hidden"></p>
         <p class="meta" id="gross-meta"></p>
+        <div class="ex-inline" data-explainer="gross-debt"></div>
         <a class="compare-link" href="#compare" data-compare="debt">Compare with other countries (all levels of government)</a>
 
         <div class="divider"></div>
@@ -44,6 +45,7 @@
         <div id="net-clock" class="clock sub" aria-hidden="true">–</div>
         <p id="net-sr" class="visually-hidden"></p>
         <p class="meta" id="net-meta"></p>
+        <div class="ex-inline" data-explainer="net-debt"></div>
         <a class="compare-link" href="#compare" data-compare="net">Compare net debt with other countries (all levels of government)</a>
 
         <div class="divider"></div>
@@ -57,6 +59,7 @@
             <p class="stat-small" id="interest-clock" aria-hidden="true">–</p>
             <p id="interest-sr" class="visually-hidden"></p>
             <p class="small-note" id="interest-meta"></p>
+            <div class="ex-inline" data-explainer="interest"></div>
             <a class="compare-link" href="#compare" data-compare="interest">Compare interest costs (all levels of government)</a>
           </div>
         </div>
@@ -66,7 +69,7 @@
           <button type="button" class="btn" id="share-page">Share</button>
         </div>
         <p class="small-note" id="share-msg" role="status"></p>
-        <p class="explain"><strong>Gross debt</strong> is the face value of all the government bonds and notes it has issued: what it must repay. <strong>Net debt</strong> is gross debt minus certain financial assets the government holds, such as cash, deposits, loans and investments. Between official figures the clock moves in a straight line from the latest official actual to the next official forecast.</p>
+        <p class="explain">Between official figures the clock moves in a straight line from the latest official actual to the next official forecast.</p>
       </section>
 
       <!-- ===== International comparison ===== -->
@@ -118,6 +121,7 @@
           <div class="big" id="per-person">–</div>
           <p class="small-note">Net debt per person: <span id="net-per-person">–</span></p>
           <p class="small-note">Live debt ÷ estimated population (below).</p>
+          <div class="ex-inline" data-explainer="debt-per-person"></div>
           <a class="compare-link" href="#compare" data-compare="perPerson">Compare debt per person (all levels of government)</a>
         </div>
         <div class="card">
@@ -125,6 +129,7 @@
           <div class="big" id="per-taxpayer">–</div>
           <p class="small-note">Net debt per taxpayer: <span id="net-per-taxpayer">–</span></p>
           <p class="small-note" id="taxpayer-meta"></p>
+          <div class="ex-inline" data-explainer="debt-per-taxpayer"></div>
         </div>
         <div class="card">
           <h3>Estimated population</h3>
@@ -138,6 +143,7 @@
       <section class="card" aria-labelledby="state-heading">
         <h2 id="state-heading">State and territory net debt</h2>
         <p class="small-note" id="state-basis"></p>
+        <div class="ex-inline" data-explainer="state-debt"></div>
         <div class="seg" role="group" aria-label="Show state figures as" id="state-toggle"></div>
         <ol class="state-list" id="state-list"></ol>
         <p class="small-note" id="state-sources"></p>
@@ -166,6 +172,7 @@
       <!-- ===== History ===== -->
       <section class="card" aria-labelledby="history-heading">
         <h2 id="history-heading">Federal debt over time, as a share of the economy</h2>
+        <div class="ex-inline" data-explainer="pct-gdp"></div>
         <ul class="legend">
           <li><span class="swatch" style="background:var(--s1)"></span>Gross debt</li>
           <li><span class="swatch" style="background:var(--s2)"></span>Net debt</li>
@@ -221,6 +228,105 @@
             <li>The government holds financial assets against its debt, which is why net debt is much lower than gross debt.</li>
           </ul>
         </details>
+      </section>
+
+      <!-- ===== Money supply (separate from debt) ===== -->
+      <section class="card money" id="money" aria-labelledby="money-heading">
+        <h2 id="money-heading">Money supply</h2>
+        <p class="lead-note">Money supply is not government debt. It measures how much money exists in the economy: mostly bank deposits, plus cash.</p>
+
+        <div class="seg" role="group" aria-label="Choose a measure of money" id="money-measures"></div>
+        <p class="small-note">The Reserve Bank of Australia's main published measures go from M1 straight to M3. It does not publish an M2, so nothing is missing.</p>
+
+        <div class="money-head">
+          <p class="clock-label" id="mh-label"></p>
+          <p class="money-big" id="mh-growth">–</p>
+          <p class="small-note" id="mh-method"></p>
+          <div class="stats-row">
+            <div>
+              <p class="clock-label">As a % of the economy (GDP)</p>
+              <p class="stat-small" id="mh-gdp">–</p>
+            </div>
+            <div>
+              <p class="clock-label">Per person</p>
+              <p class="stat-small" id="mh-person">–</p>
+            </div>
+          </div>
+          <p class="small-note" id="mh-total"></p>
+          <p class="notice" id="mh-stale" role="status" hidden></p>
+        </div>
+        <div class="ex-inline" id="mh-explainer"></div>
+
+        <h3>How the measures fit together</h3>
+        <figure class="nest" aria-labelledby="nest-caption">
+          <div class="nest-row">
+            <div class="box" data-m="broad"><span class="box-name">Broad money</span><span class="box-add">M3 plus money borrowed from people and businesses by some other lenders</span>
+              <div class="box" data-m="m3"><span class="box-name">M3</span><span class="box-add">M1 plus all other bank deposits</span>
+                <div class="box" data-m="m1"><span class="box-name">M1</span><span class="box-add">Currency plus everyday transaction accounts</span>
+                  <div class="box" data-m="currency"><span class="box-name">Currency</span><span class="box-add">Notes and coins</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="box base" data-m="base"><span class="box-name">Money base</span><span class="box-add">Currency plus banks' reserves at the Reserve Bank</span>
+              <div class="box reserves"><span class="box-name">Bank reserves</span><span class="box-add">Not part of M1, M3 or broad money</span></div>
+            </div>
+          </div>
+          <figcaption id="nest-caption">Each measure contains the narrower ones inside it. The money base sits apart: it includes cash, but also the reserves banks keep at the Reserve Bank, which are not counted in M1, M3 or broad money.</figcaption>
+        </figure>
+        <div class="ex-list" id="money-explainers"></div>
+
+        <h3 id="mg-heading">Growth over 12 months, since 2000</h3>
+        <div class="chart-box" id="money-chart"></div>
+        <ol class="small-list" id="money-breaks" aria-label="Breaks in the series, numbered on the chart"></ol>
+        <details>
+          <summary>Show the chart as a table</summary>
+          <div class="table-wrap" id="money-table"></div>
+        </details>
+
+        <h3 id="mc-heading">Compare with other countries</h3>
+        <p class="note">Countries define money differently, so treat this as a guide, not an exact ranking.</p>
+        <p class="small-note">Each country's main broad measure is used, with its local name beside it.</p>
+        <div class="controls">
+          <label class="field" for="mc-measure">Measure
+            <select id="mc-measure"></select>
+          </label>
+        </div>
+        <div class="btn-row" role="group" aria-label="Countries to compare with Australia" id="mc-countries"></div>
+        <div class="btn-row group-row" role="group" aria-label="Groups of countries" id="mc-groups"></div>
+        <p class="summary" id="mc-month" aria-live="polite"></p>
+        <div class="bars" id="mc-bars"></div>
+        <ul class="small-list" id="mc-notes"></ul>
+        <div id="mc-group"></div>
+
+        <h3>What each country's measure means</h3>
+        <div class="ex-list" id="country-explainers"></div>
+        <h3>The Ms in general</h3>
+        <div class="ex-list" id="generic-explainers"></div>
+
+        <h3>Common questions</h3>
+        <details>
+          <summary>Where does money come from?</summary>
+          <p>Most money is created by commercial banks when they make loans. When a bank lends you $30,000 for a car, it does not hand over someone else's savings. It adds $30,000 to your account, and that deposit is new money. When loans are repaid, that money disappears again.</p>
+          <p>The central bank creates cash and the reserves banks use to pay each other. Cash is now a small part of all money.</p>
+        </details>
+        <details>
+          <summary>Does more money always cause inflation?</summary>
+          <p>No. There is no fixed link, especially over a year or two. Inflation means prices rising across the economy.</p>
+          <p>More money can push prices up if people spend it faster than businesses can produce more. But people may simply save it, or businesses may produce more. How fast money changes hands also changes.</p>
+          <p>Over many years, countries with very fast money growth have usually had higher inflation. Economists still disagree about how useful money figures are for predicting it.</p>
+        </details>
+        <details>
+          <summary>Is this the same as government debt?</summary>
+          <p>No. Government debt is what the government owes lenders. Money supply is the money households and businesses hold. The two are never added together on this site.</p>
+          <p>They can be connected. When a commercial bank buys government bonds from a household or business, it pays by adding to the seller's bank account, so money goes up. When a central bank buys bonds, as many did in 2020 and 2021, banks' reserves rise, and if the seller was not a bank, so do deposits.</p>
+        </details>
+        <details>
+          <summary>Why does each country use a different "M"?</summary>
+          <p>Each country decides which kinds of accounts count as money, based on its own banks and savings products. Names such as M1, M2 and M3 are labels, not shared standards. Australia's M3 is not the same as the euro area's M3 or Japan's M3.</p>
+          <p>That is why this site always shows the local name beside each figure, and does not rank countries by a single total.</p>
+        </details>
+
+        <p class="small-note" id="money-source"></p>
       </section>
     </main>
 

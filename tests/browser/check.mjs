@@ -34,7 +34,7 @@ try {
     if (errors.length) fail(`${width}px console errors: ${errors.join(' | ')}`);
     const o = await page.evaluate(() => {
       const doc = document.documentElement;
-      const clipped = [...document.querySelectorAll('.clock, .big, .stat-small, .bar, .state-row, .me-row, h1, h2')]
+      const clipped = [...document.querySelectorAll('.clock, .big, .stat-small, .bar, .state-row, .me-row, .money-big, h1, h2')]
         .filter((e) => e.scrollWidth > e.clientWidth + 1)
         .map((e) => e.id || e.className);
       return { page: doc.scrollWidth - window.innerWidth, clipped };
@@ -181,6 +181,87 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('#tables table').length >= 5);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     !errors.length && over <= 0 ? pass(`sources page at ${width}px: no errors or overflow`) : fail(`sources ${width}px: overflow ${over}, ${errors}`);
+    await ctx.close();
+  }
+
+  // Money supply section and explainers
+  for (const width of [320, 390, 768, 1440]) {
+    const { ctx, page, errors } = await open(width);
+    await page.waitForSelector('#mc-bars .bar');
+    const r = await page.evaluate(() => ({
+      hosts: document.querySelectorAll('.explainer').length,
+      complete: [...document.querySelectorAll('.explainer')].every((e) => e.querySelector('.ex-short')?.textContent && e.querySelector('.ex-btn') && e.querySelectorAll('.ex-body dd').length === 6),
+      missing: document.body.textContent.includes('Explanation unavailable'),
+      head: document.getElementById('mh-growth').textContent,
+      lead: document.querySelector('#money .lead-note').textContent,
+      over: document.documentElement.scrollWidth - window.innerWidth,
+    }));
+    // 7 debt statistics + headline + 5 Australian measures + 7 countries + 2 general (M2, M3)
+    const ok = r.hosts === 22 && r.complete && !r.missing && /%$/.test(r.head) && r.lead.startsWith('Money supply is not government debt.') && r.over <= 0 && !errors.length;
+    ok ? pass(`${width}px money section: ${r.hosts} explainers complete, headline ${r.head}, no overflow or errors`) : fail(`${width}px money: ${JSON.stringify(r)} ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page, errors } = await open(390);
+    await page.waitForSelector('#mc-bars .bar');
+    // Explainer opens and closes by keyboard
+    const btn = page.locator('#mh-explainer .ex-btn');
+    await btn.focus();
+    await page.keyboard.press('Enter');
+    const opened = await page.evaluate(() => {
+      const b = document.querySelector('#mh-explainer .ex-btn');
+      return b.getAttribute('aria-expanded') === 'true' && !document.getElementById(b.getAttribute('aria-controls')).hidden;
+    });
+    await page.keyboard.press('Space');
+    const closed = await page.evaluate(() => document.querySelector('#mh-explainer .ex-btn').getAttribute('aria-expanded') === 'false');
+    opened && closed ? pass('explainer opens with Enter and closes with Space') : fail(`explainer keyboard: opened ${opened} closed ${closed}`);
+    // Measure switch by keyboard, with series breaks for M1
+    await page.locator('#money-measures button[data-m="m1"]').focus();
+    await page.keyboard.press('Enter');
+    const m1 = await page.evaluate(() => ({
+      label: document.getElementById('mh-label').textContent,
+      breaks: document.getElementById('money-breaks').textContent,
+      rows: document.querySelectorAll('#money-table tbody tr').length,
+      selected: document.querySelector('.nest .is-selected')?.dataset.m,
+      url: location.search,
+    }));
+    m1.label.startsWith('M1:') && /Apr 2002/.test(m1.breaks) && /Jul 2019/.test(m1.breaks) && m1.rows > 280 && m1.selected === 'm1' && /mau=m1/.test(m1.url)
+      ? pass('measure switch by keyboard: M1 headline, diagram, chart table and series breaks')
+      : fail(`measure switch: ${JSON.stringify(m1)}`);
+    // Comparison: add Japan, check the common month and an unavailable country
+    const before = await page.locator('#mc-bars .bar').count();
+    await page.click('#mc-countries button[data-code="JP"]');
+    await page.click('#mc-countries button[data-code="CN"]');
+    const cmp = await page.evaluate(() => ({
+      n: document.querySelectorAll('#mc-bars .bar').length,
+      month: document.getElementById('mc-month').textContent,
+      cn: [...document.querySelectorAll('#mc-bars .bar')].find((b) => b.textContent.includes('China'))?.textContent,
+    }));
+    cmp.n === before + 2 && /latest month available for every country/.test(cmp.month) && /Data unavailable/.test(cmp.cn || '')
+      ? pass('comparison: countries toggle, common month shown, China marked "Data unavailable"')
+      : fail(`comparison: ${JSON.stringify(cmp)}`);
+    // Groups: members side by side, no total, euro area once
+    await page.click('#mc-groups button[data-group="G7"]');
+    const g = await page.evaluate(() => ({
+      note: document.querySelector('#mc-group .note')?.textContent || '',
+      rows: [...document.querySelectorAll('#mc-group tbody tr')].map((r) => r.cells[0].textContent),
+    }));
+    /no single G7 money supply figure/.test(g.note) && g.rows.length === 5 && g.rows.filter((n) => n.startsWith('Euro area')).length === 1
+      ? pass('G7 view lists members side by side, euro area once, no combined total')
+      : fail(`G7: ${JSON.stringify(g)}`);
+    await page.selectOption('#mc-measure', 'perPerson');
+    const pp = await page.$$eval('#mc-bars .bar .v', (e) => e.map((x) => x.textContent));
+    pp.filter((v) => v.startsWith('$')).length >= 3 ? pass('per person comparison shows AUD values') : fail(`per person: ${pp}`);
+    if (errors.length) fail(`money console errors: ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+  {
+    // Explainers work by touch (no hover needed)
+    const { ctx, page } = await open(390, BASE, { hasTouch: true, isMobile: true });
+    await page.waitForSelector('[data-explainer="gross-debt"] .ex-btn');
+    await page.tap('[data-explainer="gross-debt"] .ex-btn');
+    const t = await page.getAttribute('[data-explainer="gross-debt"] .ex-btn', 'aria-expanded');
+    t === 'true' ? pass('explainer opens by touch') : fail('explainer did not open by touch');
     await ctx.close();
   }
 

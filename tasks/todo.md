@@ -59,3 +59,23 @@ Questions for you
 - ACT and NT state net debt: supplied by the user from the budget papers on 23 Dec 2026 (sites block automated access), added on branch data/act-nt-net-debt. Not verified: AOFM figures newer than 4 Dec 2026 (site blocks automated access).
 - IMF euro-area aggregate cannot be rebuilt from members (IMF basis differs); the page shows IMF's published value.
 - Browser tests ran with locally extracted NSS/ALSA libraries (no root to install them).
+
+---
+
+# Money supply section (branch feature/money-supply, from main at 2d518fd)
+
+## Plan
+- [x] Check sources for keyless official downloads and reuse terms; confirm every VERIFY item
+- [x] `data/money.json` built by `scripts/fetch-money.mjs` (+ `scripts/lib/money-build.mjs`), amounts in millions of local currency, per-country keep-last-good
+- [x] IMF population series kept in `data/imf.json` for per-person figures (no second IMF download)
+- [x] Extend the monthly workflow (same PR as IMF data; job goes red on any failed source)
+- [x] Section below the debt sections: lead line, measure switch, headline (growth, % GDP, per person, total, month), nested diagram, growth chart since 2000 with breaks
+- [x] Comparison: growth / % GDP / per person AUD, latest common month, local names, groups side by side with no total
+- [x] Shared explainer component (`js/explainer.js`, `data/explainers.json`) for every money measure and every debt statistic; common questions
+- [x] Sources page table, UPDATING.md, README
+- [x] Tests: explainers complete and < 120 words, hand-worked AU and US, units, US M2 Oct 2026, parsers, validation; browser checks at 320/390/768/1440, keyboard, touch
+
+## Review
+- Unit tests 56/56, browser checks 39/39.
+- VERIFY results: BoE LPMVWYW is NOT M4ex (it is the UK estimate of EMU M2); M4ex is RPMB53Q / RPMB56Q (Bankstats A2.2.3). BoJ M3: MAM1XAM3M3MO / MAM1YAM3M3MO via the BoJ API. Canada: M2++ (gross), the only broad measure on the Bank of Canada's key variables page. China: English PBoC table stops at Oct 2025, so unavailable. NZ: RBNZ blocks automated access, so unavailable. Australian M1 break is at April 2002 (redefined July 2019 and revised back to April 2002). China M1 break January 2025 confirmed from the PBoC table note.
+- US M2 is taken from the Federal Reserve's own H.6 download, not FRED, because FRED's terms prohibit storing its data. October 2026 = $23,532.1b (spec said ~$23,532.8b; revised).

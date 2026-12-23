@@ -1,4 +1,4 @@
-name: Monthly IMF data update
+name: Monthly data update (IMF and money supply)
 
 on:
   schedule:
@@ -21,7 +21,17 @@ jobs:
       # Fails (and the job goes red) if data is missing or a value moves implausibly.
       # On failure data/imf.json is left unchanged.
       - name: Download and validate IMF data
+        id: imf
+        continue-on-error: true
         run: node scripts/fetch-imf.mjs
+
+      # Each country is updated separately. A country whose source fails keeps its
+      # last good figures (marked stale with the date); the step then fails so the
+      # job goes red, but the other countries' updates still reach the pull request.
+      - name: Download and validate money supply data
+        id: money
+        continue-on-error: true
+        run: node scripts/fetch-money.mjs
 
       - name: Unit tests
         run: node --test tests/
@@ -29,23 +39,36 @@ jobs:
       - name: Open a pull request if the data changed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMF_OUTCOME: ${{ steps.imf.outcome }}
+          MONEY_OUTCOME: ${{ steps.money.outcome }}
         run: |
-          if git diff --quiet -- data/imf.json; then
-            echo "No change in IMF data."
+          if git diff --quiet -- data/imf.json data/money.json; then
+            echo "No change in IMF or money supply data."
             exit 0
           fi
           release=$(node -e "console.log(require('./data/imf.json').release)")
-          branch="data/imf-$(date -u +%Y-%m)"
+          month=$(date -u +%Y-%m)
+          branch="data/update-$month"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add data/imf.json
-          git commit -m "Update IMF data ($release)"
+          git add data/imf.json data/money.json
+          git commit -m "Monthly data update ($month)"
           git push --force origin "$branch"
+          body="Automated monthly download. Validation and unit tests passed for the files included.
+
+          - IMF DataMapper ($release): step result $IMF_OUTCOME. If the IMF has published a new World Economic Outlook, update the check values in tests/imf.test.mjs.
+          - Money supply: step result $MONEY_OUTCOME. If this is 'failure', some countries kept their last good figures; see the workflow log for which and why.
+
+          Please review the changes before merging."
           if gh pr view "$branch" >/dev/null 2>&1; then
             echo "Pull request already open for $branch; updated it."
           else
-            gh pr create --base main --head "$branch" \
-              --title "Update IMF data ($release)" \
-              --body "Automated monthly IMF DataMapper download. Validation and unit tests passed. Please review the changes to data/imf.json (especially the 2026 check values in tests/imf.test.mjs, which will need updating when the IMF publishes a new World Economic Outlook) before merging."
+            gh pr create --base main --head "$branch" --title "Monthly data update ($month)" --body "$body"
           fi
+
+      - name: Fail the job if any download failed
+        if: steps.imf.outcome == 'failure' || steps.money.outcome == 'failure'
+        run: |
+          echo "IMF: ${{ steps.imf.outcome }}, money supply: ${{ steps.money.outcome }}. See the steps above."
+          exit 1

@@ -100,9 +100,11 @@ export function buildDataset(raw, { lastYear, iso2 = {}, generatedAt }) {
     entities[c] = { name: raw.countries[c].label, type: 'country', iso2: iso2[c] || null };
   }
 
-  const series = { debt: {}, net: {}, interest: {}, balance: {}, perPersonUsd: {} };
+  const series = { debt: {}, net: {}, interest: {}, balance: {}, perPersonUsd: {}, population: {} };
   for (const c of countryCodes) {
     for (const m of ['debt', 'net', 'interest', 'balance']) series[m][c] = seriesFor(V(m), c, years);
+    // Population in millions (used by the money supply section for per-person figures).
+    series.population[c] = seriesFor(pop, c, years);
     const pc = seriesFor(V('gdppc'), c, years);
     series.perPersonUsd[c] = years.map((_, i) =>
       series.debt[c][i] != null && pc[i] != null ? round((series.debt[c][i] / 100) * pc[i], 0) : null,
@@ -205,6 +207,7 @@ export const PLAUSIBLE_RANGE = {
   interest: [-1, 30],
   balance: [-200, 200],
   perPersonUsd: [-500000, 1000000],
+  population: [0, 2000], // millions
 };
 
 // Largest allowed move in one value between the previous and new dataset.

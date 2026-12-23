@@ -27,6 +27,8 @@ function niceStep(raw) {
  *   markers?: [{ x, n, label }]   numbered vertical markers
  *   tableEl?: element to receive a table version
  *   projectedNote?: text appended to projected labels in tooltip/table
+ *   xHeading?: first column heading of the table view (default 'Year')
+ *   x may be fractional (e.g. 2026.833 for November 2026); axis ticks stay on whole years.
  * }
  */
 export function renderLineChart(box, opts) {
@@ -141,7 +143,7 @@ export function renderLineChart(box, opts) {
 
   if (opts.tableEl) {
     const table = el('table');
-    table.append(el('thead', {}, el('tr', {}, el('th', { textContent: 'Year' }), ...series.map((s) => el('th', { textContent: s.shortName || s.name })))));
+    table.append(el('thead', {}, el('tr', {}, el('th', { textContent: opts.xHeading || 'Year' }), ...series.map((s) => el('th', { textContent: s.shortName || s.name })))));
     const tb = el('tbody');
     for (const x of xs) {
       const any = series.map((s) => pointAt(s, x)).find(Boolean);

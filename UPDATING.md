@@ -12,6 +12,32 @@ Each figure needs: `value`, `unit`, `asAt` (and `asAtTime` with an explicit `+10
 - One-off setting: in GitHub, Settings → Actions → General, tick **"Allow GitHub Actions to create and approve pull requests"**.
 - When the IMF publishes a new World Economic Outlook (April and October), the exact check values in the tests are skipped automatically. Look over the new numbers before merging, then update `CHECKED_RELEASE` and the values in `tests/imf.test.mjs`.
 
+## Automated: money supply (`data/money.json`)
+- The same monthly Action runs `node scripts/fetch-money.mjs` and puts any change in the same pull request as the IMF data.
+- Every amount is stored in **millions of the country's own currency**. The script converts each source's unit and checks it (RBA publishes $ billion, the Fed $ billion, the Bank of Japan 100 million yen, the others millions).
+- Each country is updated separately. If a source fails, or its numbers fail a check (unit error, implausible growth, a revision over 5%, data more than 6 months old), that country **keeps its last good figures**. They are marked stale and the page shows their month. The job then goes red so you notice. Limits are in `scripts/lib/money-build.mjs`.
+- If Node cannot reach a server, the script tries `curl` once before giving up.
+
+| Country | Measure | Money source (series) | GDP source |
+|---|---|---|---|
+| Australia | Currency, Money base, M1, M3, Broad money | RBA Table D3 (DMACS, DMAMMB, DMAM1S, DMAM3S, DMABMS); official growth for M3 and broad money from Table D1 (DGFAM312, DGFABM12) | RBA Table H1, GGDPECCPGDP ($ million per quarter: summed) |
+| United States | M2 | Federal Reserve H.6 Data Download Program, H6/H6_M2/M2.M (the same data as FRED M2SL; FRED's terms do not allow storing its data, so the Fed's own download is used) | BEA NIPA flat file, A191RC (annual rate: averaged) |
+| Euro area | M3 | ECB BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E; official growth BSI.M.U2.Y.V.M30.X.I.U2.2300.Z01.A | Eurostat namq_10_gdp, EA21, current prices, seasonally adjusted (summed) |
+| United Kingdom | M4ex | Bank of England RPMB53Q (level), RPMB56Q (official 12-month growth) | ONS YBHA (£ million per quarter: summed) |
+| Japan | M3 | Bank of Japan API, MAM1XAM3M3MO (level), MAM1YAM3M3MO (official growth) | Cabinet Office (ESRI) latest quarterly release, nominal seasonally adjusted at annual rate (averaged); the script finds the newest release from the ESRI index page |
+| Canada | M2++ (gross) | Bank of Canada Valet, V41552801 | Not available: Statistics Canada blocks automated downloads |
+| China | M2 | Not available: the PBoC's English Money Supply table stops at October 2025 | – |
+| New Zealand | Broad money | Not available: the RBNZ website blocks automated downloads | – |
+
+Exchange rates for "per person in AUD" come from RBA Table F11.1 (last trading day of each month). Population comes from the IMF data (`population` series in `data/imf.json`) and, for Australia, `data/population.json`.
+
+To add China, New Zealand or Canada's GDP later, add a builder in `scripts/fetch-money.mjs`, check the units against the source, and remove the entry from `UNAVAILABLE` (or the `gdpUnavailable` note).
+
+Series breaks shown on charts are listed in `BREAKS` in `scripts/fetch-money.mjs`. Check each against the source's own notes before adding one.
+
+## Explainers (`data/explainers.json`)
+Every figure on the page has a one-sentence explainer and an expanded one (under 120 words). The tests fail if one is missing or too long. Debt explainers take their official definition from the data files (`officialFrom`), so update the definition there, not here. Keep the wording at about a reading age of 12, with no predictions, advice or opinion.
+
 ## Manual: AOFM and budget figures
 No reliable machine-readable source is available. The AOFM website and the ACT and NT Treasury sites block automated downloads, and budget papers are PDFs. Update these by hand.
 

@@ -5,25 +5,25 @@ import { audShort, aud, pct } from './format.js';
 export const STATE_MEASURES = {
   total: {
     label: 'Total',
-    heading: 'State and territory net debt, 30 June 2027 (forecast)',
+    heading: 'State and territory net debt, 30 June 2027 (budget estimate)',
     value: (s) => s.netDebt,
     format: (v) => audShort(v),
   },
   perPerson: {
     label: 'Per person',
-    heading: 'State and territory net debt per person, 30 June 2027 (forecast)',
+    heading: 'State and territory net debt per person, 30 June 2027 (budget estimate)',
     value: (s) => s.netDebt / s.population,
     format: (v) => aud(v),
   },
   perTaxpayer: {
     label: 'Per taxpayer',
-    heading: 'State and territory net debt per taxpayer, 30 June 2027 (forecast)',
+    heading: 'State and territory net debt per taxpayer, 30 June 2027 (budget estimate)',
     value: (s) => s.netDebt / s.taxpayers,
     format: (v) => aud(v),
   },
   pctEconomy: {
     label: '% of state economy',
-    heading: 'State and territory net debt (30 June 2027 forecast) as % of the state economy (2025-26 gross state product, latest ABS)',
+    heading: 'State and territory net debt (30 June 2027 budget estimate) as % of the state economy (2025-26 gross state product, latest ABS)',
     value: (s) => (s.netDebt / s.gsp) * 100,
     format: (v) => pct(v),
   },

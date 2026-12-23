@@ -192,13 +192,14 @@ function setupStates(statesData, popData) {
   const S = popData.stateSources;
   $('state-sources').innerHTML = '';
   $('state-sources').append(
-    'Net debt: each state and territory budget (sources below). Population: ',
+    'Net debt: budget estimates from each state and territory budget (sources below). Population: ',
     linkTo(S.population),
     `, ${dateLabel(S.population.asAt)}. Taxpayers: `,
     linkTo(S.taxpayers),
     ` (taxable individuals, ${S.taxpayers.asAt}). State economy: `,
     linkTo(S.gsp),
     ` (gross state product, ${S.gsp.asAt}, the latest available).`,
+    ...statesData.states.filter((s) => s.note && s.netDebt != null).map((s) => ` ${s.note}`),
   );
 }
 

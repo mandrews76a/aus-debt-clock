@@ -56,6 +56,6 @@ Questions for you
 
 ## Review
 - Gross clock rate is now ~$952/s (was a fixed $2,790/s); it runs from $1,008.9b (4 Dec 2026) to $1,026b (30 Jun 2027).
-- Not verified: ACT and NT state net debt (sites block automated access); AOFM figures newer than 4 Dec 2026 (site blocks automated access).
+- ACT and NT state net debt: supplied by the user from the budget papers on 23 Dec 2026 (sites block automated access), added on branch data/act-nt-net-debt. Not verified: AOFM figures newer than 4 Dec 2026 (site blocks automated access).
 - IMF euro-area aggregate cannot be rebuilt from members (IMF basis differs); the page shows IMF's published value.
 - Browser tests ran with locally extracted NSS/ALSA libraries (no root to install them).

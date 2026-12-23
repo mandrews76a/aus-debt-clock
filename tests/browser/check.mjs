@@ -1,0 +1,204 @@
+// Browser checks: console errors, layout overflow, state toggle, compare section, keyboard use.
+// Usage: node tests/browser/check.mjs [--shots]   (screenshots go to ./screenshots/)
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import { serve } from '../../scripts/serve.mjs';
+
+const shots = process.argv.includes('--shots');
+const server = await serve(8765);
+const BASE = 'http://127.0.0.1:8765/';
+const browser = await chromium.launch();
+const failures = [];
+const fail = (m) => {
+  failures.push(m);
+  console.error('FAIL ' + m);
+};
+const pass = (m) => console.log('ok   ' + m);
+
+async function open(width, url = BASE, opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, ...opts });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(url);
+  await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
+  await page.waitForTimeout(300);
+  return { ctx, page, errors };
+}
+
+try {
+  if (shots) fs.mkdirSync('screenshots', { recursive: true });
+  for (const width of [320, 390, 768, 1440, 1920]) {
+    const { ctx, page, errors } = await open(width);
+    if (errors.length) fail(`${width}px console errors: ${errors.join(' | ')}`);
+    const o = await page.evaluate(() => {
+      const doc = document.documentElement;
+      const clipped = [...document.querySelectorAll('.clock, .big, .stat-small, .bar, .state-row, .me-row, h1, h2')]
+        .filter((e) => e.scrollWidth > e.clientWidth + 1)
+        .map((e) => e.id || e.className);
+      return { page: doc.scrollWidth - window.innerWidth, clipped };
+    });
+    if (o.page > 0) fail(`${width}px page scrolls sideways by ${o.page}px`);
+    else if (o.clipped.length) fail(`${width}px clipped: ${o.clipped.join(', ')}`);
+    else pass(`${width}px no overflow or clipping`);
+    if (shots && (width === 390 || width === 1440)) await page.screenshot({ path: `screenshots/${width}.png`, fullPage: true });
+    await ctx.close();
+  }
+
+  // Headline fits at its widest plausible value
+  {
+    const { ctx, page } = await open(320);
+    const fits = await page.evaluate(() => {
+      const c = document.getElementById('gross-clock');
+      c.textContent = '$9,999,999,999,999';
+      return c.scrollWidth <= c.clientWidth;
+    });
+    fits ? pass('headline fits a 13-digit value at 320px') : fail('headline overflows with a 13-digit value at 320px');
+    await ctx.close();
+  }
+
+  // State toggle: heading, values and order follow the selection
+  {
+    const { ctx, page } = await open(1440);
+    for (const label of ['Total', 'Per person', 'Per taxpayer', '% of state economy']) {
+      await page.getByRole('button', { name: label, exact: true }).click();
+      const r = await page.evaluate(() => ({
+        heading: document.getElementById('state-heading').textContent,
+        vals: [...document.querySelectorAll('#state-list .val')].map((v) => v.textContent),
+        widths: [...document.querySelectorAll('#state-list .fill')].map((f) => parseFloat(f.style.width)),
+        pressed: document.querySelector('#state-toggle [aria-pressed="true"]')?.textContent,
+      }));
+      const nums = r.vals.filter((v) => v !== 'Data unavailable').map((v) => parseFloat(v.replace(/[^0-9.-]/g, '')));
+      const sorted = nums.every((n, i) => i === 0 || nums[i - 1] >= n);
+      const widthsSorted = r.widths.every((w, i) => i === 0 || r.widths[i - 1] >= w);
+      const headingOk = { Total: /net debt, 30 June/, 'Per person': /per person/, 'Per taxpayer': /per taxpayer/, '% of state economy': /% of the state economy/ }[label].test(r.heading);
+      const unitOk = label === '% of state economy' ? nums.length === 0 || r.vals.some((v) => v.endsWith('%')) : true;
+      if (r.pressed === label && sorted && widthsSorted && headingOk && unitOk) pass(`state toggle "${label}"`);
+      else fail(`state toggle "${label}": ${JSON.stringify(r)}`);
+    }
+    await ctx.close();
+  }
+
+  // Compare: presets, limit of 5, URL state, compare links, members
+  {
+    const { ctx, page, errors } = await open(1440, BASE + '?cmp=');
+    const presets = ['G7', 'G20', 'EU', 'Euro area', 'Advanced economies', 'World', 'USA', 'UK', 'New Zealand', 'Canada', 'Japan'];
+    const measures = await page.$$eval('#measure-select option', (o) => o.map((x) => x.value));
+    for (const p of presets) {
+      await page.goto(BASE + '?cmp=');
+      await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
+      await page.getByRole('button', { name: p, exact: true }).click();
+      for (const m of measures) {
+        await page.selectOption('#measure-select', m);
+        const t = await page.evaluate(() => ({
+          summary: document.getElementById('compare-summary').textContent,
+          bars: [...document.querySelectorAll('#compare-bars .v')].map((v) => v.textContent),
+        }));
+        const ok = t.bars.length === 2 && t.bars.every((b) => b.length > 0) && t.summary.startsWith('In ');
+        if (!ok) fail(`compare ${p}/${m}: ${JSON.stringify(t)}`);
+      }
+    }
+    pass(`every preset x measure renders a value or "No data"`);
+    await page.goto(BASE + '?cmp=');
+    await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
+    for (const p of presets.slice(0, 6)) await page.getByRole('button', { name: p, exact: true }).click();
+    const err = await page.textContent('#compare-error');
+    const chips = await page.$$eval('#chips li', (l) => l.length);
+    err.includes('up to 5') && chips === 6 ? pass('selection is capped at 5 plus Australia') : fail(`cap: chips=${chips} err="${err}"`);
+    const url = page.url();
+    const { page: p2, ctx: c2 } = await open(1440, url);
+    const chips2 = await p2.$$eval('#chips li', (l) => l.length);
+    chips2 === 6 ? pass('selection restored from shared URL') : fail(`URL restore gave ${chips2} chips`);
+    await c2.close();
+    // compare link sets the measure
+    await page.click('[data-compare="perPerson"]');
+    (await page.inputValue('#measure-select')) === 'perPerson' ? pass('"Compare" link opens the right measure') : fail('compare link');
+    // members + rank
+    await page.goto(BASE + '?cmp=ADVEC&m=debt');
+    await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
+    await page.getByText('Show members of Advanced economies').click();
+    const rank = await page.textContent('#members-area');
+    /Australia ranks \d+(st|nd|rd|th) highest of \d+/.test(rank) ? pass('group members list shows Australia\'s rank') : fail('members rank missing');
+    if (errors.length) fail(`compare console errors: ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+
+  // Keyboard: reach and use the controls without a mouse
+  {
+    const { ctx, page } = await open(1440, BASE + '?cmp=');
+    await page.focus('#country-input');
+    await page.keyboard.type('new zea');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    const chips = await page.$$eval('#chips li', (l) => l.map((x) => x.textContent));
+    chips.some((c) => c.includes('New Zealand')) ? pass('country picker works by keyboard') : fail(`keyboard picker: ${chips}`);
+    await page.focus('#presets button');
+    await page.keyboard.press('Enter');
+    (await page.getAttribute('#presets button', 'aria-pressed')) === 'true' ? pass('preset buttons work by keyboard') : fail('preset keyboard');
+    let reached = false;
+    for (let i = 0; i < 80 && !reached; i++) {
+      await page.keyboard.press('Tab');
+      reached = await page.evaluate(() => document.activeElement?.closest('#state-toggle') != null);
+    }
+    reached ? pass('state toggle reachable with Tab') : fail('state toggle not reachable with Tab');
+    await ctx.close();
+  }
+
+  // Phase 4: personal share, history, spending, image download, sources page
+  {
+    const { ctx, page, errors } = await open(390, BASE, { acceptDownloads: true });
+    await page.focus('#me-income');
+    await page.keyboard.type('80000');
+    await page.selectOption('#me-state', 'QLD');
+    await page.keyboard.press('Enter');
+    const rows = await page.$$eval('#me-result .me-row strong', (e) => e.map((x) => x.textContent));
+    rows.length === 4 && rows.every((r) => r.startsWith('$')) ? pass('personal share calculates by keyboard') : fail(`personal share: ${rows}`);
+    await page.selectOption('#me-state', 'NT');
+    await page.click('#me-form button');
+    const nt = await page.$$eval('#me-result .me-row strong', (e) => e.map((x) => x.textContent));
+    nt[2] === 'Data unavailable' && nt[3] === 'Data unavailable' ? pass('personal share says unavailable for NT') : fail(`NT: ${nt}`);
+    const hist = await page.evaluate(() => ({ paths: document.querySelectorAll('#history-chart path').length, markers: document.querySelectorAll('#history-chart .marker-num').length, rows: document.querySelectorAll('#history-table tbody tr').length }));
+    hist.paths >= 4 && hist.markers === 9 && hist.rows === 60 ? pass('history chart: lines, 9 events, 60-year table') : fail(`history: ${JSON.stringify(hist)}`);
+    const sp = await page.$$eval('#spending-bars .v', (e) => e.map((x) => parseFloat(x.textContent.replace(/[^0-9.]/g, ''))));
+    sp.length >= 8 && sp.every((v, i) => i === 0 || sp[i - 1] >= v) ? pass('spending bars sorted') : fail(`spending: ${sp}`);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#download-image')]);
+    /\.png$/.test(dl.suggestedFilename()) ? pass('Download image produces a PNG') : fail('download image');
+    const facts = await page.$$eval('[data-fact]', (e) => e.map((x) => x.textContent));
+    facts.every((t) => t && t !== '–' && t !== 'data unavailable') ? pass('explainer facts filled from data') : fail(`facts: ${facts}`);
+    if (errors.length) fail(`phase 4 console errors: ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+  for (const width of [320, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(BASE + 'sources.html');
+    await page.waitForFunction(() => document.querySelectorAll('#tables table').length >= 5);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    !errors.length && over <= 0 ? pass(`sources page at ${width}px: no errors or overflow`) : fail(`sources ${width}px: overflow ${over}, ${errors}`);
+    await ctx.close();
+  }
+
+  // Reduced motion: the clock does not tick ten times a second
+  {
+    const { ctx, page } = await open(1440, BASE, { reducedMotion: 'reduce' });
+    const a = await page.textContent('#gross-clock');
+    await page.waitForTimeout(1500);
+    const b = await page.textContent('#gross-clock');
+    a === b ? pass('reduced motion: clock does not animate') : fail('reduced motion: clock still ticking');
+    const live = await page.$$eval('[aria-live]', (els) => els.map((e) => e.id));
+    !live.some((id) => /clock/.test(id)) ? pass('no live region on ticking numbers') : fail(`live regions: ${live}`);
+    await ctx.close();
+  }
+} finally {
+  await browser.close();
+  server.close();
+}
+if (failures.length) {
+  console.error(`\n${failures.length} browser check(s) failed`);
+  process.exit(1);
+}
+console.log('\nAll browser checks passed');

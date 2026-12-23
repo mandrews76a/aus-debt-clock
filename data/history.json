@@ -1,0 +1,429 @@
+{
+ "schemaVersion": 1,
+ "title": "Australian Government debt as a share of GDP, 1970-71 to 2029-30",
+ "series": {
+  "gross": {
+   "label": "Gross debt (face value of all government securities on issue)",
+   "definition": "Total face value of Australian Government Securities on issue at 30 June, as % of GDP. Includes a small amount held on behalf of the states; from 2018-19 this is within 0.1 point of the measure used by the live clock."
+  },
+  "net": {
+   "label": "Net debt",
+   "definition": "Interest-bearing liabilities minus cash, deposits, advances paid, and investments, loans and placements, as % of GDP. Australian Government general government sector."
+  }
+ },
+ "rows": [
+  {
+   "year": "1970-71",
+   "estimate": false,
+   "grossPctGdp": 26.9,
+   "netPctGdp": 0.8
+  },
+  {
+   "year": "1971-72",
+   "estimate": false,
+   "grossPctGdp": 25.7,
+   "netPctGdp": -1.1
+  },
+  {
+   "year": "1972-73",
+   "estimate": false,
+   "grossPctGdp": 24.4,
+   "netPctGdp": -1.6
+  },
+  {
+   "year": "1973-74",
+   "estimate": false,
+   "grossPctGdp": 21.1,
+   "netPctGdp": -3.1
+  },
+  {
+   "year": "1974-75",
+   "estimate": false,
+   "grossPctGdp": 20.7,
+   "netPctGdp": -2.7
+  },
+  {
+   "year": "1975-76",
+   "estimate": false,
+   "grossPctGdp": 21.4,
+   "netPctGdp": -0.4
+  },
+  {
+   "year": "1976-77",
+   "estimate": false,
+   "grossPctGdp": 21.6,
+   "netPctGdp": 0.9
+  },
+  {
+   "year": "1977-78",
+   "estimate": false,
+   "grossPctGdp": 22.7,
+   "netPctGdp": 2.7
+  },
+  {
+   "year": "1978-79",
+   "estimate": false,
+   "grossPctGdp": 23.6,
+   "netPctGdp": 4.2
+  },
+  {
+   "year": "1979-80",
+   "estimate": false,
+   "grossPctGdp": 21.7,
+   "netPctGdp": 4.6
+  },
+  {
+   "year": "1980-81",
+   "estimate": false,
+   "grossPctGdp": 19.7,
+   "netPctGdp": 4.2
+  },
+  {
+   "year": "1981-82",
+   "estimate": false,
+   "grossPctGdp": 17.6,
+   "netPctGdp": 3.3
+  },
+  {
+   "year": "1982-83",
+   "estimate": false,
+   "grossPctGdp": 19.5,
+   "netPctGdp": 4.8
+  },
+  {
+   "year": "1983-84",
+   "estimate": false,
+   "grossPctGdp": 21.2,
+   "netPctGdp": 7.5
+  },
+  {
+   "year": "1984-85",
+   "estimate": false,
+   "grossPctGdp": 23,
+   "netPctGdp": 9.3
+  },
+  {
+   "year": "1985-86",
+   "estimate": false,
+   "grossPctGdp": 24.1,
+   "netPctGdp": 10.3
+  },
+  {
+   "year": "1986-87",
+   "estimate": false,
+   "grossPctGdp": 23.4,
+   "netPctGdp": 10.1
+  },
+  {
+   "year": "1987-88",
+   "estimate": false,
+   "grossPctGdp": 19.3,
+   "netPctGdp": 8.4
+  },
+  {
+   "year": "1988-89",
+   "estimate": false,
+   "grossPctGdp": 15.4,
+   "netPctGdp": 5.9
+  },
+  {
+   "year": "1989-90",
+   "estimate": false,
+   "grossPctGdp": 11.9,
+   "netPctGdp": 4
+  },
+  {
+   "year": "1990-91",
+   "estimate": false,
+   "grossPctGdp": 11.7,
+   "netPctGdp": 4.1
+  },
+  {
+   "year": "1991-92",
+   "estimate": false,
+   "grossPctGdp": 13.8,
+   "netPctGdp": 7.3
+  },
+  {
+   "year": "1992-93",
+   "estimate": false,
+   "grossPctGdp": 17.1,
+   "netPctGdp": 12.4
+  },
+  {
+   "year": "1993-94",
+   "estimate": false,
+   "grossPctGdp": 19.4,
+   "netPctGdp": 15
+  },
+  {
+   "year": "1994-95",
+   "estimate": false,
+   "grossPctGdp": 21.2,
+   "netPctGdp": 16.8
+  },
+  {
+   "year": "1995-96",
+   "estimate": false,
+   "grossPctGdp": 20.8,
+   "netPctGdp": 18.1
+  },
+  {
+   "year": "1996-97",
+   "estimate": false,
+   "grossPctGdp": 19.9,
+   "netPctGdp": 17.3
+  },
+  {
+   "year": "1997-98",
+   "estimate": false,
+   "grossPctGdp": 15.9,
+   "netPctGdp": 14.1
+  },
+  {
+   "year": "1998-99",
+   "estimate": false,
+   "grossPctGdp": 13.7,
+   "netPctGdp": 11.6
+  },
+  {
+   "year": "1999-00",
+   "estimate": false,
+   "grossPctGdp": 11.4,
+   "netPctGdp": 8.7
+  },
+  {
+   "year": "2000-01",
+   "estimate": false,
+   "grossPctGdp": 9.4,
+   "netPctGdp": 6.6
+  },
+  {
+   "year": "2001-02",
+   "estimate": false,
+   "grossPctGdp": 8.3,
+   "netPctGdp": 5.6
+  },
+  {
+   "year": "2002-03",
+   "estimate": false,
+   "grossPctGdp": 7.1,
+   "netPctGdp": 4.2
+  },
+  {
+   "year": "2003-04",
+   "estimate": false,
+   "grossPctGdp": 6.3,
+   "netPctGdp": 3.1
+  },
+  {
+   "year": "2004-05",
+   "estimate": false,
+   "grossPctGdp": 5.9,
+   "netPctGdp": 1.7
+  },
+  {
+   "year": "2005-06",
+   "estimate": false,
+   "grossPctGdp": 5.4,
+   "netPctGdp": 0
+  },
+  {
+   "year": "2006-07",
+   "estimate": false,
+   "grossPctGdp": 4.9,
+   "netPctGdp": -2.2
+  },
+  {
+   "year": "2007-08",
+   "estimate": false,
+   "grossPctGdp": 4.7,
+   "netPctGdp": -3.4
+  },
+  {
+   "year": "2008-09",
+   "estimate": false,
+   "grossPctGdp": 8,
+   "netPctGdp": -0.9
+  },
+  {
+   "year": "2009-10",
+   "estimate": false,
+   "grossPctGdp": 11.2,
+   "netPctGdp": 3.7
+  },
+  {
+   "year": "2010-11",
+   "estimate": false,
+   "grossPctGdp": 13.4,
+   "netPctGdp": 6.4
+  },
+  {
+   "year": "2011-12",
+   "estimate": false,
+   "grossPctGdp": 15.5,
+   "netPctGdp": 10.2
+  },
+  {
+   "year": "2012-13",
+   "estimate": false,
+   "grossPctGdp": 16.6,
+   "netPctGdp": 10.3
+  },
+  {
+   "year": "2013-14",
+   "estimate": false,
+   "grossPctGdp": 19.9,
+   "netPctGdp": 13
+  },
+  {
+   "year": "2014-15",
+   "estimate": false,
+   "grossPctGdp": 22.5,
+   "netPctGdp": 15
+  },
+  {
+   "year": "2015-16",
+   "estimate": false,
+   "grossPctGdp": 25.2,
+   "netPctGdp": 18.2
+  },
+  {
+   "year": "2016-17",
+   "estimate": false,
+   "grossPctGdp": 28.3,
+   "netPctGdp": 18.2
+  },
+  {
+   "year": "2017-18",
+   "estimate": false,
+   "grossPctGdp": 28.6,
+   "netPctGdp": 18.4
+  },
+  {
+   "year": "2018-19",
+   "estimate": false,
+   "grossPctGdp": 27.6,
+   "netPctGdp": 19
+  },
+  {
+   "year": "2019-20",
+   "estimate": false,
+   "grossPctGdp": 34.2,
+   "netPctGdp": 24.6
+  },
+  {
+   "year": "2020-21",
+   "estimate": false,
+   "grossPctGdp": 38.9,
+   "netPctGdp": 28.2
+  },
+  {
+   "year": "2021-22",
+   "estimate": false,
+   "grossPctGdp": 38.2,
+   "netPctGdp": 22
+  },
+  {
+   "year": "2022-23",
+   "estimate": false,
+   "grossPctGdp": 34.4,
+   "netPctGdp": 19
+  },
+  {
+   "year": "2023-24",
+   "estimate": false,
+   "grossPctGdp": 33.8,
+   "netPctGdp": 18.3
+  },
+  {
+   "year": "2024-25",
+   "estimate": false,
+   "grossPctGdp": 33.3,
+   "netPctGdp": 19.1
+  },
+  {
+   "year": "2025-26",
+   "estimate": false,
+   "grossPctGdp": 33.1,
+   "netPctGdp": 18.7
+  },
+  {
+   "year": "2026-27",
+   "estimate": true,
+   "grossPctGdp": 33.2,
+   "netPctGdp": 18.9
+  },
+  {
+   "year": "2027-28",
+   "estimate": true,
+   "grossPctGdp": 35.1,
+   "netPctGdp": 20.4
+  },
+  {
+   "year": "2028-29",
+   "estimate": true,
+   "grossPctGdp": 36.3,
+   "netPctGdp": 21.6
+  },
+  {
+   "year": "2029-30",
+   "estimate": true,
+   "grossPctGdp": 36.2,
+   "netPctGdp": 21.9
+  }
+ ],
+ "estimatesFrom": "2026-27",
+ "events": [
+  {
+   "year": "1972-73",
+   "type": "government",
+   "label": "Change of government (Labor), Dec 1972"
+  },
+  {
+   "year": "1975-76",
+   "type": "government",
+   "label": "Change of government (Coalition), Nov 1975"
+  },
+  {
+   "year": "1982-83",
+   "type": "government",
+   "label": "Change of government (Labor), Mar 1983"
+  },
+  {
+   "year": "1995-96",
+   "type": "government",
+   "label": "Change of government (Coalition), Mar 1996"
+  },
+  {
+   "year": "2007-08",
+   "type": "government",
+   "label": "Change of government (Labor), Nov 2007"
+  },
+  {
+   "year": "2008-09",
+   "type": "event",
+   "label": "Global financial crisis"
+  },
+  {
+   "year": "2013-14",
+   "type": "government",
+   "label": "Change of government (Coalition), Sep 2013"
+  },
+  {
+   "year": "2019-20",
+   "type": "event",
+   "label": "COVID-19 pandemic"
+  },
+  {
+   "year": "2021-22",
+   "type": "government",
+   "label": "Change of government (Labor), May 2022"
+  }
+ ],
+ "source": "MYEFO 2026-27, Appendix E, Tables E.4 and E.5 (estimates from 2026-27)",
+ "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+ "eventsSource": "Parliamentary Handbook of the Commonwealth of Australia: Ministries and Cabinets",
+ "eventsSourceUrl": "https://handbook.aph.gov.au/",
+ "lastChecked": "2026-12-23"
+}

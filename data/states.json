@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "measure": "General government sector net debt",
+  "asAt": "2027-06-30",
+  "basis": "One measure and one date for every state and territory: general government sector net debt forecast for 30 June 2027, from each 2026-27 budget. Net debt is borrowings minus cash, deposits, loans and investments the government holds; each budget's exact definition is in its source. Mid-year updates published since may differ slightly.",
+  "nextOfficialUpdate": "Each state's 2027-28 budget (mid-2027)",
+  "states": [
+    {
+      "code": "NSW", "name": "New South Wales", "netDebt": 129348000000, "unit": "AUD", "asAt": "2027-06-30",
+      "definition": "Deposits held, borrowings and advances received, minus cash and cash equivalents, investments, loans and placements and advances paid.",
+      "source": "NSW Budget 2026-27, Budget Paper No. 1, Table 6.1 (23 Jun 2026)",
+      "sourceUrl": "https://www.nsw.gov.au/sites/default/files/noindex/2026-06/bp1-budget-statement-nsw-budget-2026-27.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    {
+      "code": "VIC", "name": "Victoria", "netDebt": 175560000000, "unit": "AUD", "asAt": "2027-06-30",
+      "definition": "General government net debt as defined in Note 8.9 of the Victorian 2024-25 Financial Report.",
+      "source": "Victorian Budget 2026-27, Budget Paper No. 5, general government balance sheet (May 2026)",
+      "sourceUrl": "https://www.dtf.vic.gov.au/2026-27-statement-finances",
+      "lastChecked": "2026-12-23",
+      "laterUpdate": "2026 Pre-Election Budget Update (Nov 2026): $173,051m"
+    },
+    {
+      "code": "QLD", "name": "Queensland", "netDebt": 51329000000, "unit": "AUD", "asAt": "2027-06-30",
+      "definition": "Borrowing and advances received, less cash and deposits, advances paid, and investments, loans and placements. (Not total public sector borrowings.)",
+      "source": "Queensland Budget 2026-27, Budget Paper No. 2, Table 5.1 (23 Jun 2026)",
+      "sourceUrl": "https://budget.qld.gov.au/files/2026-27-budget-bp2-budget-strategy-outlook.pdf",
+      "lastChecked": "2026-12-23",
+      "laterUpdate": "2026-27 MYFER: $48,504m"
+    },
+    {
+      "code": "WA", "name": "Western Australia", "netDebt": 30161000000, "unit": "AUD", "asAt": "2027-06-30",
+      "definition": "General government gross debt liabilities less liquid financial assets. (WA's headline figure of $40.3 billion is total public sector and is not used here.)",
+      "source": "WA Budget 2026-27, Budget Paper No. 3, Appendix 1, Table 1.2 (7 May 2026)",
+      "sourceUrl": "https://www.ourstatebudget.wa.gov.au/2026-27/budget-papers/bp3/2026-27-wa-state-budget-bp3.pdf",
+      "lastChecked": "2026-12-23",
+      "laterUpdate": "2026-27 Mid-year Review (21 Dec 2026): $30,288m"
+    },
+    {
+      "code": "SA", "name": "South Australia", "netDebt": 28842000000, "unit": "AUD", "asAt": "2027-06-30",
+      "definition": "Deposits held, advances received and borrowing, minus cash and deposits, advances paid, and investments, loans and placements.",
+      "source": "SA Budget 2026-27, Budget Paper 3, Table 4.1 (4 Jun 2026)",
+      "sourceUrl": "https://www.treasury.sa.gov.au/__data/assets/pdf_file/0006/1419036/2026-27-Budget-Statement.pdf",
+      "lastChecked": "2026-12-23",
+      "laterUpdate": "Mid-Year Budget Review 2026-27: $28,850m"
+    },
+    {
+      "code": "TAS", "name": "Tasmania", "netDebt": 8440300000, "unit": "AUD", "asAt": "2027-06-30",
+      "definition": "Borrowings plus lease and service concession liabilities, less cash, deposits and investments (Tasmania's headline 'Net Debt'; its narrower 'GFS Net Debt' is $7,446.6m).",
+      "source": "Tasmanian Budget 2026-27, Budget Paper No. 1, Table 8.2 (May 2026)",
+      "sourceUrl": "https://www.treasury.tas.gov.au/Documents/2026-27%20Budget%20Paper%20No.%201,%20Budget%20Strategy%20and%20Estimates.PDF",
+      "lastChecked": "2026-12-23",
+      "laterUpdate": "2026-27 Revised Estimates Report (Dec 2026): $8,343.7m"
+    },
+    {
+      "code": "ACT", "name": "Australian Capital Territory", "netDebt": null, "unit": "AUD", "asAt": "2027-06-30",
+      "definition": null,
+      "source": "ACT 2026-27 Budget Outlook (not yet verified: the ACT Treasury site blocked automated access)",
+      "sourceUrl": "https://www.treasury.act.gov.au/__data/assets/pdf_file/0003/3080667/2026-27-Budget-Outlook.pdf",
+      "lastChecked": "2026-12-23"
+    },
+    {
+      "code": "NT", "name": "Northern Territory", "netDebt": null, "unit": "AUD", "asAt": "2027-06-30",
+      "definition": null,
+      "source": "NT 2026-27 Budget Paper No. 2 (not yet verified: the NT Treasury site blocked automated access)",
+      "sourceUrl": "https://budget.nt.gov.au/__data/assets/pdf_file/0004/1609744/2026-27-budget-bp2.pdf",
+      "lastChecked": "2026-12-23"
+    }
+  ]
+}

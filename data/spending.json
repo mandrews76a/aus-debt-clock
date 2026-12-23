@@ -1,0 +1,62 @@
+{
+ "schemaVersion": 1,
+ "year": "2026-27",
+ "definition": "Estimated Australian Government general government expenses by function (accrual), 2026-27, MYEFO estimates. Public debt interest is the accrual interest expense, which differs from the cash interest payments on securities used by the live clock.",
+ "items": [
+  {
+   "key": "welfare",
+   "label": "Social security and welfare",
+   "value": 309904000000
+  },
+  {
+   "key": "health",
+   "label": "Health",
+   "value": 138536000000
+  },
+  {
+   "key": "states",
+   "label": "Payments to states (general purpose, mainly GST)",
+   "value": 109796000000
+  },
+  {
+   "key": "education",
+   "label": "Education",
+   "value": 57104000000
+  },
+  {
+   "key": "defence",
+   "label": "Defence",
+   "value": 53555000000
+  },
+  {
+   "key": "interest",
+   "label": "Public debt interest",
+   "value": 32765000000,
+   "isInterest": true
+  },
+  {
+   "key": "fuel",
+   "label": "Fuel and energy",
+   "value": 19194000000
+  },
+  {
+   "key": "transport",
+   "label": "Transport and communication",
+   "value": 15517000000
+  },
+  {
+   "key": "housing",
+   "label": "Housing and community amenities",
+   "value": 10679000000
+  },
+  {
+   "key": "order",
+   "label": "Public order and safety",
+   "value": 10146000000
+  }
+ ],
+ "totalExpenses": 841826000000,
+ "source": "MYEFO 2026-27, Appendix B, Table B.1",
+ "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+ "lastChecked": "2026-12-23"
+}

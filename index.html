@@ -1,222 +1,236 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Australian Debt Clock | Live 2026</title>
-    <script src="tailwind.js"></script>
-    <link rel="stylesheet" href="fonts/jetbrains-mono.css">
-    <style>
-        body { font-family: 'JetBrains+Mono', monospace; background-color: #020617; }
-        .debt-text { color: #10b981; text-shadow: 0 0 10px rgba(16, 185, 129, 0.3); }
-        .box-glow { border: 1px solid rgba(30, 41, 59, 1); box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Australian Debt Clock</title>
+  <meta name="description" content="A live estimate of Australian government debt based only on official figures, with state comparisons and a fair international comparison using IMF data. Fully sourced and politically neutral.">
+  <meta name="theme-color" content="#020617">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://mandrews76a.github.io/aus-debt-clock/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Australian Debt Clock">
+  <meta property="og:description" content="Live estimate of Australian government debt, based on official figures, with state and international comparisons.">
+  <meta property="og:url" content="https://mandrews76a.github.io/aus-debt-clock/">
+  <meta property="og:image" content="https://mandrews76a.github.io/aus-debt-clock/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Australian Debt Clock: live estimate of federal gross debt">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="fonts/jetbrains-mono.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/app.js"></script>
 </head>
-<body class="text-slate-300 min-h-screen p-4 md:p-10">
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="wrap">
+    <header class="site">
+      <h1>AUSTRALIAN DEBT CLOCK</h1>
+      <p class="tagline">Live estimate based on official figures</p>
+    </header>
 
-    <div class="max-w-5xl mx-auto">
-        <header class="text-center mb-10">
-            <h1 class="text-3xl md:text-5xl font-bold text-white tracking-tighter">AUSTRALIAN DEBT CLOCK</h1>
-            <p class="text-emerald-500 font-bold mt-2 uppercase tracking-widest text-xs">National Debt Dashboard • 2026 Official Estimates</p>
-        </header>
+    <main id="main">
+      <!-- ===== Federal clock ===== -->
+      <section class="card hero" aria-labelledby="gross-heading">
+        <p id="stale-notice" class="notice" role="status" hidden></p>
+        <h2 id="gross-heading" class="clock-label">Australian Government gross debt (federal)</h2>
+        <div id="gross-clock" class="clock" aria-hidden="true">–</div>
+        <p id="gross-sr" class="visually-hidden"></p>
+        <p class="meta" id="gross-meta"></p>
+        <a class="compare-link" href="#compare" data-compare="debt">Compare with other countries (all levels of government)</a>
 
-        <div class="bg-black rounded-2xl p-8 mb-8 text-center box-glow border-2 border-emerald-900/30">
-            <h2 class="text-slate-500 text-sm mb-4 uppercase tracking-widest">Total Federal Government Debt (Gross)</h2>
-            <div id="debt-clock" class="text-4xl md:text-7xl font-bold debt-text leading-none">$0.00</div>
-            <div class="mt-4 pt-4 border-t border-slate-800/50">
-                <p class="text-slate-600 text-[10px] uppercase tracking-widest mb-1">Net Debt (excl. financial assets)</p>
-                <div id="net-debt-clock" class="text-2xl md:text-4xl font-bold text-emerald-700 leading-none">$0.00</div>
-            </div>
-            <div class="grid grid-cols-2 mt-6 border-t border-slate-800 pt-6 gap-4">
-                <div>
-                    <p class="text-slate-500 text-[10px] uppercase">Gross Increase Per Second</p>
-                    <p class="text-emerald-500 text-xl font-bold">+$2,790.00</p>
-                </div>
-                <div>
-                    <p class="text-slate-500 text-[10px] uppercase">Interest Per Second</p>
-                    <p class="text-red-500 text-xl font-bold">+$774.00</p>
-                </div>
-            </div>
+        <div class="divider"></div>
+        <h3 class="clock-label">Australian Government net debt (federal)</h3>
+        <div id="net-clock" class="clock sub" aria-hidden="true">–</div>
+        <p id="net-sr" class="visually-hidden"></p>
+        <p class="meta" id="net-meta"></p>
+        <a class="compare-link" href="#compare" data-compare="net">Compare net debt with other countries (all levels of government)</a>
+
+        <div class="divider"></div>
+        <div class="stats-row">
+          <div>
+            <p class="clock-label">Gross debt change per second (average to the next official figure)</p>
+            <p class="stat-small accent" id="gross-rate">–</p>
+          </div>
+          <div>
+            <p class="clock-label">Interest paid on government securities so far in 2026-27 (estimate)</p>
+            <p class="stat-small" id="interest-clock" aria-hidden="true">–</p>
+            <p id="interest-sr" class="visually-hidden"></p>
+            <p class="small-note" id="interest-meta"></p>
+            <a class="compare-link" href="#compare" data-compare="interest">Compare interest costs (all levels of government)</a>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div class="bg-slate-900/50 p-6 rounded-xl border border-slate-800">
-                <h3 class="text-slate-500 text-xs mb-1 uppercase">Federal Gross Debt Per Citizen</h3>
-                <div id="per-citizen" class="text-2xl font-bold text-white">$0</div>
-                <div class="mt-3 pt-3 border-t border-slate-800">
-                    <p class="text-slate-600 text-[10px] uppercase mb-1">Net Debt Per Citizen</p>
-                    <div id="net-per-citizen" class="text-lg font-bold text-slate-400">$0</div>
-                </div>
-            </div>
-
-            <div class="bg-slate-900/50 p-6 rounded-xl border border-slate-800">
-                <h3 class="text-slate-500 text-xs mb-1 uppercase">Federal Gross Debt Per Taxpayer</h3>
-                <div id="per-taxpayer" class="text-2xl font-bold text-orange-400">$0</div>
-                <div class="mt-3 pt-3 border-t border-slate-800">
-                    <p class="text-slate-600 text-[10px] uppercase mb-1">Net Debt Per Taxpayer</p>
-                    <div id="net-per-taxpayer" class="text-lg font-bold text-orange-900">$0</div>
-                </div>
-            </div>
-
-            <div class="bg-slate-900/50 p-6 rounded-xl border border-slate-800">
-                <h3 class="text-slate-500 text-xs mb-1 uppercase">Estimated Population</h3>
-                <div id="pop-clock" class="text-2xl font-bold text-blue-400">0</div>
-            </div>
+        <div class="btn-row share-row">
+          <button type="button" class="btn" id="download-image">Download image</button>
+          <button type="button" class="btn" id="share-page">Share</button>
         </div>
+        <p class="small-note" id="share-msg" role="status"></p>
+        <p class="explain"><strong>Gross debt</strong> is the face value of all the government bonds and notes it has issued: what it must repay. <strong>Net debt</strong> is gross debt minus certain financial assets the government holds, such as cash, deposits, loans and investments. Between official figures the clock moves in a straight line from the latest official actual to the next official forecast.</p>
+      </section>
 
-        <div class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden mb-8">
-            <div class="bg-slate-800/50 p-3 text-center text-xs font-bold tracking-widest uppercase">State Net Debt Comparison — Debt Per Taxpayer (State Only)</div>
-            <div class="p-6 space-y-6">
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-white">VICTORIA (VIC)</span>
-                        <div class="text-right">
-                            <span class="text-slate-400 block">$187.8B Est.</span>
-                            <span class="text-orange-400 block">$49,098/taxpayer</span>
-                        </div>
-                    </div>
-                    <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
-                        <div class="bg-orange-500 h-full w-full"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-white">QUEENSLAND (QLD)</span>
-                        <div class="text-right">
-                            <span class="text-slate-400 block">$147.8B Est.</span>
-                            <span class="text-orange-400 block">$48,539/taxpayer</span>
-                        </div>
-                    </div>
-                    <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
-                        <div class="bg-red-500 h-full" style="width: 79%"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-white">NEW SOUTH WALES (NSW)</span>
-                        <div class="text-right">
-                            <span class="text-slate-400 block">$107.1B Est.</span>
-                            <span class="text-orange-400 block">$23,182/taxpayer</span>
-                        </div>
-                    </div>
-                    <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
-                        <div class="bg-blue-500 h-full" style="width: 57%"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-white">SOUTH AUSTRALIA (SA)</span>
-                        <div class="text-right">
-                            <span class="text-slate-400 block">$36.0B Est.</span>
-                            <span class="text-orange-400 block">$34,783/taxpayer</span>
-                        </div>
-                    </div>
-                    <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
-                        <div class="bg-purple-500 h-full" style="width: 19%"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-white">WESTERN AUSTRALIA (WA)</span>
-                        <div class="text-right">
-                            <span class="text-slate-400 block">$33.6B Est.</span>
-                            <span class="text-orange-400 block">$20,741/taxpayer</span>
-                        </div>
-                    </div>
-                    <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
-                        <div class="bg-yellow-500 h-full" style="width: 18%"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-white">NORTHERN TERRITORY (NT)</span>
-                        <div class="text-right">
-                            <span class="text-slate-400 block">$12.0B Est.</span>
-                            <span class="text-orange-400 block">$88,889/taxpayer</span>
-                        </div>
-                    </div>
-                    <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
-                        <div class="bg-amber-500 h-full" style="width: 6%"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-white">AUSTRALIAN CAPITAL TERRITORY (ACT)</span>
-                        <div class="text-right">
-                            <span class="text-slate-400 block">$11.0B Est.</span>
-                            <span class="text-orange-400 block">$38,596/taxpayer</span>
-                        </div>
-                    </div>
-                    <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
-                        <div class="bg-cyan-500 h-full" style="width: 6%"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-white">TASMANIA (TAS)</span>
-                        <div class="text-right">
-                            <span class="text-slate-400 block">$7.1B Est.</span>
-                            <span class="text-orange-400 block">$22,540/taxpayer</span>
-                        </div>
-                    </div>
-                    <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
-                        <div class="bg-green-500 h-full" style="width: 4%"></div>
-                    </div>
-                </div>
-            </div>
+      <!-- ===== International comparison ===== -->
+      <section class="card" id="compare" aria-labelledby="compare-heading" tabindex="-1">
+        <h2 id="compare-heading">Compare Australia with…</h2>
+        <p class="note" id="compare-basis"></p>
+
+        <div class="btn-row" id="presets" role="group" aria-label="Quick comparisons"></div>
+
+        <div class="controls">
+          <div class="combo" id="country-combo">
+            <label class="field" for="country-input">Add any country (up to 5 selections)
+              <input type="search" id="country-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="country-list" autocomplete="off" placeholder="Type a country name">
+            </label>
+            <ul id="country-list" role="listbox" aria-label="Countries" hidden></ul>
+          </div>
+          <label class="field" for="measure-select">Measure
+            <select id="measure-select"></select>
+          </label>
+          <label class="field" for="year-select">Year (the same for everyone)
+            <select id="year-select"></select>
+          </label>
         </div>
+        <p class="error-msg" id="compare-error" role="alert"></p>
+        <ul class="chips" id="chips" aria-label="Selected for comparison"></ul>
 
-        <footer class="text-center text-slate-600 text-[10px] space-y-2">
-            <p>DATA SOURCE: AOFM Weekly Data Hub, 2025-26 Federal & State Budget Papers, ATO Taxation Statistics 2021-22.</p>
-            <p>Algorithm uses linear interpolation for real-time visualization.</p>
-            <div class="pt-4">
-                <button onclick="window.print()" class="text-slate-500 hover:text-white border border-slate-700 px-4 py-1 rounded transition">Save Snapshot</button>
-            </div>
-        </footer>
-    </div>
+        <p class="summary" id="compare-summary" aria-live="polite"></p>
+        <div id="group-notes"></div>
 
-    <script>
-        // --- 2026 LIVE DATA CONFIGURATION ---
-        const START_DATE = new Date("2026-01-26T00:00:00").getTime();
+        <h3 id="bar-heading"></h3>
+        <div class="bars" id="compare-bars"></div>
 
-        const STATS = {
-            debt:    { start: 988400000000, rate: 2790.00 },   // Gross debt — AOFM / 2025-26 Budget
-            netDebt: { start: 587500000000, rate: 1881.67 },   // Net debt — Dec 2025 MYEFO
-            pop:     { start: 28261800, rate: 0.011 },
-            taxpayersRatio: 0.52 // Approx 52% of population pay income tax
-        };
+        <div id="members-area"></div>
 
-        const fmt = (n) => n.toLocaleString('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 });
+        <h3>Over time</h3>
+        <ul class="legend" id="line-legend"></ul>
+        <div class="chart-box" id="line-chart"></div>
+        <details>
+          <summary>Show the chart as a table</summary>
+          <div class="table-wrap" id="line-table"></div>
+        </details>
+        <p class="small-note" id="compare-source"></p>
+      </section>
 
-        function update() {
-            const now = new Date().getTime();
-            const elapsed = (now - START_DATE) / 1000;
+      <!-- ===== Per person ===== -->
+      <section class="grid-3" aria-label="Federal debt per person and per taxpayer">
+        <div class="card">
+          <h3>Federal gross debt per person</h3>
+          <div class="big" id="per-person">–</div>
+          <p class="small-note">Net debt per person: <span id="net-per-person">–</span></p>
+          <p class="small-note">Live debt ÷ estimated population (below).</p>
+          <a class="compare-link" href="#compare" data-compare="perPerson">Compare debt per person (all levels of government)</a>
+        </div>
+        <div class="card">
+          <h3>Federal gross debt per taxpayer</h3>
+          <div class="big" id="per-taxpayer">–</div>
+          <p class="small-note">Net debt per taxpayer: <span id="net-per-taxpayer">–</span></p>
+          <p class="small-note" id="taxpayer-meta"></p>
+        </div>
+        <div class="card">
+          <h3>Estimated population</h3>
+          <div class="big" id="pop-clock" aria-hidden="true">–</div>
+          <p id="pop-sr" class="visually-hidden"></p>
+          <p class="small-note" id="pop-meta"></p>
+        </div>
+      </section>
 
-            // Calculations
-            const currentDebt    = STATS.debt.start    + (STATS.debt.rate    * elapsed);
-            const currentNetDebt = STATS.netDebt.start + (STATS.netDebt.rate * elapsed);
-            const currentPop     = STATS.pop.start     + (STATS.pop.rate     * elapsed);
-            const currentTaxpayers = currentPop * STATS.taxpayersRatio;
+      <!-- ===== States ===== -->
+      <section class="card" aria-labelledby="state-heading">
+        <h2 id="state-heading">State and territory net debt</h2>
+        <p class="small-note" id="state-basis"></p>
+        <div class="seg" role="group" aria-label="Show state figures as" id="state-toggle"></div>
+        <ol class="state-list" id="state-list"></ol>
+        <p class="small-note" id="state-sources"></p>
+      </section>
 
-            // DOM Updates
-            document.getElementById('debt-clock').innerText =
-                currentDebt.toLocaleString('en-AU', { style: 'currency', currency: 'AUD', minimumFractionDigits: 2 });
+      <!-- ===== What does this mean for me? ===== -->
+      <section class="card" id="me" aria-labelledby="me-heading">
+        <h2 id="me-heading">What does this mean for me?</h2>
+        <p class="small-note">An illustrative share of federal interest and of federal and state net debt, based on your income. Calculated in your browser; nothing is stored or sent.</p>
+        <form id="me-form" class="controls" novalidate>
+          <label class="field" for="me-income">Your annual taxable income ($)
+            <input type="text" inputmode="numeric" id="me-income" autocomplete="off" placeholder="e.g. 80000" class="text-input">
+          </label>
+          <label class="field" for="me-state">Your state or territory
+            <select id="me-state"></select>
+          </label>
+          <div><button type="submit" class="btn">Show my share</button></div>
+        </form>
+        <div id="me-result" class="me-result" aria-live="polite"></div>
+        <details>
+          <summary>Assumptions</summary>
+          <ul id="me-assumptions" class="small-list"></ul>
+        </details>
+      </section>
 
-            document.getElementById('net-debt-clock').innerText =
-                currentNetDebt.toLocaleString('en-AU', { style: 'currency', currency: 'AUD', minimumFractionDigits: 2 });
+      <!-- ===== History ===== -->
+      <section class="card" aria-labelledby="history-heading">
+        <h2 id="history-heading">Federal debt over time, as a share of the economy</h2>
+        <ul class="legend">
+          <li><span class="swatch" style="background:var(--s1)"></span>Gross debt</li>
+          <li><span class="swatch" style="background:var(--s2)"></span>Net debt</li>
+          <li><span class="dash"></span>Official estimate</li>
+        </ul>
+        <div class="chart-box" id="history-chart"></div>
+        <ol class="small-list history-key" id="history-key" aria-label="Numbered events on the chart"></ol>
+        <details>
+          <summary>Show the chart as a table</summary>
+          <div class="table-wrap" id="history-table"></div>
+        </details>
+        <p class="small-note" id="history-source"></p>
+      </section>
 
-            document.getElementById('pop-clock').innerText =
-                Math.floor(currentPop).toLocaleString('en-AU');
+      <!-- ===== Interest vs spending ===== -->
+      <section class="card" aria-labelledby="spending-heading">
+        <h2 id="spending-heading">Interest compared with major federal spending areas</h2>
+        <div class="bars" id="spending-bars"></div>
+        <p class="small-note" id="spending-note"></p>
+      </section>
 
-            document.getElementById('per-citizen').innerText     = fmt(currentDebt    / currentPop);
-            document.getElementById('per-taxpayer').innerText    = fmt(currentDebt    / currentTaxpayers);
-            document.getElementById('net-per-citizen').innerText = fmt(currentNetDebt / currentPop);
-            document.getElementById('net-per-taxpayer').innerText = fmt(currentNetDebt / currentTaxpayers);
-        }
+      <!-- ===== Explainers ===== -->
+      <section class="card" aria-labelledby="explain-heading">
+        <h2 id="explain-heading">Explainers</h2>
+        <details>
+          <summary>Gross debt or net debt: what's the difference?</summary>
+          <p><strong>Gross debt</strong> (forecast <span id="ex-gross">–</span> at 30 June 2027) is the face value of all the bonds and notes the federal government has sold. It is what must eventually be repaid or refinanced.</p>
+          <p><strong>Net debt</strong> (forecast <span id="ex-net">–</span>) starts from the government's interest-bearing liabilities and subtracts certain financial assets it holds: cash and deposits, advances paid, and investments, loans and placements. The gap of about <span id="ex-gap">–</span> is mostly those assets, although the two measures also value bonds differently (gross uses face value, net uses market value).</p>
+          <p>Gross debt shows how much the government owes to lenders. Net debt shows its position once those assets are counted. Neither includes other obligations such as public servants' future superannuation.</p>
+        </details>
+        <details>
+          <summary>Who is owed the money?</summary>
+          <p>The federal government borrows by selling bonds and notes through the Australian Office of Financial Management. Whoever buys them is owed the money and receives the interest.</p>
+          <p>In the <span data-fact="nonResidentShare" data-part="asAt">–</span>, <span data-fact="nonResidentShare">–</span> of these securities were held by investors outside Australia, down from around <span data-fact="nonResidentSharePeak">–</span> in <span data-fact="nonResidentSharePeak" data-part="asAt">–</span>. The rest are held in Australia, for example by banks, superannuation funds and the Reserve Bank of Australia. States borrow separately, mainly through their own state treasury corporations.</p>
+        </details>
+        <details>
+          <summary>Is this level of debt a problem?</summary>
+          <p>Economists disagree. These are the strongest arguments on each side.</p>
+          <h3>Reasons for concern</h3>
+          <ul>
+            <li>Interest is a growing cost. Federal interest payments are estimated to rise from <span data-fact="interestPctGdpNow">–</span> of GDP in <span data-fact="interestPctGdpNow" data-part="asAt">–</span> to <span data-fact="interestPctGdpLater">–</span> in <span data-fact="interestPctGdpLater" data-part="asAt">–</span>. Money spent on interest cannot be spent on services or returned as lower taxes.</li>
+            <li>Gross debt is projected to keep rising as a share of the economy, to <span data-fact="grossDebtPeakPctGdp">–</span> in <span data-fact="grossDebtPeakPctGdp" data-part="asAt">–</span>.</li>
+            <li>Higher debt can leave less room to borrow in the next crisis, as governments did during the global financial crisis and COVID-19.</li>
+            <li>When interest rates rise, maturing debt has to be refinanced at higher cost.</li>
+            <li>Borrowing for day-to-day spending passes the cost to future taxpayers.</li>
+          </ul>
+          <h3>Reasons for less concern</h3>
+          <ul>
+            <li>By international standards Australia's debt is relatively low: <span id="ex-intl">–</span>.</li>
+            <li>The government borrows in its own currency, and its bonds have a weighted average term of <span data-fact="averageTermYears">–</span>, so higher rates feed through gradually.</li>
+            <li>Borrowing can pay for long-lived assets, such as infrastructure, that also benefit future taxpayers.</li>
+            <li>What matters most is debt relative to the size of the economy. If the economy grows faster than the interest bill, that ratio can fall without the debt being repaid.</li>
+            <li>The government holds financial assets against its debt, which is why net debt is much lower than gross debt.</li>
+          </ul>
+        </details>
+      </section>
+    </main>
 
-        // Initialize and Run
-        setInterval(update, 100);
-        update();
-    </script>
+    <footer class="site">
+      <h2>Sources and method</h2>
+      <ul id="source-list"></ul>
+      <p>The clocks interpolate in a straight line between two official figures. The rate is calculated from those figures, never set by hand, and the clock stops at the forecast once its date passes. All dates use Australian Eastern time, so every visitor sees the same number.</p>
+      <p><a href="sources.html">Full sources and method</a>: every figure, its definition, date and source.</p>
+      <p>This site is independent and politically neutral. It reports official figures without comment. <a href="https://github.com/mandrews76a/aus-debt-clock">Source code and data</a>.</p>
+    </footer>
+  </div>
 </body>
 </html>

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "usdPerAud": 0.6483,
+  "asAt": "2026-12-22",
+  "definition": "A$1 = US$0.6483, RBA daily indicative rate (4pm AEST/AEDT, WM/Reuters).",
+  "source": "Reserve Bank of Australia, Statistical table F11.1, series FXRUSD",
+  "sourceUrl": "https://www.rba.gov.au/statistics/tables/csv/f11.1-data.csv",
+  "lastChecked": "2026-12-23"
+}

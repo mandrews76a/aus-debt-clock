@@ -4,33 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sources and method | Australian Debt Clock</title>
-  <meta name="description" content="Every figure used by the Australian Debt Clock, with its definition, date, official source and the method behind the live estimates and comparisons.">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="fonts/jetbrains-mono.css">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://mandrews76a.github.io/aus-debt-clock/explained.html#sources">
+  <script>
+    // Sources and method now live on the Explained page. Old section links keep their place.
+    (function () {
+      var map = { '#money': '#sources-money', '#money-prices': '#sources-money-prices' };
+      location.replace('explained.html' + (map[location.hash] || '#sources'));
+    })();
+  </script>
+  <meta http-equiv="refresh" content="0; url=explained.html#sources">
   <link rel="stylesheet" href="css/site.css">
-  <script type="module" src="js/sources.js"></script>
 </head>
 <body>
-  <div class="wrap">
-    <header class="site">
-      <h1>SOURCES AND METHOD</h1>
-      <p class="tagline"><a href="./">Back to the Australian Debt Clock</a></p>
-    </header>
-    <main>
-      <section class="card">
-        <h2>Method</h2>
-        <h3>Live clocks</h3>
-        <p>Each clock runs in a straight line between two official figures: the latest official actual and the next official forecast. The rate per second is calculated from those two figures and their dates, never set by hand. Dates carry explicit Australian Eastern time offsets, so every visitor sees the same number at the same moment. When the forecast date passes, the clock stops at the forecast and the page says the data needs updating.</p>
-        <p>Interest "so far this financial year" runs from zero on 1 July to the official estimate for the whole year on 30 June. The population figure is the latest ABS estimate projected forward at the latest annual growth; it is an estimate, not an ABS figure.</p>
-        <h3>States and territories</h3>
-        <p>Every state and territory is shown on one measure and one date: general government sector net debt forecast for 30 June 2027 in its 2026-27 budget. Per person uses ABS population; per taxpayer uses ATO counts of taxable individuals; % of the state economy uses the latest ABS gross state product. If a figure could not be confirmed from the official document, the page shows "Data unavailable".</p>
-        <h3>International comparison</h3>
-        <p>Comparisons use IMF "general government" figures, which cover all levels of government (federal, state and local), for every country including Australia. They are never compared with Australia's federal-only figures. Every chart uses the same year for everyone, and IMF projections are labelled. Where the IMF does not publish a group figure, we calculate it: averages weighted by GDP in US dollars for percentages, and total debt divided by total population for debt per person. A calculated figure is shown only if members with data make up at least 80% of the group's economy (or population); the members without data are listed. Debt per person is converted to Australian dollars at one dated RBA exchange rate.</p>
-        <h3>What does this mean for me?</h3>
-        <p>The illustration shares federal interest, federal net debt and state net debt in proportion to taxable income, using the latest ATO totals. It runs in the browser and stores nothing.</p>
-      </section>
-      <section class="card"><h2>Every figure</h2><div id="tables"></div></section>
-    </main>
-  </div>
+  <main class="wrap">
+    <p>Sources and method have moved to the <a href="explained.html#sources">Explained page</a>.</p>
+  </main>
 </body>
 </html>

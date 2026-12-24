@@ -158,25 +158,14 @@ export function initCompare({ imf, fx, federal }) {
     }
   });
 
-  // ----- "Compare" links elsewhere on the page -----
-  for (const a of document.querySelectorAll('[data-compare]')) {
-    a.addEventListener('click', (e) => {
-      e.preventDefault();
-      state.measure = a.dataset.compare;
-      state.year = defaultYear(imf, state.measure);
-      render();
-      section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      section.focus({ preventScroll: true });
-    });
-  }
-
   // ----- render -----
   function render() {
     assignColors();
     measureSel.value = state.measure;
     fillYears();
     const { measure, year, selected } = state;
-    history.replaceState(null, '', `?${serializeState(state, location.search)}${location.hash}`);
+    // Only the comparison's own settings go in the address (other pages keep theirs).
+    history.replaceState(null, '', `${location.pathname}?${serializeState(state)}${location.hash}`);
 
     for (const b of presets.children) b.setAttribute('aria-pressed', String(selected.includes(b.dataset.code)));
 

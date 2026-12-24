@@ -16,7 +16,7 @@ const imf = load('imf');
 const pop = load('population');
 const explainers = load('explainers');
 const data = { federal: load('federal'), population: pop, states: load('states') };
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = ['debt.html', 'money.html', 'explained.html'].map((f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n');
 const ctx = { imf, pop };
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 
@@ -32,8 +32,9 @@ const REQUIRED = [
 
 test('every measure on the page has a one-sentence and an expanded explainer', () => {
   const onPage = [...html.matchAll(/data-explainer="([^"]+)"/g)].map((m) => m[1]);
-  for (const k of DEBT_STATS) assert.ok(onPage.includes(k), `index.html has no explainer slot for debt statistic "${k}"`);
-  for (const k of new Set([...onPage, ...REQUIRED])) {
+  for (const k of DEBT_STATS) assert.ok(onPage.includes(k), `debt.html has no explainer slot for debt statistic "${k}"`);
+  // Question-style explainers (with a body, such as "What is inflation?") are tested in money-prices.test.mjs.
+  for (const k of new Set([...onPage, ...REQUIRED].filter((k) => !explainers.items[k]?.body))) {
     const item = resolveExplainer(explainers.items[k], data);
     assert.ok(item, `missing explainer "${k}"`);
     assert.ok(item.short && countWords(item.short) <= 30, `"${k}" needs a one-sentence version`);

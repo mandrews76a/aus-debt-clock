@@ -35,3 +35,6 @@ export function ordinal(n) {
   const v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
+
+/** "That's about $36,700 for every person in Australia." (rounded to the nearest $100) */
+export const perPersonSentence = (v) => `That's about $${int(Math.round(v / 100) * 100)} for every person in Australia.`;

@@ -1,5 +1,6 @@
-// Renders og-image.png (social preview, 1200x630) with the snapshot code used by "Download image".
-// Dev only: node scripts/make-og-image.mjs   (needs Playwright). Re-run after updating figures.
+// Renders the social preview images (1200x630). og-image.png (Home) uses the snapshot code behind
+// "Download image"; og-debt.png, og-world.png, og-money.png and og-explained.png show each page's question.
+// Dev only: node scripts/make-og-image.mjs   (needs Playwright). Re-run og-image.png after updating figures.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { serve } from './serve.mjs';
@@ -9,7 +10,7 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   await page.goto('http://127.0.0.1:8767/');
-  await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
+  await page.waitForFunction(() => document.getElementById('gross-clock').textContent.startsWith('$'));
   const dataUrl = await page.evaluate(async () => {
     const { drawSnapshot, snapshotFacts } = await import('./js/snapshot.js');
     const { interpolate, clockFromFigures } = await import('./js/clock.js');
@@ -30,6 +31,21 @@ try {
   });
   fs.writeFileSync('og-image.png', Buffer.from(dataUrl.split(',')[1], 'base64'));
   console.log('Wrote og-image.png');
+  const CARDS = {
+    'og-debt.png': { page: 'Debt', question: 'Where is it, and is it growing?', covers: 'Federal gross and net debt, debt over time, interest compared with spending, per person, and every state and territory.' },
+    'og-world.png': { page: 'World', question: 'How do we compare?', covers: 'Australia against the G7, G20, EU and any country, using IMF figures for all levels of government.' },
+    'og-money.png': { page: 'Money & prices', question: 'Is more money pushing up prices?', covers: 'How fast money is growing in Australia and other countries, and whether faster money growth has gone with higher inflation.' },
+    'og-explained.png': { page: 'Explained', question: 'What do these words mean?', covers: 'Gross debt, net debt, money supply and inflation in plain English, with every source and method.' },
+  };
+  for (const [file, card] of Object.entries(CARDS)) {
+    const url = await page.evaluate(async (card) => {
+      const { drawPageCard } = await import('./js/snapshot.js');
+      await document.fonts.ready;
+      return drawPageCard(document.createElement('canvas'), card).toDataURL('image/png');
+    }, card);
+    fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
+    console.log(`Wrote ${file}`);
+  }
 } finally {
   await browser.close();
   server.close();

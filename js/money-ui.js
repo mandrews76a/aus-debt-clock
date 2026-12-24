@@ -7,6 +7,7 @@ import {
 import { pct, aud } from './format.js';
 import { renderLineChart, onResize } from './linechart.js';
 import { renderExplainer } from './explainer.js';
+import { keepOnly, MONEY_PAGE_KEYS } from './url.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -214,7 +215,7 @@ export function initMoney({ money, imf, pop, explainers, data }) {
   }
 
   const saveUrl = () => {
-    const q = serializeMoneyState(state, location.search);
+    const q = serializeMoneyState(state, keepOnly(location.search, MONEY_PAGE_KEYS));
     history.replaceState(null, '', `${location.pathname}?${q}${location.hash}`);
   };
 
@@ -222,7 +223,7 @@ export function initMoney({ money, imf, pop, explainers, data }) {
   const au = money.australia;
   $('money-source').replaceChildren(
     `${au.attribution}. Australia: ${au.source}. Other countries: each central bank's own figures, listed on the `,
-    el('a', { href: 'sources.html#money', textContent: 'Sources page' }),
+    el('a', { href: 'explained.html#sources-money', textContent: 'Sources and method' }),
     '. GDP: official national statistics. Exchange rates: RBA Table F11.1. Population: IMF World Economic Outlook and ABS.',
   );
 

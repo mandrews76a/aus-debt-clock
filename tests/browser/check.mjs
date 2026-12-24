@@ -1,4 +1,5 @@
-// Browser checks: console errors, layout overflow, state toggle, compare section, keyboard use.
+// Browser checks across the five pages: console errors, layout overflow, menu, old links,
+// state toggle, comparison, money and prices, keyboard and touch use.
 // Usage: node tests/browser/check.mjs [--shots]   (screenshots go to ./screenshots/)
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -7,6 +8,8 @@ import { serve } from '../../scripts/serve.mjs';
 const shots = process.argv.includes('--shots');
 const server = await serve(8765);
 const BASE = 'http://127.0.0.1:8765/';
+const W = BASE + 'world.html';
+const M = BASE + 'money.html';
 const browser = await chromium.launch();
 const failures = [];
 const fail = (m) => {
@@ -15,6 +18,17 @@ const fail = (m) => {
 };
 const pass = (m) => console.log('ok   ' + m);
 
+const PAGES = ['', 'debt.html', 'world.html', 'money.html', 'explained.html'];
+// What each page fills in once its data has loaded.
+const READY = {
+  '': () => document.getElementById('gross-clock')?.textContent.startsWith('$') && document.getElementById('find-prices')?.textContent.length > 0,
+  'debt.html': () => document.querySelectorAll('#state-list li').length > 0 && document.getElementById('gross-clock').textContent.startsWith('$'),
+  'world.html': () => document.getElementById('compare-summary').textContent.length > 0,
+  'money.html': () => document.getElementById('pr-verdict-head').textContent.length > 0 && document.querySelectorAll('#mc-bars .bar').length > 0,
+  'explained.html': () => document.querySelectorAll('#tables table').length >= 5,
+};
+const pageOf = (url) => (Object.keys(READY).find((k) => k && new URL(url).pathname.endsWith('/' + k)) ?? '');
+
 async function open(width, url = BASE, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, ...opts });
   const page = await ctx.newPage();
@@ -22,27 +36,28 @@ async function open(width, url = BASE, opts = {}) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url);
-  await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
+  await page.waitForFunction(READY[pageOf(page.url())]);
   await page.waitForTimeout(300);
   return { ctx, page, errors };
 }
 
 try {
   if (shots) fs.mkdirSync('screenshots', { recursive: true });
-  for (const width of [320, 390, 768, 1440, 1920]) {
-    const { ctx, page, errors } = await open(width);
-    if (errors.length) fail(`${width}px console errors: ${errors.join(' | ')}`);
+  for (const path of PAGES) for (const width of [320, 390, 768, 1440, 1920]) {
+    const { ctx, page, errors } = await open(width, BASE + path);
+    const where = `${path || 'home'} ${width}px`;
+    if (errors.length) fail(`${where} console errors: ${errors.join(' | ')}`);
     const o = await page.evaluate(() => {
       const doc = document.documentElement;
-      const clipped = [...document.querySelectorAll('.clock, .big, .stat-small, .bar, .state-row, .me-row, .money-big, h1, h2')]
+      const clipped = [...document.querySelectorAll('.clock, .big, .stat-small, .bar, .state-row, .me-row, .money-big, .tile-num, .main-nav a, h1, h2')].filter((e) => !e.classList.contains('visually-hidden'))
         .filter((e) => e.scrollWidth > e.clientWidth + 1)
         .map((e) => e.id || e.className);
       return { page: doc.scrollWidth - window.innerWidth, clipped };
     });
-    if (o.page > 0) fail(`${width}px page scrolls sideways by ${o.page}px`);
-    else if (o.clipped.length) fail(`${width}px clipped: ${o.clipped.join(', ')}`);
-    else pass(`${width}px no overflow or clipping`);
-    if (shots && (width === 390 || width === 1440)) await page.screenshot({ path: `screenshots/${width}.png`, fullPage: true });
+    if (o.page > 0) fail(`${where} page scrolls sideways by ${o.page}px`);
+    else if (o.clipped.length) fail(`${where} clipped: ${o.clipped.join(', ')}`);
+    else pass(`${where} no overflow or clipping`);
+    if (shots && (width === 390 || width === 1440)) await page.screenshot({ path: `screenshots/${path.replace('.html', '') || 'home'}-${width}.png`, fullPage: true });
     await ctx.close();
   }
 
@@ -60,7 +75,7 @@ try {
 
   // State toggle: heading, values and order follow the selection
   {
-    const { ctx, page } = await open(1440);
+    const { ctx, page } = await open(1440, BASE + 'debt.html');
     for (const label of ['Total', 'Per person', 'Per taxpayer', '% of state economy']) {
       await page.getByRole('button', { name: label, exact: true }).click();
       const r = await page.evaluate(() => ({
@@ -82,11 +97,11 @@ try {
 
   // Compare: presets, limit of 5, URL state, compare links, members
   {
-    const { ctx, page, errors } = await open(1440, BASE + '?cmp=');
+    const { ctx, page, errors } = await open(1440, W + '?cmp=');
     const presets = ['G7', 'G20', 'EU', 'Euro area', 'Advanced economies', 'World', 'USA', 'UK', 'New Zealand', 'Canada', 'Japan'];
     const measures = await page.$$eval('#measure-select option', (o) => o.map((x) => x.value));
     for (const p of presets) {
-      await page.goto(BASE + '?cmp=');
+      await page.goto(W + '?cmp=');
       await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
       await page.locator('#presets').getByRole('button', { name: p, exact: true }).click();
       for (const m of measures) {
@@ -100,7 +115,7 @@ try {
       }
     }
     pass(`every preset x measure renders a value or "No data"`);
-    await page.goto(BASE + '?cmp=');
+    await page.goto(W + '?cmp=');
     await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
     for (const p of presets.slice(0, 6)) await page.locator('#presets').getByRole('button', { name: p, exact: true }).click();
     const err = await page.textContent('#compare-error');
@@ -111,13 +126,18 @@ try {
     const chips2 = await p2.$$eval('#chips li', (l) => l.length);
     chips2 === 6 ? pass('selection restored from shared URL') : fail(`URL restore gave ${chips2} chips`);
     await c2.close();
-    // compare link sets the measure
-    await page.click('[data-compare="perPerson"]');
-    (await page.inputValue('#measure-select')) === 'perPerson' ? pass('"Compare" link opens the right measure') : fail('compare link');
+    // "Compare" link on the Debt page opens World with that measure
+    const { page: p3, ctx: c3 } = await open(1440, BASE + 'debt.html');
+    await p3.click('a[href="world.html?m=perPerson"]');
+    await p3.waitForFunction(READY['world.html']);
+    (await p3.inputValue('#measure-select')) === 'perPerson' ? pass('"Compare" link on Debt opens World with the right measure') : fail('compare link');
+    await c3.close();
     // members + rank
-    await page.goto(BASE + '?cmp=ADVEC&m=debt');
+    await page.goto(W + '?cmp=ADVEC&m=debt');
     await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
     await page.getByText('Show members of Advanced economies').click();
+    // The list is built on the details "toggle" event, which fires after the click.
+    await page.waitForFunction(() => /ranks/.test(document.getElementById('members-area').textContent), null, { timeout: 3000 }).catch(() => {});
     const rank = await page.textContent('#members-area');
     /Australia ranks \d+(st|nd|rd|th) highest of \d+/.test(rank) ? pass('group members list shows Australia\'s rank') : fail('members rank missing');
     if (errors.length) fail(`compare console errors: ${errors.join(' | ')}`);
@@ -126,7 +146,7 @@ try {
 
   // Keyboard: reach and use the controls without a mouse
   {
-    const { ctx, page } = await open(1440, BASE + '?cmp=');
+    const { ctx, page } = await open(1440, W + '?cmp=');
     await page.focus('#country-input');
     await page.keyboard.type('new zea');
     await page.keyboard.press('ArrowDown');
@@ -136,6 +156,8 @@ try {
     await page.focus('#presets button');
     await page.keyboard.press('Enter');
     (await page.getAttribute('#presets button', 'aria-pressed')) === 'true' ? pass('preset buttons work by keyboard') : fail('preset keyboard');
+    await page.goto(BASE + 'debt.html');
+    await page.waitForFunction(READY['debt.html']);
     let reached = false;
     for (let i = 0; i < 80 && !reached; i++) {
       await page.keyboard.press('Tab');
@@ -158,14 +180,18 @@ try {
     await page.click('#me-form button');
     const nt = await page.$$eval('#me-result .me-row strong', (e) => e.map((x) => x.textContent));
     nt.length === 4 && nt.every((r) => r.startsWith('$')) ? pass('personal share includes NT net debt') : fail(`NT: ${nt}`);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#download-image')]);
+    /\.png$/.test(dl.suggestedFilename()) ? pass('Download image produces a PNG') : fail('download image');
+    await page.goto(BASE + 'debt.html');
+    await page.waitForFunction(READY['debt.html']);
     const note = await page.textContent('#state-sources');
     note.includes('ACT figure excludes superannuation-related investments.') ? pass('ACT note shown under states') : fail(`state note: ${note}`);
     const hist = await page.evaluate(() => ({ paths: document.querySelectorAll('#history-chart path').length, markers: document.querySelectorAll('#history-chart .marker-num').length, rows: document.querySelectorAll('#history-table tbody tr').length }));
     hist.paths >= 4 && hist.markers === 9 && hist.rows === 60 ? pass('history chart: lines, 9 events, 60-year table') : fail(`history: ${JSON.stringify(hist)}`);
     const sp = await page.$$eval('#spending-bars .v', (e) => e.map((x) => parseFloat(x.textContent.replace(/[^0-9.]/g, ''))));
     sp.length >= 8 && sp.every((v, i) => i === 0 || sp[i - 1] >= v) ? pass('spending bars sorted') : fail(`spending: ${sp}`);
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#download-image')]);
-    /\.png$/.test(dl.suggestedFilename()) ? pass('Download image produces a PNG') : fail('download image');
+    await page.goto(BASE + 'explained.html');
+    await page.waitForFunction(READY['explained.html']);
     const facts = await page.$$eval('[data-fact]', (e) => e.map((x) => x.textContent));
     facts.every((t) => t && t !== '–' && t !== 'data unavailable') ? pass('explainer facts filled from data') : fail(`facts: ${facts}`);
     if (errors.length) fail(`phase 4 console errors: ${errors.join(' | ')}`);
@@ -178,16 +204,28 @@ try {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(BASE + 'sources.html');
+    await page.waitForURL(/explained\.html#sources$/);
     await page.waitForFunction(() => document.querySelectorAll('#tables table').length >= 5);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    !errors.length && over <= 0 ? pass(`sources page at ${width}px: no errors or overflow`) : fail(`sources ${width}px: overflow ${over}, ${errors}`);
+    !errors.length && over <= 0 ? pass(`sources.html forwards to Explained at ${width}px: no errors or overflow`) : fail(`sources ${width}px: overflow ${over}, ${errors}`);
     await ctx.close();
   }
 
   // Money supply section and explainers
+  // Explainers on every page that has them: Debt 7; Money & prices 22 (headline + 5 Australian
+  // measures + 7 countries + M2 and M3 + 7 questions); Explained 28 (every explainer once).
+  for (const [path, want] of [['debt.html', 7], ['explained.html', 28]]) {
+    const { ctx, page, errors } = await open(390, BASE + path);
+    const r = await page.evaluate(() => ({
+      hosts: document.querySelectorAll('.explainer').length,
+      complete: [...document.querySelectorAll('.explainer')].every((e) => e.querySelector('.ex-short')?.textContent && e.querySelector('.ex-btn') && (e.querySelectorAll('.ex-body dd').length === 6 || e.querySelectorAll('.ex-body p').length >= 2)),
+      missing: document.body.textContent.includes('Explanation unavailable'),
+    }));
+    r.hosts === want && r.complete && !r.missing && !errors.length ? pass(`${path}: ${r.hosts} explainers complete`) : fail(`${path} explainers: ${JSON.stringify(r)} ${errors.join(' | ')}`);
+    await ctx.close();
+  }
   for (const width of [320, 390, 768, 1440]) {
-    const { ctx, page, errors } = await open(width);
-    await page.waitForSelector('#mc-bars .bar');
+    const { ctx, page, errors } = await open(width, M);
     const r = await page.evaluate(() => ({
       hosts: document.querySelectorAll('.explainer').length,
       complete: [...document.querySelectorAll('.explainer')].every((e) => e.querySelector('.ex-short')?.textContent && e.querySelector('.ex-btn') && (e.querySelectorAll('.ex-body dd').length === 6 || e.querySelectorAll('.ex-body p').length >= 2)),
@@ -196,14 +234,12 @@ try {
       lead: document.querySelector('#money .lead-note').textContent,
       over: document.documentElement.scrollWidth - window.innerWidth,
     }));
-    // 7 debt statistics + headline + 5 Australian measures + 7 countries + 2 general (M2, M3) + 7 money-and-prices questions
-    const ok = r.hosts === 29 && r.complete && !r.missing && /%$/.test(r.head) && r.lead.startsWith('Money supply is not government debt.') && r.over <= 0 && !errors.length;
+    const ok = r.hosts === 22 && r.complete && !r.missing && /%$/.test(r.head) && r.lead.startsWith('Money supply is not government debt.') && r.over <= 0 && !errors.length;
     ok ? pass(`${width}px money section: ${r.hosts} explainers complete, headline ${r.head}, no overflow or errors`) : fail(`${width}px money: ${JSON.stringify(r)} ${errors.join(' | ')}`);
     await ctx.close();
   }
   {
-    const { ctx, page, errors } = await open(390);
-    await page.waitForSelector('#mc-bars .bar');
+    const { ctx, page, errors } = await open(390, M);
     // Explainer opens and closes by keyboard
     const btn = page.locator('#mh-explainer .ex-btn');
     await btn.focus();
@@ -257,7 +293,7 @@ try {
   }
   {
     // Explainers work by touch (no hover needed)
-    const { ctx, page } = await open(390, BASE, { hasTouch: true, isMobile: true });
+    const { ctx, page } = await open(390, BASE + 'debt.html', { hasTouch: true, isMobile: true });
     await page.waitForSelector('[data-explainer="gross-debt"] .ex-btn');
     await page.tap('[data-explainer="gross-debt"] .ex-btn');
     const t = await page.getAttribute('[data-explainer="gross-debt"] .ex-btn', 'aria-expanded');
@@ -267,8 +303,7 @@ try {
 
   // Does more money mean higher prices?
   for (const width of [320, 390, 768, 1440]) {
-    const { ctx, page, errors } = await open(width);
-    await page.waitForFunction(() => document.getElementById('pr-verdict-head').textContent.length > 0);
+    const { ctx, page, errors } = await open(width, M);
     const r = await page.evaluate(() => ({
       head: document.getElementById('pr-verdict-head').textContent,
       causation: document.querySelector('#prices .causation')?.offsetHeight > 0,
@@ -285,8 +320,7 @@ try {
   }
   {
     // Keyboard: pick a country, period and delay; the URL keeps them; the verdict follows.
-    const { ctx, page, errors } = await open(1440);
-    await page.waitForFunction(() => document.getElementById('pr-verdict-head').textContent.length > 0);
+    const { ctx, page, errors } = await open(1440, M);
     await page.focus('#pr-countries button[data-code="US"]');
     await page.keyboard.press('Enter');
     await page.focus('#pr-period');
@@ -304,7 +338,7 @@ try {
     ok ? pass('money and prices by keyboard: country, period and delay change the verdict and the URL; five delays shown') : fail(`prices keyboard: ${JSON.stringify(st)}`);
     // Shared link restores the view
     const p2 = await ctx.newPage();
-    await p2.goto(`${BASE}${st.url}`);
+    await p2.goto(`${M}${st.url}`);
     await p2.waitForFunction(() => document.getElementById('pr-verdict-head').textContent.length > 0);
     const h2 = await p2.textContent('#pr-verdict-head');
     h2 === st.head ? pass('shared URL restores country, period and delay') : fail(`shared URL: ${h2} vs ${st.head}`);
@@ -339,8 +373,7 @@ try {
     await ctx.close();
   }
   {
-    const { ctx, page, errors } = await open(390, BASE, { hasTouch: true, isMobile: true });
-    await page.waitForFunction(() => document.getElementById('pr-verdict-head').textContent.length > 0);
+    const { ctx, page, errors } = await open(390, M, { hasTouch: true, isMobile: true });
     await page.click('#pr-dots-toggle');
     const dot = await page.$('#pr-chart svg circle[fill="transparent"]');
     const bb = await dot.boundingBox();
@@ -348,6 +381,146 @@ try {
     const tip = await page.evaluate(() => { const t = document.querySelector('#pr-chart .tooltip'); return t && !t.hidden ? t.textContent : ''; });
     /quarter \d{4}/.test(tip) ? pass('dots view: a tap shows the quarter') : fail(`tap tooltip: "${tip}"`);
     if (errors.length) fail(`touch errors: ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+
+  // ----- Five pages: menu, headings, focus, data loaded, links -----
+  const NEEDS = {
+    '': ['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices'],
+    'debt.html': ['federal', 'population', 'states', 'history', 'spending', 'explainers'],
+    'world.html': ['imf', 'fx', 'federal'],
+    'money.html': ['money', 'money-prices', 'imf', 'population', 'explainers'],
+    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices'],
+  };
+  const hrefs = new Set();
+  for (const path of PAGES) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const loaded = [];
+    page.on('request', (r) => { const m = r.url().match(/\/data\/([\w-]+)\.json/); if (m) loaded.push(m[1]); });
+    await page.goto(BASE + path);
+    await page.waitForFunction(READY[path]);
+    const r = await page.evaluate(() => {
+      const nav = document.querySelector('.main-nav');
+      const box = nav.getBoundingClientRect();
+      const links = [...nav.querySelectorAll('a')].map((a) => a.getBoundingClientRect());
+      return {
+        h1: document.querySelectorAll('h1').length,
+        current: document.querySelector('.main-nav [aria-current="page"]')?.getAttribute('href'),
+        bottom: Math.round(innerHeight - box.bottom),
+        tabs: links.length,
+        small: links.filter((l) => l.width < 44 || l.height < 44).length,
+        names: [...nav.querySelectorAll('a')].map((a) => a.getAttribute('aria-label') || a.textContent.trim()),
+        hrefs: [...document.querySelectorAll('a[href]')].map((a) => a.href),
+      };
+    });
+    r.hrefs.forEach((h) => hrefs.add(h));
+    const want = path || './';
+    const okMenu = r.h1 === 1 && r.current === want && r.bottom === 0 && r.tabs === 5 && !r.small && r.names.join('|') === 'Home|Debt|World|Money & prices|Explained';
+    okMenu ? pass(`${path || 'home'}: one h1, phone menu fixed to the bottom with 5 tabs (44px+), current page marked`) : fail(`${path || 'home'} menu: ${JSON.stringify({ ...r, hrefs: undefined })}`);
+    // Menu stays on screen after scrolling to the end
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const still = await page.evaluate(() => { const b = document.querySelector('.main-nav').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; });
+    still ? pass(`${path || 'home'}: menu still visible after scrolling`) : fail(`${path || 'home'}: menu scrolled away`);
+    const extra = [...new Set(loaded)].sort().join(',');
+    extra === NEEDS[path].slice().sort().join(',') ? pass(`${path || 'home'} loads only its data: ${extra}`) : fail(`${path || 'home'} loaded ${extra}`);
+    await ctx.close();
+  }
+  {
+    // Desktop: the menu bar stays at the top while scrolling; keyboard focus is visible.
+    const { ctx, page } = await open(1440, BASE + 'money.html');
+    await page.evaluate(() => window.scrollTo(0, 3000));
+    const top = await page.evaluate(() => Math.round(document.querySelector('.site-bar').getBoundingClientRect().top));
+    top === 0 ? pass('desktop: menu bar stays at the top while scrolling') : fail(`desktop menu bar top ${top}`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    const focus = await page.evaluate(() => { const e = document.activeElement; const cs = getComputedStyle(e); return { text: e.textContent.trim(), outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2 }; });
+    focus.outline ? pass(`keyboard focus is visible (on "${focus.text}")`) : fail(`focus not visible: ${JSON.stringify(focus)}`);
+    await ctx.close();
+  }
+  {
+    // No broken links: every same-site link on every page answers 200, and its #section exists.
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const bad = [];
+    for (const h of hrefs) {
+      if (!h.startsWith(BASE)) continue;
+      const u = new URL(h);
+      const res = await page.request.get(u.origin + u.pathname);
+      if (res.status() !== 200) { bad.push(`${h} ${res.status()}`); continue; }
+      if (u.hash && u.pathname.endsWith('.html') || (u.hash && u.pathname.endsWith('/'))) {
+        await page.goto(h);
+        const p = pageOf(h);
+        if (READY[p]) await page.waitForFunction(READY[p]);
+        if (!(await page.evaluate((id) => !!document.getElementById(id), decodeURIComponent(u.hash.slice(1))))) bad.push(`${h} (no section)`);
+      }
+    }
+    bad.length ? fail(`broken links: ${bad.join(', ')}`) : pass(`no broken links (${[...hrefs].filter((h) => h.startsWith(BASE)).length} checked)`);
+    await ctx.close();
+  }
+
+  // ----- Old single-page links -----
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const go = async (q) => {
+      await page.goto(BASE + q);
+      await page.waitForFunction(() => !document.documentElement.classList.contains('legacy') || location.pathname !== '/', null, { timeout: 8000 });
+      await page.waitForLoadState('load');
+      const p = pageOf(page.url());
+      if (READY[p]) await page.waitForFunction(READY[p]);
+      return page.url().replace(BASE, '');
+    };
+    const cases = [
+      ['', ''],
+      ['#me', '#me'],
+      ['?m=debt&cmp=MAE&y=2026&pc=AU&pp=since2000&pd=12', 'world.html?m=debt&cmp=MAE&y=2026'],
+      ['#compare', 'world.html?m=debt&cmp=MAE&y=2026#compare'],
+      ['?m=debt&cmp=MAE&y=2026&pc=US&pp=pre2020&pd=24', 'money.html?pc=US&pp=pre2020&pd=24#prices'],
+      ['?mau=m1', 'money.html?mau=m1#money'],
+      ['?m=net&cmp=USA&y=2026', 'world.html?m=net&cmp=USA&y=2026'],
+      ['?cmp=USA&pc=US', 'world.html?m=debt&cmp=USA&y=2026'],
+    ];
+    for (const [from, want] of cases) {
+      const got = await go(from);
+      // The page's own settings are written back in full; compare the page and the settings that matter.
+      const ok = got.split('#')[0].split('?')[0] === want.split('#')[0].split('?')[0] && (got.split('#')[1] || '') === (want.split('#')[1] || '')
+        && [...new URLSearchParams(want.split('#')[0].split('?')[1] || '')].every(([k, v]) => new URLSearchParams(got.split('#')[0].split('?')[1] || '').get(k) === v);
+      ok ? pass(`old link "/${from}" opens "/${got}"`) : fail(`old link "/${from}" opened "/${got}", expected "/${want}"`);
+    }
+    // Settings carried across: the inflation tool shows the US before 2020 with a 24-month delay.
+    await go('?m=debt&cmp=MAE&y=2026&pc=US&pp=pre2020&pd=24');
+    const v = await page.evaluate(() => ({ head: document.getElementById('pr-verdict-head').textContent, delay: document.getElementById('pr-delay').value }));
+    v.head.startsWith('United States, ') && v.head.includes('to 2019') && v.delay === '24' ? pass('old link carries the inflation tool settings across') : fail(`carried: ${JSON.stringify(v)}`);
+    // Both tools set: World opens, with a link to the inflation tool's settings.
+    await go('?cmp=USA&pc=US&pd=24');
+    const other = await page.evaluate(() => { const p = document.getElementById('other-tool'); return { shown: !p.hidden, href: p.querySelector('a')?.getAttribute('href') }; });
+    other.shown && other.href === 'money.html?pc=US&pd=24#prices' ? pass('both tools set: World opens with a link to the other settings') : fail(`other tool: ${JSON.stringify(other)}`);
+    // Back is not trapped: Home -> old link -> Back returns to Home and stays there.
+    await page.goto(BASE);
+    await page.waitForFunction(READY['']);
+    await go('?pc=US');
+    await page.goBack();
+    await page.waitForTimeout(1500);
+    const back = page.url();
+    back === BASE ? pass('Back after an old link returns to Home and stays') : fail(`Back went to ${back}`);
+    // Each page writes only its own settings.
+    await page.goto(BASE + 'money.html?m=net&cmp=USA&pc=US');
+    await page.waitForFunction(READY['money.html']);
+    const q = new URLSearchParams(new URL(page.url()).search);
+    !q.has('m') && !q.has('cmp') && q.get('pc') === 'US' ? pass('Money & prices writes only its own settings') : fail(`money URL ${page.url()}`);
+    await page.goto(BASE + 'world.html?m=net&pc=US');
+    await page.waitForFunction(READY['world.html']);
+    const q2 = new URLSearchParams(new URL(page.url()).search);
+    !q2.has('pc') && q2.get('m') === 'net' ? pass('World writes only its own settings') : fail(`world URL ${page.url()}`);
+    // sources.html keeps its old sections
+    await page.goto(BASE + 'sources.html#money-prices');
+    await page.waitForURL(/explained\.html#sources-money-prices$/);
+    pass('sources.html#money-prices opens Explained at the same section');
+    if (errors.length) fail(`old link errors: ${errors.join(' | ')}`);
     await ctx.close();
   }
 

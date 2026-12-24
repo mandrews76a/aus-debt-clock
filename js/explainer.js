@@ -12,7 +12,7 @@ export function resolveExplainer(item, data = {}) {
   if (!official && item.officialFrom) {
     const [file, key] = item.officialFrom.split(':');
     const d = data[file];
-    if (file === 'states' && d) official = { text: d.basis, source: 'Each state and territory budget (see Sources)', url: 'sources.html' };
+    if (file === 'states' && d) official = { text: d.basis, source: 'Each state and territory budget (see Sources)', url: 'explained.html#sources' };
     else {
       const f = d?.figures?.[key] || d?.[key];
       if (f?.definition) official = { text: f.definition, source: f.source, url: f.sourceUrl };

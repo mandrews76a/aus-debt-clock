@@ -1,0 +1,166 @@
+// Writes the shared <head> tags, header, menu and footer into every page, so they come
+// from one source and cannot drift apart. Output is plain HTML committed to the repo:
+// GitHub Pages serves it as it is, and the menu works without JavaScript.
+//
+//   node scripts/build-pages.mjs          rewrite the pages
+//   node scripts/build-pages.mjs --check  exit 1 if any page differs from what this would write
+//
+// Each page keeps its own content. Only the parts between <!-- build:NAME --> and
+// <!-- /build:NAME --> are replaced.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const SITE = 'https://mandrews76a.github.io/aus-debt-clock/';
+
+export const PAGES = [
+  {
+    file: 'index.html', key: 'home', nav: 'Home', href: './', icon: 'home',
+    title: 'Australian Debt Clock',
+    description: 'How much do Australian governments owe? A live estimate of federal debt from official figures, with what it means per person and for you. Fully sourced and politically neutral.',
+    ogTitle: 'Australian Debt Clock: how much do we owe?',
+    ogImage: 'og-image.png', ogAlt: 'Australian Debt Clock: live estimate of federal gross debt',
+    script: 'js/page-home.js',
+  },
+  {
+    file: 'debt.html', key: 'debt', nav: 'Debt', href: 'debt.html', icon: 'debt',
+    title: 'Debt: where is it, and is it growing? | Australian Debt Clock',
+    description: 'Australian federal gross and net debt, its history as a share of the economy, interest compared with spending, debt per person and per taxpayer, and every state and territory.',
+    ogTitle: 'Where is Australia\'s debt, and is it growing?',
+    ogImage: 'og-debt.png', ogAlt: 'Australian Debt Clock: where is the debt, and is it growing?',
+    script: 'js/page-debt.js',
+  },
+  {
+    file: 'world.html', key: 'world', nav: 'World', href: 'world.html', icon: 'world',
+    title: 'World: how does Australia compare? | Australian Debt Clock',
+    description: 'Compare Australia\'s government debt, deficit and interest with the G7, G20, EU and any country, using IMF figures that cover all levels of government for everyone.',
+    ogTitle: 'How does Australia\'s debt compare with other countries?',
+    ogImage: 'og-world.png', ogAlt: 'Australian Debt Clock: how does Australia compare?',
+    script: 'js/page-world.js',
+  },
+  {
+    file: 'money.html', key: 'money', nav: 'Money & prices', navShort: 'Money', href: 'money.html', icon: 'money',
+    title: 'Money and prices: is more money pushing up prices? | Australian Debt Clock',
+    description: 'How much money there is in Australia and other countries, how fast it is growing, and whether faster money growth has gone with higher inflation.',
+    ogTitle: 'Is more money pushing up prices?',
+    ogImage: 'og-money.png', ogAlt: 'Australian Debt Clock: is more money pushing up prices?',
+    script: 'js/page-money.js',
+  },
+  {
+    file: 'explained.html', key: 'explained', nav: 'Explained', href: 'explained.html', icon: 'explained',
+    title: 'Explained: what do these words mean? | Australian Debt Clock',
+    description: 'Plain-English explanations of gross debt, net debt, money supply and inflation, common questions, whether this level of debt is a problem, and every source and method.',
+    ogTitle: 'Government debt and money, explained in plain English',
+    ogImage: 'og-explained.png', ogAlt: 'Australian Debt Clock: what do these words mean?',
+    script: 'js/page-explained.js',
+  },
+];
+
+// 24px line icons, drawn with currentColor so they follow the text colour.
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/>',
+  debt: '<path d="M3 21h18"/><path d="M6 17V11"/><path d="M11 17V6"/><path d="M16 17v-8"/><path d="M21 17V4"/>',
+  world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+  money: '<ellipse cx="10" cy="6.5" rx="6.5" ry="3"/><path d="M3.5 6.5v4.5c0 1.7 2.9 3 6.5 3s6.5-1.3 6.5-3V6.5"/><path d="M3.5 11v4.5c0 1.7 2.9 3 6.5 3 1 0 2-.1 2.8-.3"/><circle cx="17" cy="16.5" r="4.5"/>',
+  explained: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/>',
+};
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+export function navHtml(current) {
+  return PAGES.map((p) => {
+    const cur = p.key === current ? ' aria-current="page"' : '';
+    // On phones the label is shortened to fit; the accessible name stays in full.
+    const label = p.navShort
+      ? `<span class="nav-label" aria-hidden="true"><span class="nav-full" data-text="${esc(p.nav)}">${esc(p.nav)}</span><span class="nav-short" data-text="${esc(p.navShort)}">${esc(p.navShort)}</span></span>`
+      : `<span class="nav-label" data-text="${esc(p.nav)}">${esc(p.nav)}</span>`;
+    const name = p.navShort ? ` aria-label="${esc(p.nav)}"` : '';
+    return `        <li><a href="${p.href}"${cur}${name}><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[p.icon]}</svg>${label}</a></li>`;
+  }).join('\n');
+}
+
+export function headHtml(p) {
+  const url = SITE + (p.file === 'index.html' ? '' : p.file);
+  return [
+    `<meta charset="UTF-8">`,
+    `<meta name="viewport" content="width=device-width, initial-scale=1">`,
+    `<title>${esc(p.title)}</title>`,
+    `<meta name="description" content="${esc(p.description)}">`,
+    `<meta name="theme-color" content="#020617">`,
+    `<link rel="icon" href="favicon.svg" type="image/svg+xml">`,
+    `<link rel="canonical" href="${url}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="Australian Debt Clock">`,
+    `<meta property="og:title" content="${esc(p.ogTitle)}">`,
+    `<meta property="og:description" content="${esc(p.description)}">`,
+    `<meta property="og:url" content="${url}">`,
+    `<meta property="og:image" content="${SITE}${p.ogImage}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="${esc(p.ogAlt)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<link rel="stylesheet" href="fonts/jetbrains-mono.css">`,
+    `<link rel="stylesheet" href="css/site.css">`,
+    `<script type="module" src="${p.script}"></script>`,
+  ].map((l) => `  ${l}`).join('\n');
+}
+
+/** The Explained page's word list: one entry per explainer, grouped by topic. Text is filled in from explainers.json. */
+export const GLOSSARY = [
+  { id: 'words-debt', title: 'Debt', keys: ['gross-debt', 'net-debt', 'interest', 'pct-gdp', 'debt-per-person', 'debt-per-taxpayer', 'state-debt'] },
+  { id: 'words-money', title: 'Money supply in Australia', keys: ['au-currency', 'au-base', 'au-m1', 'au-m3', 'au-broad'] },
+  { id: 'words-money-world', title: 'Money in other countries', keys: ['m2', 'm3', 'us-m2', 'ea-m3', 'gb-m4ex', 'jp-m3', 'cn-m2', 'ca-m2pp', 'nz-broad'] },
+  { id: 'words-prices', title: 'Money and prices', keys: ['mp-inflation', 'mp-correlation', 'mp-why-up', 'mp-why-not', 'mp-delay', 'mp-pandemic', 'mp-research'] },
+];
+
+export function glossaryHtml(explainers) {
+  const out = [];
+  for (const g of GLOSSARY) {
+    out.push(`      <section class="words" id="${g.id}" aria-labelledby="${g.id}-h">`, `        <h3 id="${g.id}-h">${esc(g.title)}</h3>`, `        <div class="word-list">`);
+    for (const k of g.keys) {
+      const item = explainers.items[k];
+      if (!item) throw new Error(`Glossary key ${k} is not in data/explainers.json`);
+      out.push(`          <article class="word" id="term-${k}"><h4>${esc(item.title)}</h4><div data-explainer="${k}"></div></article>`);
+    }
+    out.push(`        </div>`, `      </section>`);
+  }
+  return out.join('\n');
+}
+
+function replaceBlock(html, name, body, file) {
+  const re = new RegExp(`(<!-- build:${name} -->)[\\s\\S]*?(<!-- /build:${name} -->)`);
+  if (!re.test(html)) throw new Error(`${file}: missing <!-- build:${name} --> block`);
+  return html.replace(re, `$1\n${body}\n$2`);
+}
+
+/** Returns [{ file, before, after }] for every page. */
+export function buildAll() {
+  const header = read('partials/header.html').trimEnd();
+  const footer = read('partials/footer.html').trimEnd();
+  const explainers = JSON.parse(read('data/explainers.json'));
+  return PAGES.map((p) => {
+    const before = read(p.file);
+    let after = replaceBlock(before, 'head', headHtml(p), p.file);
+    after = replaceBlock(after, 'header', header.replace('{{nav}}', navHtml(p.key)), p.file);
+    after = replaceBlock(after, 'footer', footer, p.file);
+    if (p.key === 'explained') after = replaceBlock(after, 'glossary', glossaryHtml(explainers), p.file);
+    return { file: p.file, before, after };
+  });
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const results = buildAll();
+  const changed = results.filter((r) => r.before !== r.after);
+  if (process.argv.includes('--check')) {
+    if (changed.length) {
+      console.error(`Out of date: ${changed.map((r) => r.file).join(', ')}. Run: node scripts/build-pages.mjs`);
+      process.exit(1);
+    }
+    console.log('All pages match the shared header, menu and footer.');
+  } else {
+    for (const r of changed) fs.writeFileSync(path.join(ROOT, r.file), r.after);
+    console.log(changed.length ? `Updated ${changed.map((r) => r.file).join(', ')}` : 'No changes.');
+  }
+}

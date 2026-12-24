@@ -259,7 +259,7 @@ test('every money-and-prices explainer exists, has both versions and stays under
   assert.equal(explainers.items['mp-research'].link.url, 'https://www.bis.org/speeches/sp240124.htm');
   for (const w of ['supply', 'energy', 'Ukraine', 'government spending']) assert.ok(explainers.items['mp-pandemic'].body.join(' ').includes(w), w);
   for (const w of ['bank', 'growing economy', 'more slowly']) assert.ok(explainers.items['mp-why-not'].body.join(' ').includes(w), w);
-  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const html = fs.readFileSync(new URL('../money.html', import.meta.url), 'utf8');
   assert.ok(html.includes("Moving together doesn't prove that one causes the other."));
 });
 

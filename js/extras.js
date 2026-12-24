@@ -1,4 +1,5 @@
-// Phase 4 sections: personal share, debt history, interest vs spending, explainers, image/share.
+// Personal share (Home), debt history and interest vs spending (Debt), explainer facts
+// (Explained) and image/share (Home). Each page calls only the parts it shows.
 import { aud, audWords, audShort, pct, dateLabel } from './format.js';
 import { personalShare } from './personal.js';
 import { renderLineChart, onResize } from './linechart.js';
@@ -13,16 +14,8 @@ const el = (tag, props = {}, ...kids) => {
   return e;
 };
 
-export function initExtras({ federal, states, pop, history, spending, imf, fx, current }) {
-  setupPersonal(federal, states, pop);
-  setupHistory(history);
-  setupSpending(spending, federal);
-  setupExplainers(federal, imf, fx);
-  setupShare(federal, current);
-}
-
 // ---------- What does this mean for me? ----------
-function setupPersonal(federal, states, pop) {
+export function setupPersonal(federal, states, pop) {
   const form = $('me-form');
   const out = $('me-result');
   if (!federal || !states || !pop?.taxableIncome) {
@@ -63,7 +56,7 @@ function setupPersonal(federal, states, pop) {
 }
 
 // ---------- Debt history ----------
-function setupHistory(history) {
+export function setupHistory(history) {
   const box = $('history-chart');
   if (!history) {
     box.replaceChildren(el('p', { className: 'unavailable', textContent: 'Data unavailable.' }));
@@ -100,7 +93,7 @@ function setupHistory(history) {
 }
 
 // ---------- Interest vs spending ----------
-function setupSpending(spending, federal) {
+export function setupSpending(spending, federal) {
   const box = $('spending-bars');
   if (!spending) {
     box.replaceChildren(el('p', { className: 'unavailable', textContent: 'Data unavailable.' }));
@@ -130,7 +123,7 @@ function setupSpending(spending, federal) {
 }
 
 // ---------- Explainers (figures come from the data files) ----------
-function setupExplainers(federal, imf, fx) {
+export function setupExplainers(federal, imf, fx) {
   const F = federal?.figures;
   const set = (id, text) => {
     const e = $(id);
@@ -160,7 +153,7 @@ function setupExplainers(federal, imf, fx) {
 }
 
 // ---------- Download image / share ----------
-function setupShare(federal, current) {
+export function setupShare(federal, current) {
   const dl = $('download-image');
   const share = $('share-page');
   const msg = $('share-msg');

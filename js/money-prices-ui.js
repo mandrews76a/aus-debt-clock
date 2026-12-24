@@ -8,6 +8,7 @@ import {
 import { renderLineChart, onResize } from './linechart.js';
 import { renderScatter, miniChart } from './scatter.js';
 import { renderExplainer } from './explainer.js';
+import { keepOnly, MONEY_PAGE_KEYS } from './url.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -106,7 +107,7 @@ export function initPrices({ prices, explainers, data }) {
     renderBreaks(c);
     renderCompare();
     renderSource(c);
-    history.replaceState(null, '', `${location.pathname}?${serializePricesState(state, location.search)}${location.hash}`);
+    history.replaceState(null, '', `${location.pathname}?${serializePricesState(state, keepOnly(location.search, MONEY_PAGE_KEYS))}${location.hash}`);
   }
 
   function renderVerdict(c, res, noGdp) {
@@ -276,7 +277,7 @@ export function initPrices({ prices, explainers, data }) {
     if (c.inflationNote) parts.push(c.inflationNote);
     if (state.adjust) parts.push(c.realGdpSource ? `Real GDP: ${c.realGdpSource} (${c.realGdpSeries}).` : `Real GDP: ${c.realGdpUnavailable}`);
     if (c.stale) parts.push(`The latest update could not be completed, so these are the last good figures (retrieved ${c.retrieved}).`);
-    $('pr-source').replaceChildren(parts.join(' '), ' How this is calculated: ', el('a', { href: 'sources.html#money-prices', textContent: 'method and sources' }), '.');
+    $('pr-source').replaceChildren(parts.join(' '), ' How this is calculated: ', el('a', { href: 'explained.html#sources-money-prices', textContent: 'method and sources' }), '.');
   }
 
   onResize(() => render());

@@ -1,0 +1,78 @@
+// Home: the clock, four key facts, the personal calculator and three findings.
+import { loadData } from './data.js';
+import { legacyTarget, ANCHORS } from './legacy.js';
+import { defaultYear, valueAt, yearStatus } from './compare.js';
+import { setupFederal, startClock, tick, sourceLink, unavailable } from './federal-ui.js';
+import { setupPersonal, setupShare } from './extras.js';
+import { analyse, DEFAULT_COUNTRY } from './money-prices.js';
+import { debtFinding, worldFinding, pricesFinding } from './home.js';
+import { audWords, dateLabel, pct } from './format.js';
+
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+
+function setFinding(id, finding) {
+  if (!finding) return; // keep the question already in the page
+  $(id).textContent = finding.headline;
+  $(`${id}-detail`).textContent = finding.detail;
+}
+
+async function main() {
+  const pending = loadData(['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices']);
+
+  // Old single-page links: send them to the page that now holds the tool.
+  if (root.classList.contains('legacy')) {
+    if (ANCHORS[location.hash]) {
+      location.replace(legacyTarget(location.search, location.hash));
+      return;
+    }
+    const { imf } = await pending;
+    const target = legacyTarget(location.search, location.hash, { defaultYear: imf ? defaultYear(imf, 'debt') : null });
+    if (target) {
+      location.replace(target);
+      return;
+    }
+    root.classList.remove('legacy');
+  }
+
+  const d = await pending;
+  const { federal, population, states, imf, fx, history } = d;
+  const prices = d['money-prices'];
+
+  // ----- the clock -----
+  const clock = setupFederal(federal, population);
+  startClock(clock);
+  if (federal) {
+    const F = federal.figures;
+    $('gross-asat').replaceChildren(
+      `Live estimate between the official figures for ${dateLabel(F.grossDebtActual.asAt)} (${audWords(F.grossDebtActual.value)}) and ${dateLabel(F.grossDebtForecast.asAt)} (${audWords(F.grossDebtForecast.value)}, forecast). `,
+      sourceLink(F.grossDebtActual, `Source: ${F.grossDebtActual.source.split(',')[0]}`),
+    );
+    $('t-gdp').textContent = F.grossDebtForecast.pctGdp != null ? pct(F.grossDebtForecast.pctGdp) : 'Data unavailable';
+    $('t-interest-label').textContent = `Interest the federal government has paid lenders so far in ${F.interestAgs.period}`;
+    $('t-interest-note').textContent = `Estimate for the whole year: ${audWords(F.interestAgs.value)}.`;
+  } else unavailable('t-gdp');
+
+  // ----- Australia and the G7 (IMF, all levels of government) -----
+  let world = null;
+  if (imf && fx) {
+    const y = defaultYear(imf, 'debt');
+    const au = valueAt(imf, fx, 'debt', 'AUS', y);
+    const g7 = valueAt(imf, fx, 'debt', 'MAE', y);
+    $('t-g7-au').textContent = au != null ? pct(au) : 'Data unavailable';
+    $('t-g7').textContent = g7 != null ? pct(g7) : 'Data unavailable';
+    $('t-g7-note').textContent = `Gross debt of federal, state and local government combined, ${y} (${yearStatus(y, imf)}).`;
+    world = worldFinding(au, g7, y, yearStatus(y, imf));
+  } else unavailable('t-g7-au', 't-g7');
+
+  // ----- calculator and findings -----
+  setupPersonal(federal, states, population);
+  setFinding('find-debt', debtFinding(history));
+  setFinding('find-world', world);
+  const au = prices?.countries?.[DEFAULT_COUNTRY];
+  if (au?.status === 'ok') setFinding('find-prices', pricesFinding(analyse(au)));
+
+  setupShare(federal, () => (clock ? (tick(clock), clock.latest) : {}));
+}
+
+main();

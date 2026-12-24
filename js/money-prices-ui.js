@@ -1,13 +1,14 @@
 // "Does more money mean higher prices?": country picker, verdict, strength meter,
 // line chart (one shared axis), dots view, delay table and compare-all view.
 import {
-  DELAYS, PERIODS, ORDER, STRENGTHS, MIN_QUARTERS, analyse, delayTable, pandemicCheck, verdict, directionText,
+  DELAYS, DEFAULT_DELAY, PERIODS, ORDER, STRENGTHS, MIN_QUARTERS, analyse, delayTable, pandemicCheck, verdict, directionText,
   compareAll, delayPhrase, delayShort, fmtR, quarterX, quarterLabel, addQuarters, yearsText,
   parsePricesState, serializePricesState, toCsv,
 } from './money-prices.js';
 import { renderLineChart, onResize } from './linechart.js';
 import { renderScatter, miniChart } from './scatter.js';
-import { renderExplainer } from './explainer.js';
+import { keepOnly, MONEY_PAGE_KEYS } from './url.js';
+import { compareAllFinding } from './findings.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -19,6 +20,7 @@ const el = (tag, props = {}, ...kids) => {
 const pctS = (v) => (v == null ? '–' : `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`);
 const MONEY = { color: 'var(--s2)', dash: '7 4' };
 const INFL = { color: 'var(--s3)' };
+// Shown beside their terms on Money & prices (correlation, pandemic, inflation, delay) and all on Explained.
 export const PRICES_EXPLAINERS = ['mp-inflation', 'mp-correlation', 'mp-why-up', 'mp-why-not', 'mp-delay', 'mp-pandemic', 'mp-research'];
 
 function downloadCsv(name, rows) {
@@ -51,16 +53,6 @@ export function initPrices({ prices, explainers, data }) {
   let compare = false;
   const moneyWord = () => (state.adjust ? 'Money growth minus economic growth' : 'Money growth');
 
-  // ----- explainers -----
-  for (const key of PRICES_EXPLAINERS) {
-    const host = el('div', { className: 'ex-item' });
-    host.append(el('h4', { textContent: explainers.items[key]?.title || key }));
-    const ex = el('div');
-    host.append(ex);
-    renderExplainer(ex, key, explainers, data);
-    $('pr-explainers').append(host);
-  }
-
   // ----- controls -----
   const cbox = $('pr-countries');
   for (const code of ORDER) {
@@ -89,6 +81,8 @@ export function initPrices({ prices, explainers, data }) {
   for (const s of [...STRENGTHS].reverse()) meter.append(el('span', { className: 'seg-m', textContent: s.label }));
 
   const opts = () => ({ delay: state.delay, period: state.period, adjust: state.adjust });
+  // Arriving with a delay or growth setting that lives under "More options": open it, so it can be seen.
+  if (state.delay !== DEFAULT_DELAY || state.adjust) $('pr-more').open = true;
 
   function render() {
     for (const b of cbox.children) b.setAttribute('aria-pressed', String(b.dataset.code === state.country));
@@ -97,6 +91,11 @@ export function initPrices({ prices, explainers, data }) {
     adjust.checked = state.adjust;
     dotsBtn.setAttribute('aria-pressed', String(dots));
     cmpBtn.setAttribute('aria-pressed', String(compare));
+    cmpBtn.textContent = compare ? 'Hide the ranking and dots chart' : 'Show the ranking and dots chart';
+    // The delay in use is always stated, even though its control is under "More options".
+    $('pr-delay-note').replaceChildren(...(state.delay
+      ? ['Delay: ', el('strong', { textContent: `${state.delay} months` }), ` (inflation compared with money growth ${state.delay} months earlier)${state.adjust ? ', allowing for economic growth' : ''}. Change it under More options.`]
+      : ['Delay: ', el('strong', { textContent: 'none' }), ` (money growth and inflation in the same quarter)${state.adjust ? ', allowing for economic growth' : ''}. Change it under More options.`]));
     const c = prices.countries[state.country];
     const noGdp = state.adjust && !c.realGdp;
     const res = noGdp ? { n: 0, pairs: [] } : analyse(c, opts());
@@ -106,7 +105,7 @@ export function initPrices({ prices, explainers, data }) {
     renderBreaks(c);
     renderCompare();
     renderSource(c);
-    history.replaceState(null, '', `${location.pathname}?${serializePricesState(state, location.search)}${location.hash}`);
+    history.replaceState(null, '', `${location.pathname}?${serializePricesState(state, keepOnly(location.search, MONEY_PAGE_KEYS))}${location.hash}`);
   }
 
   function renderVerdict(c, res, noGdp) {
@@ -222,12 +221,16 @@ export function initPrices({ prices, explainers, data }) {
   function renderCompare() {
     const panel = $('pr-compare');
     panel.hidden = !compare;
-    if (!compare) return;
     const res = compareAll(prices, opts());
+    const f = compareAllFinding(res);
+    $('pr-compare-finding').textContent = f ? f.text : 'Too few countries have enough data for these choices';
     const p = PERIODS[state.period].label.toLowerCase();
     $('pr-compare-intro').textContent = res.common
       ? `Same choices for every country: ${p}, inflation ${delayPhrase(state.delay)}${state.adjust ? ', allowing for economic growth' : ''}. Only the years all of them have in common are used: money growth from the ${quarterLabel(res.common.from)} to the ${quarterLabel(res.common.to)}. Ranked by correlation.`
       : 'No years in common with enough data for these choices.';
+    $('pr-compare-excluded').replaceChildren(...res.excluded.map((x) => el('li', { textContent: `${x.name}: ${x.why}` })),
+      ...Object.values(prices.unavailable || {}).map((u) => el('li', { textContent: `${u.name}: Data unavailable. ${u.reason}` })));
+    if (!compare) return;
     $('pr-compare-rows').replaceChildren(...res.ranked.map((r, i) => {
       const c = prices.countries[r.code];
       const range = r.result.pairs;
@@ -239,8 +242,6 @@ export function initPrices({ prices, explainers, data }) {
         el('span', { className: 'cmp-res' }, el('strong', { textContent: r.result.label }), ` ${r.result.direction === 'opposite' ? '(opposite directions) ' : ''}`, el('small', { textContent: `correlation ${fmtR(r.result.r)} · ${r.result.n} quarters · ${yearsText(r.result)}` })),
       );
     }));
-    $('pr-compare-excluded').replaceChildren(...res.excluded.map((x) => el('li', { textContent: `${x.name}: ${x.why}` })),
-      ...Object.values(prices.unavailable || {}).map((u) => el('li', { textContent: `${u.name}: Data unavailable. ${u.reason}` })));
     const n = res.dots.length;
     $('pr-dots-heading').textContent = `Average yearly money growth and inflation, one dot per country${res.span ? `, ${res.span.first.slice(0, 4)} to ${res.span.last.slice(0, 4)}` : ''}`;
     // Countries with identical averages share one dot, so neither hides the other.
@@ -276,7 +277,7 @@ export function initPrices({ prices, explainers, data }) {
     if (c.inflationNote) parts.push(c.inflationNote);
     if (state.adjust) parts.push(c.realGdpSource ? `Real GDP: ${c.realGdpSource} (${c.realGdpSeries}).` : `Real GDP: ${c.realGdpUnavailable}`);
     if (c.stale) parts.push(`The latest update could not be completed, so these are the last good figures (retrieved ${c.retrieved}).`);
-    $('pr-source').replaceChildren(parts.join(' '), ' How this is calculated: ', el('a', { href: 'sources.html#money-prices', textContent: 'method and sources' }), '.');
+    $('pr-source').replaceChildren(parts.join(' '), ' How this is calculated: ', el('a', { href: 'explained.html#sources-money-prices', textContent: 'method and sources' }), '.');
   }
 
   onResize(() => render());

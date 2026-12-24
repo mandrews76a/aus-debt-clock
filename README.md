@@ -2,7 +2,9 @@
 
 A static site showing live estimates of Australian government debt, based only on official figures, with a fair international comparison.
 
-- `index.html`, `css/`, `js/`, `fonts/`: the site (served by GitHub Pages, no build step)
+- `index.html` (Home), `debt.html`, `world.html`, `money.html`, `explained.html`, `css/`, `js/`, `fonts/`: the site (served by GitHub Pages as it is)
+- `partials/` and `scripts/build-pages.mjs`: the shared header, menu, footer and head tags. Edit the partials or the page list, then run `node scripts/build-pages.mjs`; a test fails if a page is out of step
+- `sources.html`: forwards old links to Explained > Sources and method
 - `data/`: every figure, with its source, definition and date checked
 - `scripts/fetch-imf.mjs`, `scripts/fetch-money.mjs`: monthly IMF and money supply downloads (run by GitHub Actions)
 - `UPDATING.md`: what to update by hand, where and when

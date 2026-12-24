@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<!-- build:head -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Debt: where is it, and is it growing? | Australian Debt Clock</title>
+  <meta name="description" content="Australian federal gross and net debt, its history as a share of the economy, interest compared with spending, debt per person and per taxpayer, and every state and territory.">
+  <meta name="theme-color" content="#020617">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://mandrews76a.github.io/aus-debt-clock/debt.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Australian Debt Clock">
+  <meta property="og:title" content="Where is Australia's debt, and is it growing?">
+  <meta property="og:description" content="Australian federal gross and net debt, its history as a share of the economy, interest compared with spending, debt per person and per taxpayer, and every state and territory.">
+  <meta property="og:url" content="https://mandrews76a.github.io/aus-debt-clock/debt.html">
+  <meta property="og:image" content="https://mandrews76a.github.io/aus-debt-clock/og-debt.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Australian Debt Clock: where is the debt, and is it growing?">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="fonts/jetbrains-mono.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/page-debt.js"></script>
+<!-- /build:head -->
+</head>
+<body class="page-debt">
+<!-- build:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-bar">
+  <div class="bar-inner">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">$</span><span class="brand-text">Australian Debt Clock</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <ul>
+        <li><a href="./"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg><span class="nav-label" data-text="Home">Home</span></a></li>
+        <li><a href="debt.html" aria-current="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 17V11"/><path d="M11 17V6"/><path d="M16 17v-8"/><path d="M21 17V4"/></svg><span class="nav-label" data-text="Debt">Debt</span></a></li>
+        <li><a href="world.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="nav-label" data-text="World">World</span></a></li>
+        <li><a href="money.html" aria-label="Money &amp; prices"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="6.5" rx="6.5" ry="3"/><path d="M3.5 6.5v4.5c0 1.7 2.9 3 6.5 3s6.5-1.3 6.5-3V6.5"/><path d="M3.5 11v4.5c0 1.7 2.9 3 6.5 3 1 0 2-.1 2.8-.3"/><circle cx="17" cy="16.5" r="4.5"/></svg><span class="nav-label" aria-hidden="true"><span class="nav-full" data-text="Money &amp; prices">Money &amp; prices</span><span class="nav-short" data-text="Money">Money</span></span></a></li>
+        <li><a href="explained.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/></svg><span class="nav-label" data-text="Explained">Explained</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<!-- /build:header -->
+
+  <main id="main" class="wrap">
+    <h1 class="page-title">Where is it, and is it growing?</h1>
+    <nav class="on-this-page" aria-label="On this page">
+      <p class="otp-label">On this page</p>
+      <ul>
+        <li><a href="#debt-now">Federal debt now</a></li>
+        <li><a href="#per-head">Per person</a></li>
+        <li><a href="#history">Over time</a></li>
+        <li><a href="#spending">Interest and spending</a></li>
+        <li><a href="#states">States and territories</a></li>
+      </ul>
+    </nav>
+
+    <!-- ===== Federal debt now ===== -->
+    <section class="sec" id="debt-now" aria-labelledby="f-now">
+      <p class="sec-label">Federal debt now</p>
+      <h2 class="finding" id="f-now">How much does the federal government owe?</h2>
+      <p id="stale-notice" class="notice" role="status" hidden></p>
+      <div class="cols-2">
+        <div class="figure">
+          <p class="fig-label" id="term-gross">Gross debt <span class="scope">Federal only</span></p>
+          <div id="gross-clock" class="clock" aria-hidden="true">–</div>
+          <p id="gross-sr" class="visually-hidden"></p>
+          <div data-explainer="gross-debt" data-term="term-gross"></div>
+          <a class="compare-link" href="world.html?m=debt">Compare with other countries (all levels of government)</a>
+        </div>
+        <div class="figure">
+          <p class="fig-label" id="term-net">Net debt <span class="scope">Federal only</span></p>
+          <div id="net-clock" class="clock" aria-hidden="true">–</div>
+          <p id="net-sr" class="visually-hidden"></p>
+          <div data-explainer="net-debt" data-term="term-net"></div>
+          <a class="compare-link" href="world.html?m=net">Compare net debt with other countries (all levels of government)</a>
+        </div>
+      </div>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <h3>Gross debt</h3>
+        <p class="meta" id="gross-meta"></p>
+        <h3>Net debt</h3>
+        <p class="meta" id="net-meta"></p>
+        <h3>How the clocks move</h3>
+        <p>Gross debt changes by <strong id="gross-rate">–</strong> a second on average until the next official figure. Between official figures the clocks move in a straight line from the latest official actual to the next official forecast.</p>
+      </details>
+    </section>
+
+    <!-- ===== Per person ===== -->
+    <section class="sec" id="per-head" aria-labelledby="f-pp">
+      <p class="sec-label">Per person</p>
+      <h2 class="finding" id="f-pp">How much is that per person?</h2>
+      <ul class="tiles tiles-3">
+        <li class="tile">
+          <p class="fig-label" id="term-pp">Federal gross debt per person</p>
+          <p class="tile-num" id="per-person">–</p>
+          <div data-explainer="debt-per-person" data-term="term-pp"></div>
+          <p class="tile-note">Net debt per person: <span id="net-per-person">–</span></p>
+          <a class="compare-link" href="world.html?m=perPerson">Compare debt per person (all levels of government)</a>
+        </li>
+        <li class="tile">
+          <p class="fig-label" id="term-pt">Federal gross debt per taxpayer</p>
+          <p class="tile-num" id="per-taxpayer">–</p>
+          <div data-explainer="debt-per-taxpayer" data-term="term-pt"></div>
+          <p class="tile-note">Net debt per taxpayer: <span id="net-per-taxpayer">–</span></p>
+        </li>
+        <li class="tile">
+          <p class="fig-label">Estimated population</p>
+          <p class="tile-num tile-num-plain" id="pop-clock" aria-hidden="true">–</p>
+          <p id="pop-sr" class="visually-hidden"></p>
+          <p class="tile-note">The latest ABS estimate, projected forward.</p>
+        </li>
+      </ul>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p>Per person: the live gross debt divided by the estimated population. Per taxpayer: the same debt divided by the number of people who paid income tax.</p>
+        <p id="taxpayer-meta"></p>
+        <p id="pop-meta"></p>
+      </details>
+    </section>
+
+    <!-- ===== History ===== -->
+    <section class="sec" id="history" aria-labelledby="f-hist">
+      <p class="sec-label">Over time</p>
+      <h2 class="finding" id="f-hist">How has federal debt changed over time?</h2>
+      <h3 class="chart-title" id="history-heading">Federal debt as a share of the economy (GDP)</h3>
+      <div data-explainer="pct-gdp" data-term="history-heading"></div>
+      <ul class="legend">
+        <li><span class="swatch" style="background:var(--s1)"></span>Gross debt</li>
+        <li><span class="swatch" style="background:var(--s2)"></span>Net debt</li>
+        <li><span class="dash"></span>Official estimate</li>
+      </ul>
+      <div class="chart-box" id="history-chart"></div>
+      <ol class="small-list history-key" id="history-key" aria-label="Numbered events on the chart"></ol>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <h3>The chart as a table</h3>
+        <div class="table-wrap" id="history-table"></div>
+        <p id="history-source"></p>
+      </details>
+    </section>
+
+    <!-- ===== Interest vs spending ===== -->
+    <section class="sec" id="spending" aria-labelledby="f-spend">
+      <p class="sec-label">Interest and spending</p>
+      <h2 class="finding" id="f-spend">How does interest compare with spending?</h2>
+      <div class="figure" id="interest">
+        <p class="fig-label" id="term-interest">Interest paid on government securities so far in 2026-27 (estimate) <span class="scope">Federal only</span></p>
+        <p class="stat-num" id="interest-clock" aria-hidden="true">–</p>
+        <p id="interest-sr" class="visually-hidden"></p>
+        <div data-explainer="interest" data-term="term-interest"></div>
+        <a class="compare-link" href="world.html?m=interest">Compare interest costs (all levels of government)</a>
+      </div>
+      <h3 class="chart-title" id="spending-heading">Interest compared with major federal spending areas</h3>
+      <div class="bars" id="spending-bars"></div>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p id="interest-meta"></p>
+        <p id="spending-note"></p>
+      </details>
+    </section>
+
+    <!-- ===== States ===== -->
+    <section class="sec" id="states" aria-labelledby="f-state">
+      <p class="sec-label">States and territories</p>
+      <h2 class="finding" id="f-state" aria-live="polite">Which state or territory owes the most?</h2>
+      <h3 class="chart-title" id="state-heading"><span id="state-heading-text">State and territory net debt</span></h3>
+      <div data-explainer="state-debt" data-term="state-heading"></div>
+      <ol class="state-list" id="state-list"></ol>
+      <div class="seg" role="group" aria-label="Show state figures as" id="state-toggle"></div>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p id="state-basis"></p>
+        <p id="state-sources"></p>
+      </details>
+    </section>
+  </main>
+
+<!-- build:footer -->
+<footer class="site-foot">
+  <div class="foot-inner">
+    <p>Every figure comes from an official source and is dated. The clocks move in a straight line between two official figures, and stop at the forecast once its date passes.</p>
+    <p><a href="explained.html#sources">Sources and method</a>: every figure, its definition, date and source.</p>
+    <p>This site is independent and politically neutral. It reports official figures without comment. <a href="https://github.com/mandrews76a/aus-debt-clock">Source code and data</a>.</p>
+  </div>
+</footer>
+<!-- /build:footer -->
+</body>
+</html>

@@ -18,6 +18,9 @@ const IN_SENTENCE = {
   WEOWORLD: 'the world as a whole', USA: 'the United States', GBR: 'the United Kingdom', NLD: 'the Netherlands',
   PHL: 'the Philippines', ARE: 'the United Arab Emirates', CZE: 'the Czech Republic', DOM: 'the Dominican Republic',
 };
+/** A name as it reads inside a sentence: "the G7", "the United States", "Japan". */
+export const sentenceName = (imf, code) => IN_SENTENCE[code] || displayName(imf, code);
+
 const SERIES_KEY = { debt: 'debt', net: 'net', perPerson: 'perPersonUsd', interest: 'interest', balance: 'balance' };
 
 /** Value for an entity/measure/year, in display units (AUD for per-person). */

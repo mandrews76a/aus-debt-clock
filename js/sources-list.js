@@ -1,0 +1,26 @@
+// The list of every source used on the site, with the date each was last checked (Explained page).
+import { dateLabel } from './format.js';
+
+export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices }) {
+  const add = (text, url, checked) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = url;
+    a.textContent = text;
+    li.append(a, checked ? ` (checked ${dateLabel(checked)})` : '');
+    ul.append(li);
+  };
+  if (federal) for (const f of Object.values(federal.figures)) if (f.value) add(`${f.label}: ${f.source}`, f.sourceUrl, f.lastChecked);
+  if (popData) {
+    add(popData.population.source, popData.population.sourceUrl, popData.population.lastChecked);
+    add(popData.taxpayers.source, popData.taxpayers.sourceUrl, popData.taxpayers.lastChecked);
+    add(popData.stateSources.gsp.source, popData.stateSources.gsp.sourceUrl, popData.stateSources.gsp.lastChecked);
+  }
+  if (statesData) for (const s of statesData.states) if (s.source) add(`${s.name}: ${s.source}`, s.sourceUrl, s.lastChecked);
+  if (fx) add(`${fx.source} (${fx.definition})`, fx.sourceUrl, fx.lastChecked);
+  if (imf) add(`IMF DataMapper: ${imf.release}; interest: ${imf.sources.interest.source}`, 'https://www.imf.org/external/datamapper/', imf.generatedAt);
+  if (money) {
+    for (const c of Object.values(money.countries)) if (c.status === 'ok') add(`Money supply, ${c.name} (${c.localName}): ${c.source}`, c.sourceUrl, c.retrieved);
+  }
+  if (prices) add(`Inflation: ${prices.sources.bis.citation} Australia: ABS consumer price index (RBA Table G1).`, prices.sources.bis.url, prices.generatedAt);
+}

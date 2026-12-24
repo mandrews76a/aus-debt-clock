@@ -1,6 +1,6 @@
 # Updating the figures
 
-Every figure lives in `/data`. The page reads it at load time. Nothing in `index.html` or `js/` holds a figure.
+Every figure lives in `/data`. The page reads it at load time. Nothing in the pages (`index.html`, `debt.html`, `world.html`, `money.html`, `explained.html`) or `js/` holds a figure.
 After editing, run `npm test` (and `npm run test:browser` if you have Playwright), then check the page locally with `npm run serve`.
 
 Each figure needs: `value`, `unit`, `asAt` (and `asAtTime` with an explicit `+10:00`/`+11:00` offset for clock end points), `definition`, `source`, `sourceUrl`, `lastChecked`.
@@ -77,7 +77,8 @@ No reliable machine-readable source is available. The AOFM website and the ACT a
 | Debt history | `data/history.json` | Budget/MYEFO historical tables (MYEFO Appendix E, Tables E.4 and E.5) | Each Budget and MYEFO |
 | Spending by function | `data/spending.json` | Budget Paper 1 / MYEFO expenses by function table (MYEFO Appendix B, Table B.1) | Each Budget and MYEFO |
 | Taxable income by state | `data/population.json` → `taxableIncome`, `states.*.taxableIncome` | ATO Taxation statistics, Individuals Table 2A ("Taxable income or loss $") | Yearly (around June) |
-| Social preview image | `og-image.png` | Run `node scripts/make-og-image.mjs` after updating figures | After each update |
+| Social preview images | `og-image.png` (Home, shows figures); `og-debt.png`, `og-world.png`, `og-money.png`, `og-explained.png` (text only) | Run `node scripts/make-og-image.mjs` after updating figures | After each update |
+| Header, menu, footer, page titles and descriptions | `partials/`, `scripts/build-pages.mjs` | Edit, then run `node scripts/build-pages.mjs` | When a page or its wording changes |
 
 ### When the clock stops
 After a forecast's date passes, the clock holds at the forecast and shows "Data needs updating". To restart it, add the new latest actual and the next forecast.

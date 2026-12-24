@@ -28,7 +28,6 @@ export const STRENGTHS = [
   { key: 'weak', min: 0.2, label: 'Weak', phrase: 'weak link' },
   { key: 'none', min: 0, label: 'No clear link', phrase: 'no clear link' },
 ];
-const RANK = { none: 0, weak: 1, moderate: 2, strong: 3 };
 
 // ---------- quarters ----------
 export function addQuarters(q, n) {
@@ -197,6 +196,26 @@ export function directionText(res) {
   return 'No consistent direction.';
 }
 
+/**
+ * Compare the correlation numbers, not the labels (0.23 to 0.18 can cross a label boundary
+ * while hardly changing). Less than 0.1 apart: little difference. "Most of this link" only
+ * when the link keeps its direction and at least halves. Otherwise: no clear link (under 0.2),
+ * reversed, weaker or stronger.
+ */
+export function pandemicSentence(withR, withoutR) {
+  const a = fmtR(withR);
+  const b = fmtR(withoutR);
+  const diff = Math.abs(Math.round((withR - withoutR) * 100)) / 100;
+  if (diff < 0.1) return `Leaving out 2020 to 2023 makes little difference: the correlation is ${b} without those years, against ${a} with them.`;
+  const sameSign = withR * withoutR > 0;
+  if (sameSign && Math.abs(withoutR) <= Math.abs(withR) / 2) return `Most of this link comes from the pandemic years. Without 2020 to 2023, the correlation falls from ${a} to ${b}.`;
+  // A flip of sign only counts as a reversal if the new link is big enough to have a label (0.2).
+  if (Math.abs(withoutR) < STRENGTHS.find((x) => x.key === 'weak').min) return `Without 2020 to 2023 there is no clear link: the correlation is ${b} instead of ${a}.`;
+  if (!sameSign && withR !== 0) return `Without 2020 to 2023 the link reverses: the correlation is ${b} instead of ${a}.`;
+  if (Math.abs(withoutR) < Math.abs(withR)) return `Without 2020 to 2023 the link is weaker: the correlation falls from ${a} to ${b}.`;
+  return `Without 2020 to 2023 the link is stronger: the correlation rises from ${a} to ${b}.`;
+}
+
 /** How the result changes when 2020 to 2023 is left out. Null when the period has no such years. */
 export function pandemicCheck(c, opts = {}) {
   const full = analyse(c, opts);
@@ -205,18 +224,8 @@ export function pandemicCheck(c, opts = {}) {
   let sentence;
   if (!without.enough) sentence = `Without 2020 to 2023, only ${without.n} quarters are left, which is too little data to say.`;
   else if (!full.enough) sentence = `Without 2020 to 2023 there are ${without.n} quarters, and the result is: ${without.strength === 'none' ? 'no clear link' : `${without.label.toLowerCase()} link`} (correlation ${fmtR(without.r)}).`;
-  else {
-    const a = RANK[full.strength];
-    const b = RANK[without.strength];
-    const it = without.strength === 'none'
-      ? `there is no clear link (correlation ${fmtR(without.r)})`
-      : `it is a ${without.label.toLowerCase()} link (correlation ${fmtR(without.r)})`;
-    if (a > b) sentence = `Most of this link comes from the pandemic years. Without 2020 to 2023, ${it}.`;
-    else if (b > a) sentence = `The pandemic years weaken the link. Without 2020 to 2023, ${it}.`;
-    else if (full.direction && without.direction && full.direction !== without.direction) {
-      sentence = `Without 2020 to 2023 the strength is the same, but the two moved in ${without.direction === 'same' ? 'the same direction' : 'opposite directions'} instead.`;
-    } else sentence = `Leaving out 2020 to 2023 gives the same answer: ${it.replace(/^it is /, '').replace(/^there is /, '')}.`;
-  }
+  else if (full.r == null || without.r == null) sentence = 'One of the two lines barely changed, so the effect of 2020 to 2023 cannot be measured.';
+  else sentence = pandemicSentence(full.r, without.r);
   return { full, without, sentence };
 }
 

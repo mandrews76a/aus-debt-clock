@@ -177,7 +177,7 @@ test('leaving out 2020 to 2023 is explained in plain English when the label chan
   const pc = pandemicCheck(c, { delay: 0, period: ANY });
   assert.ok(['strong', 'moderate'].includes(pc.full.strength), pc.full.strength);
   assert.equal(pc.without.strength, 'none');
-  assert.match(pc.sentence, /^Most of this link comes from the pandemic years/);
+  assert.match(pc.sentence, /^Without 2020 to 2023 there is no clear link: the correlation is −?0\.\d\d instead of 0\.\d\d\.$/);
   assert.equal(pandemicCheck(c, { delay: 0, period: 'pre2020' }), null);
 });
 
@@ -259,7 +259,7 @@ test('every money-and-prices explainer exists, has both versions and stays under
   assert.equal(explainers.items['mp-research'].link.url, 'https://www.bis.org/speeches/sp240124.htm');
   for (const w of ['supply', 'energy', 'Ukraine', 'government spending']) assert.ok(explainers.items['mp-pandemic'].body.join(' ').includes(w), w);
   for (const w of ['bank', 'growing economy', 'more slowly']) assert.ok(explainers.items['mp-why-not'].body.join(' ').includes(w), w);
-  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const html = fs.readFileSync(new URL('../money.html', import.meta.url), 'utf8');
   assert.ok(html.includes("Moving together doesn't prove that one causes the other."));
 });
 

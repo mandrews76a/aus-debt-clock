@@ -97,3 +97,39 @@ Questions for you
 - Unit tests 80/80, browser checks 50/50.
 - 2022 inflation matches the IMF for all seven within 0.1 points (China 1.9 vs 2.0, rounding).
 - The UK money series (M4ex) starts in 2010, so the compare-all shared years start in mid-2010.
+
+---
+
+# Plan: five pages (branch redesign/five-pages)
+
+Stage 1: menu, pages, Home
+- [x] Baseline: old page 24.9 screens at 390px, 15.0 at 1440px; 163 controls (incl. links and summaries); 29 explainer buttons. Old page kept at tests/fixtures/old-index.html for the inventory test.
+- [x] Shared head, header, menu and footer from partials/ via scripts/build-pages.mjs (menu in the HTML; drift test)
+- [x] Five pages; each section moved, nothing removed (inventory test: every old id is on a new page)
+- [x] Phone menu: fixed bottom bar, five tabs; desktop: sticky top bar; current page bold, underlined, aria-current
+- [x] "On this page" links on Debt, Money & prices, Explained
+- [x] Home: clock + per person sentence + as-at line; four tiles labelled Federal only / All levels of government; calculator; three generated finding cards; small Share/Download
+- [x] Split app.js into page-*.js; each page loads only its data (unit + browser test)
+- [x] Old links: legacy.js (pure, tested) + Home guard; location.replace so Back isn't trapped; plain Home never redirects
+- [x] Each page writes only its own settings to the URL
+- [x] sources.html forwards to explained.html#sources (JS keeps sections; meta refresh without JS)
+- [x] Per-page canonical, description, og tags and preview images
+- [x] Browser checks pass (104), unit tests pass (103); every figure matches main (tests/tools/compare-main.mjs); Stage 1 screenshots sent
+- Stage 1 result: Home 3.8 screens at 390px (limit 4), 2.1 at 1440px (target about 2). Debt 7.5/4.8, World 2.6/1.9, Money & prices 13.6/8.0, Explained 35.6/23.6 (mostly the "Every figure" tables; Stage 2 folds them into Details).
+
+Stage 2 (after approval)
+- [x] Section order: finding, chart/number, controls, closed "Details and sources"
+- [x] Findings generated from data and updated with controls; every version tested
+- [x] Info buttons (44px, "What is net debt?") replacing "What does this mean?"; link to Explained entry
+- [x] Fewer choices: comparison presets + More options; inflation delay/growth under More options with delay always stated; money explainer for the selected measure only
+- [x] Type scale, spacing, left alignment, colour roles, contrast check
+- [x] Pandemic wording rule (compare numbers, < 0.1 = little difference; "most of this link" only if same direction and at least halves)
+- [x] Money measure selector fits at 320px; even gaps
+
+Stage 2 review
+- Findings: js/findings.js (pure), every version in tests/findings.test.mjs; full list from tests/tools/findings-list.mjs.
+- Pandemic rule: pandemicSentence() in js/money-prices.js. One case beyond the spec: if the correlation without 2020-23 drops below 0.2 (no label), it says "there is no clear link" rather than "reverses" for a tiny flip in sign (the old synthetic test case: 0.99 to -0.04).
+- Content list: tests/tools/inventory.mjs (nothing missing); retired ids and reasons in tests/fixtures/moved.mjs.
+- Checks: unit 113/113; browser suite (see final run); compare-main: every figure matches main; only the pandemic sentence differs, plus the money method note now sits in Details (same text).
+- Page lengths (390 / 1440 screens): Home 3.8/2.1, Debt 6.8/4.8, World 2.4/2.0, Money & prices 8.1/5.6 (was 13.6/8.0), Explained 32.1/16.3 (every explainer open by design).
+

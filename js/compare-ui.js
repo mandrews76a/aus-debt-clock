@@ -4,9 +4,12 @@ import {
   displayName, flag, valueAt,
 } from './compare.js';
 import { pct, dateLabel } from './format.js';
+import { compareFinding } from './findings.js';
 import { renderLineChart, onResize } from './linechart.js';
 
 const $ = (id) => document.getElementById(id);
+// Quick buttons: G7, G20, EU, USA, UK and New Zealand.
+const QUICK = ['MAE', 'G20', 'EU', 'USA', 'GBR', 'NZL'];
 const COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)'];
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -65,15 +68,19 @@ export function initCompare({ imf, fx, federal }) {
     render();
   });
 
-  // ----- presets -----
+  // ----- presets: the six most used as quick buttons, the rest under "More options" -----
   const presets = $('presets');
+  const presetsMore = $('presets-more');
   for (const code of PRESETS) {
     if (!imf.entities[code]) continue;
     const b = el('button', { type: 'button', className: 'btn', textContent: PRESET_LABELS[code] });
     b.dataset.code = code;
     b.addEventListener('click', () => select(code));
-    presets.append(b);
+    (QUICK.includes(code) ? presets : presetsMore).append(b);
   }
+  // Arriving with settings that live under "More options": open it, so they can be seen.
+  const more = $('compare-more');
+  if (state.measure !== 'debt' || state.year !== defaultYear(imf, state.measure) || state.selected.some((c) => !QUICK.includes(c))) more.open = true;
 
   const errorEl = $('compare-error');
   function select(code) {
@@ -158,27 +165,19 @@ export function initCompare({ imf, fx, federal }) {
     }
   });
 
-  // ----- "Compare" links elsewhere on the page -----
-  for (const a of document.querySelectorAll('[data-compare]')) {
-    a.addEventListener('click', (e) => {
-      e.preventDefault();
-      state.measure = a.dataset.compare;
-      state.year = defaultYear(imf, state.measure);
-      render();
-      section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      section.focus({ preventScroll: true });
-    });
-  }
-
   // ----- render -----
   function render() {
     assignColors();
     measureSel.value = state.measure;
     fillYears();
     const { measure, year, selected } = state;
-    history.replaceState(null, '', `?${serializeState(state, location.search)}${location.hash}`);
+    // Only the comparison's own settings go in the address (other pages keep theirs).
+    history.replaceState(null, '', `${location.pathname}?${serializeState(state)}${location.hash}`);
 
-    for (const b of presets.children) b.setAttribute('aria-pressed', String(selected.includes(b.dataset.code)));
+    for (const b of [...presets.children, ...presetsMore.children]) b.setAttribute('aria-pressed', String(selected.includes(b.dataset.code)));
+    const f = compareFinding(imf, fx, measure, year, selected);
+    $('compare-finding').textContent = f ? f.text : 'How does Australia compare?';
+    $('compare-showing').replaceChildren('Showing: ', el('strong', { textContent: imf.measures[measure].label }), `, ${year} (${yearStatus(year, imf)}). Change the measure or year under More options.`);
 
     // chips
     const chip = (code) => {

@@ -1,5 +1,5 @@
-// Money supply section: Australian headline figures, measure switch, nested diagram,
-// growth chart and comparison with other countries.
+// Money supply sections: Australian headline figures, measure switch, nested diagram,
+// growth chart, and comparison with other countries. Each section opens with a generated finding.
 import {
   AU_MEASURES, COMPARE_MEASURES, COMPARE_ORDER, GROUP_KEYS, auHeadline, auGrowthPoints, auBreaks,
   compareRows, groupRows, monthLabel, totalWords, parseMoneyState, serializeMoneyState,
@@ -7,6 +7,8 @@ import {
 import { pct, aud } from './format.js';
 import { renderLineChart, onResize } from './linechart.js';
 import { renderExplainer } from './explainer.js';
+import { keepOnly, MONEY_PAGE_KEYS } from './url.js';
+import { moneyFinding, moneyCompareFinding } from './findings.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -29,36 +31,7 @@ export function initMoney({ money, imf, pop, explainers, data }) {
   const state = parseMoneyState(location.search, money);
   let group = null;
 
-  // ----- explainers for every measure (Australian measures, then each country's own) -----
-  const list = $('money-explainers');
-  for (const k of AU_MEASURES) {
-    const host = el('div', { className: 'ex-item' });
-    host.dataset.measure = k;
-    host.append(el('h4', { textContent: money.australia.series[k].name }));
-    const ex = el('div');
-    host.append(ex);
-    renderExplainer(ex, AU_EXPLAINER[k], explainers, data);
-    list.append(host);
-  }
-  const clist = $('country-explainers');
-  for (const code of COMPARE_ORDER) {
-    const c = money.countries[code];
-    if (!c?.explainer) continue;
-    const host = el('div', { className: 'ex-item' });
-    host.append(el('h4', { textContent: `${c.name}: ${c.localName}` }));
-    const ex = el('div');
-    host.append(ex);
-    renderExplainer(ex, c.explainer, explainers, data);
-    clist.append(host);
-  }
-  for (const key of ['m2', 'm3']) {
-    const host = el('div', { className: 'ex-item' });
-    host.append(el('h4', { textContent: explainers.items[key].title }));
-    const ex = el('div');
-    host.append(ex);
-    renderExplainer(ex, key, explainers, data);
-    $('generic-explainers').append(host);
-  }
+  // Only the selected measure's explainer is shown here; the others are on the Explained page.
 
   // ----- Australian measure switch -----
   const seg = $('money-measures');
@@ -79,6 +52,8 @@ export function initMoney({ money, imf, pop, explainers, data }) {
     const h = auHeadline(money, k, ctx);
     $('mh-label').textContent = `${h.name}: growth over the 12 months to ${monthLabel(h.month)}`;
     $('mh-growth').textContent = signed(h.growth);
+    const f = moneyFinding(h);
+    $('money-finding').textContent = f ? f.text : 'Data unavailable';
     $('mh-method').textContent = h.growthMethod === 'official'
       ? `Official RBA growth rate (Table D1), ${h.seasonal.toLowerCase()}, adjusted for breaks in the series.`
       : `Calculated from the RBA's monthly totals (Table D3), ${h.seasonal.toLowerCase()}. Not adjusted for breaks in the series.`;
@@ -90,7 +65,6 @@ export function initMoney({ money, imf, pop, explainers, data }) {
     if (h.stale) stale.textContent = `The latest update could not be completed. These are the last good figures, for ${monthLabel(h.month)}.`;
     renderExplainer($('mh-explainer'), AU_EXPLAINER[k], explainers, data);
     for (const box of section.querySelectorAll('.nest [data-m]')) box.classList.toggle('is-selected', box.dataset.m === k);
-    for (const item of list.children) item.classList.toggle('is-selected', item.dataset.measure === k);
     renderChart();
   };
 
@@ -158,6 +132,8 @@ export function initMoney({ money, imf, pop, explainers, data }) {
       ? `${COMPARE_MEASURES[m].label}, ${monthLabel(month)}: the latest month available for every country shown.`
       : 'Data unavailable.';
     $('mc-bars').replaceChildren(...barRows(rows, m));
+    const f = moneyCompareFinding(m, rows);
+    $('mc-finding').textContent = f ? f.text : 'Choose countries to compare with Australia';
     const notes = rows.filter((r) => r.why || r.stale).map((r) => `${r.name}: ${r.stale ? 'the latest update failed, so the last good figures are shown. ' : ''}${r.why || ''}`);
     if (m === 'growth') notes.push('Growth is measured in each country\'s own currency, so exchange rates do not affect it. "Official rate" means the growth rate the central bank publishes; the euro area\'s allows for reclassifications. "Calculated from totals" means the change in the published totals over 12 months.');
     if (m === 'pctGdp') notes.push('The money total at the end of the month divided by nominal GDP over the latest four quarters.');
@@ -214,7 +190,7 @@ export function initMoney({ money, imf, pop, explainers, data }) {
   }
 
   const saveUrl = () => {
-    const q = serializeMoneyState(state, location.search);
+    const q = serializeMoneyState(state, keepOnly(location.search, MONEY_PAGE_KEYS));
     history.replaceState(null, '', `${location.pathname}?${q}${location.hash}`);
   };
 
@@ -222,7 +198,7 @@ export function initMoney({ money, imf, pop, explainers, data }) {
   const au = money.australia;
   $('money-source').replaceChildren(
     `${au.attribution}. Australia: ${au.source}. Other countries: each central bank's own figures, listed on the `,
-    el('a', { href: 'sources.html#money', textContent: 'Sources page' }),
+    el('a', { href: 'explained.html#sources-money', textContent: 'Sources and method' }),
     '. GDP: official national statistics. Exchange rates: RBA Table F11.1. Population: IMF World Economic Outlook and ABS.',
   );
 

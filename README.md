@@ -1,6 +1,8 @@
-# Australian Debt Clock
+# The Public Purse
 
-A static site showing live estimates of Australian government debt, based only on official figures, with a fair international comparison.
+Australia's debt and money, explained. A static site showing live estimates of Australian government debt, money supply and prices, based only on official figures, with a fair international comparison.
+
+The site was called the Australian Debt Clock until December 2026. The repository and web address keep the old `aus-debt-clock` name so existing links still work.
 
 - `index.html` (Home), `debt.html`, `world.html`, `money.html`, `explained.html`, `css/`, `js/`, `fonts/`: the site (served by GitHub Pages as it is)
 - `partials/` and `scripts/build-pages.mjs`: the shared header, menu, footer and head tags. Edit the partials or the page list, then run `node scripts/build-pages.mjs`; a test fails if a page is out of step

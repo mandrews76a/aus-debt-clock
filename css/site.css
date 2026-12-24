@@ -1,4 +1,4 @@
-/* Australian Debt Clock: hand-written stylesheet (replaces the Tailwind runtime). */
+/* The Public Purse: hand-written stylesheet (replaces the Tailwind runtime). */
 :root {
   color-scheme: dark;
   --bg: #020617;
@@ -380,8 +380,6 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); }
   .page-home .tile-vs { display: block; margin: .25rem 0 0; font-size: 1rem; }
 }
 @media (min-width: 720px) and (max-width: 1023px) {
-  /* Medium screens: the menu needs the room, so the site name is kept for screen readers only. */
-  .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .main-nav a { padding: .5rem .6rem; }
 }
 

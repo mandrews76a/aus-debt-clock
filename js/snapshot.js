@@ -18,7 +18,7 @@ export function drawSnapshot(canvas, { gross, net, perPerson, when, sourceLine }
 
   c.fillStyle = '#f1f5f9';
   c.font = `700 54px ${mono}`;
-  c.fillText('AUSTRALIAN DEBT CLOCK', W / 2, 118);
+  c.fillText('THE PUBLIC PURSE', W / 2, 118);
   c.fillStyle = '#fbbf24';
   c.font = `700 22px ${mono}`;
   c.fillText('LIVE ESTIMATE BASED ON OFFICIAL FIGURES', W / 2, 158);
@@ -30,9 +30,8 @@ export function drawSnapshot(canvas, { gross, net, perPerson, when, sourceLine }
   fitText(c, gross != null ? aud(gross) : 'Data unavailable', W / 2, 330, W - 140, 96, mono);
 
   c.fillStyle = '#f1f5f9';
-  c.font = `700 34px ${mono}`;
   const line2 = [net != null ? `Net debt ${audWords(net)}` : null, perPerson != null ? `${aud(perPerson)} gross debt per person` : null].filter(Boolean).join('   ·   ');
-  c.fillText(line2, W / 2, 410);
+  fitText(c, line2, W / 2, 410, W - 140, 34, mono);
 
   c.fillStyle = '#94a3b8';
   c.font = `400 22px ${sans}`;
@@ -78,7 +77,7 @@ export function drawPageCard(canvas, { page, question, covers }) {
   c.textAlign = 'left';
   c.fillStyle = '#f1f5f9';
   c.font = `700 30px ${mono}`;
-  c.fillText('AUSTRALIAN DEBT CLOCK', 80, 110);
+  c.fillText('THE PUBLIC PURSE', 80, 110);
   c.fillStyle = '#7dd3fc';
   c.font = `700 30px ${sans}`;
   c.fillText(page, 80, 200);

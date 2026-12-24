@@ -165,7 +165,7 @@ export function setupShare(federal, current) {
     await document.fonts?.ready;
     const canvas = drawSnapshot(document.createElement('canvas'), snapshotFacts(federal, current()));
     canvas.toBlob((blob) => {
-      const a = el('a', { href: URL.createObjectURL(blob), download: `australian-debt-clock-${new Date().toISOString().slice(0, 10)}.png` });
+      const a = el('a', { href: URL.createObjectURL(blob), download: `the-public-purse-${new Date().toISOString().slice(0, 10)}.png` });
       document.body.append(a);
       a.click();
       a.remove();
@@ -174,7 +174,7 @@ export function setupShare(federal, current) {
     }, 'image/png');
   });
   share.addEventListener('click', async () => {
-    const data = { title: 'Australian Debt Clock', text: 'Live estimate of Australian government debt, based on official figures.', url: location.href };
+    const data = { title: 'The Public Purse', text: 'Live estimate of Australian government debt, based on official figures.', url: location.href };
     try {
       if (navigator.share) {
         await navigator.share(data);

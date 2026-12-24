@@ -18,7 +18,11 @@
       "goodFor": "Showing how much cash people choose to hold.",
       "notTell": "How much people spend. Most spending now uses cards and bank transfers.",
       "risesFalls": "It rises when people decide to keep more cash on hand, and falls when they keep less.",
-      "official": { "text": "'Currency' comprises holdings of notes and coins by the private non-bank sector.", "source": "Reserve Bank of Australia, Table D3 notes", "url": "https://www.rba.gov.au/statistics/tables/#money-credit" }
+      "official": {
+        "text": "'Currency' comprises holdings of notes and coins by the private non-bank sector.",
+        "source": "Reserve Bank of Australia, Table D3 notes",
+        "url": "https://www.rba.gov.au/statistics/tables/#money-credit"
+      }
     },
     "au-base": {
       "title": "Money base (Australia)",
@@ -28,7 +32,11 @@
       "goodFor": "Seeing what the Reserve Bank's own actions are doing.",
       "notTell": "How much money households have. Their bank deposits are not in it.",
       "risesFalls": "It rose sharply in 2020 and 2021, when the Reserve Bank bought government bonds and lent to banks. It falls as those are repaid.",
-      "official": { "text": "'Money base' is defined as holdings of notes and coins by the private sector plus deposits of banks with the Reserve Bank and other Reserve Bank liabilities to the private non-bank sector.", "source": "Reserve Bank of Australia, Table D3 notes", "url": "https://www.rba.gov.au/statistics/tables/#money-credit" }
+      "official": {
+        "text": "'Money base' is defined as holdings of notes and coins by the private sector plus deposits of banks with the Reserve Bank and other Reserve Bank liabilities to the private non-bank sector.",
+        "source": "Reserve Bank of Australia, Table D3 notes",
+        "url": "https://www.rba.gov.au/statistics/tables/#money-credit"
+      }
     },
     "au-m1": {
       "title": "M1 (Australia)",
@@ -38,7 +46,11 @@
       "goodFor": "Seeing how much money is ready to spend.",
       "notTell": "Whether people will spend it. Money can sit in an everyday account for months.",
       "risesFalls": "It can rise when people move savings into everyday accounts, for example when savings accounts pay little interest. It can fall when they move money back.",
-      "official": { "text": "'M1' is defined as 'Currency' plus 'Transaction deposits with ADIs'. (ADIs are banks, building societies and credit unions.)", "source": "Reserve Bank of Australia, Table D3 notes", "url": "https://www.rba.gov.au/statistics/tables/#money-credit" }
+      "official": {
+        "text": "'M1' is defined as 'Currency' plus 'Transaction deposits with ADIs'. (ADIs are banks, building societies and credit unions.)",
+        "source": "Reserve Bank of Australia, Table D3 notes",
+        "url": "https://www.rba.gov.au/statistics/tables/#money-credit"
+      }
     },
     "au-m3": {
       "title": "M3 (Australia)",
@@ -48,7 +60,11 @@
       "goodFor": "Tracking the total kept in Australian banks.",
       "notTell": "It is not the same as M3 in Europe or Japan, so compare with care.",
       "risesFalls": "It rises mostly when banks lend more, because a new loan creates a new deposit. It grows more slowly when lending slows.",
-      "official": { "text": "'M3' is defined as 'M1' plus all other deposits at ADIs (including negotiable certificates of deposits) from the private non-ADI sector.", "source": "Reserve Bank of Australia, Table D3 notes", "url": "https://www.rba.gov.au/statistics/tables/#money-credit" }
+      "official": {
+        "text": "'M3' is defined as 'M1' plus all other deposits at ADIs (including negotiable certificates of deposits) from the private non-ADI sector.",
+        "source": "Reserve Bank of Australia, Table D3 notes",
+        "url": "https://www.rba.gov.au/statistics/tables/#money-credit"
+      }
     },
     "au-broad": {
       "title": "Broad money (Australia)",
@@ -58,7 +74,11 @@
       "goodFor": "Giving the fullest picture of how much money exists in Australia.",
       "notTell": "How much of it will be spent, or what prices will do next.",
       "risesFalls": "It rises mainly when banks and other lenders lend more. Faster growth means new money is being created faster.",
-      "official": { "text": "'Broad money' is defined as 'M3' plus 'Other borrowings from private sector by AFIs'.", "source": "Reserve Bank of Australia, Table D3 notes", "url": "https://www.rba.gov.au/statistics/tables/#money-credit" }
+      "official": {
+        "text": "'Broad money' is defined as 'M3' plus 'Other borrowings from private sector by AFIs'.",
+        "source": "Reserve Bank of Australia, Table D3 notes",
+        "url": "https://www.rba.gov.au/statistics/tables/#money-credit"
+      }
     },
     "m2": {
       "title": "M2 (in general)",
@@ -68,7 +88,11 @@
       "goodFor": "Comparing countries that use M2 as their main measure, such as the United States and China.",
       "notTell": "The same thing everywhere. Each country decides what goes in.",
       "risesFalls": "It usually rises when banks lend more or people keep more in deposits.",
-      "official": { "text": "M2 (intermediate money) includes M1 plus deposits with an agreed maturity of up to two years …", "source": "European Central Bank (one example: each country's definition differs)", "url": "https://www.ecb.europa.eu/stats/money_credit_banking/monetary_aggregates/html/index.en.html" }
+      "official": {
+        "text": "M2 (intermediate money) includes M1 plus deposits with an agreed maturity of up to two years …",
+        "source": "European Central Bank (one example: each country's definition differs)",
+        "url": "https://www.ecb.europa.eu/stats/money_credit_banking/monetary_aggregates/html/index.en.html"
+      }
     },
     "m3": {
       "title": "M3 (in general)",
@@ -78,7 +102,11 @@
       "goodFor": "Seeing the bigger pool of money that can be turned into spending money quite easily.",
       "notTell": "The same thing in every country. Always check which country's M3 you are reading.",
       "risesFalls": "It usually rises when banks lend more.",
-      "official": { "text": "M3 (broad money) includes M2 plus repurchase agreements, money market fund shares/units …", "source": "European Central Bank (one example: each country's definition differs)", "url": "https://www.ecb.europa.eu/stats/money_credit_banking/monetary_aggregates/html/index.en.html" }
+      "official": {
+        "text": "M3 (broad money) includes M2 plus repurchase agreements, money market fund shares/units …",
+        "source": "European Central Bank (one example: each country's definition differs)",
+        "url": "https://www.ecb.europa.eu/stats/money_credit_banking/monetary_aggregates/html/index.en.html"
+      }
     },
     "us-m2": {
       "title": "M2 (United States)",
@@ -88,7 +116,11 @@
       "goodFor": "Tracking money held by American households and businesses.",
       "notTell": "It leaves out large time deposits, so it is narrower than Australia's broad money.",
       "risesFalls": "It usually grows when lending grows. Unusually, it rose very fast in 2020 and 2021, then fell in 2022 and 2023.",
-      "official": { "text": "M2 consists of M1 plus (1) small-denomination time deposits … and (2) balances in retail money market funds …", "source": "Federal Reserve Board, H.6 release", "url": "https://www.federalreserve.gov/releases/h6/current/default.htm" }
+      "official": {
+        "text": "M2 consists of M1 plus (1) small-denomination time deposits … and (2) balances in retail money market funds …",
+        "source": "Federal Reserve Board, H.6 release",
+        "url": "https://www.federalreserve.gov/releases/h6/current/default.htm"
+      }
     },
     "ea-m3": {
       "title": "M3 (euro area)",
@@ -98,7 +130,11 @@
       "goodFor": "Watching how much money exists across the whole euro area.",
       "notTell": "Anything about one country on its own.",
       "risesFalls": "It mainly rises when banks lend more. The official growth rate leaves out changes that are not real flows of money, such as reclassifications.",
-      "official": { "text": "M3 (broad money) includes M2 plus repurchase agreements, money market fund shares/units …", "source": "European Central Bank, Monetary aggregates", "url": "https://www.ecb.europa.eu/stats/money_credit_banking/monetary_aggregates/html/index.en.html" }
+      "official": {
+        "text": "M3 (broad money) includes M2 plus repurchase agreements, money market fund shares/units …",
+        "source": "European Central Bank, Monetary aggregates",
+        "url": "https://www.ecb.europa.eu/stats/money_credit_banking/monetary_aggregates/html/index.en.html"
+      }
     },
     "gb-m4ex": {
       "title": "M4ex (United Kingdom)",
@@ -108,7 +144,11 @@
       "goodFor": "Following money that is used in the everyday economy.",
       "notTell": "It is not the same as broad money in Australia or M3 in Europe.",
       "risesFalls": "It rises when UK banks lend more, or when people and firms keep more in deposits.",
-      "official": { "text": "M4 excluding intermediate OFCs (M4ex) is a more economically relevant measure of broad money than the headline measure of M4. (OFCs are other financial corporations.)", "source": "Bank of England, M4ex data notes", "url": "https://www.bankofengland.co.uk/statistics/details/further-details-about-m4-excluding-intermediate-other-financial-corporations-data" }
+      "official": {
+        "text": "M4 excluding intermediate OFCs (M4ex) is a more economically relevant measure of broad money than the headline measure of M4. (OFCs are other financial corporations.)",
+        "source": "Bank of England, M4ex data notes",
+        "url": "https://www.bankofengland.co.uk/statistics/details/further-details-about-m4-excluding-intermediate-other-financial-corporations-data"
+      }
     },
     "jp-m3": {
       "title": "M3 (Japan)",
@@ -118,7 +158,11 @@
       "goodFor": "Seeing how much money Japanese households and firms hold.",
       "notTell": "Japan reports the average during each month, not the month-end amount, so it is not exactly comparable.",
       "risesFalls": "It has grown slowly in recent years. It is large compared with Japan's economy because Japanese households keep much of their savings in deposits.",
-      "official": { "text": "M3 consists of M1, \"quasi-money,\" and \"CDs\" issued by depository institutions.", "source": "Bank of Japan, Guide to Japan's Money Stock Statistics", "url": "https://www.boj.or.jp/en/statistics/outline/exp/exms01.htm" }
+      "official": {
+        "text": "M3 consists of M1, \"quasi-money,\" and \"CDs\" issued by depository institutions.",
+        "source": "Bank of Japan, Guide to Japan's Money Stock Statistics",
+        "url": "https://www.boj.or.jp/en/statistics/outline/exp/exms01.htm"
+      }
     },
     "cn-m2": {
       "title": "M2 (China)",
@@ -128,7 +172,11 @@
       "goodFor": "It is one of the main monthly figures China's central bank publishes.",
       "notTell": "No current figure is shown here, because China's English-language statistics are out of date.",
       "risesFalls": "It rises mainly when Chinese banks lend more. China widened its M1 definition in January 2025.",
-      "official": { "text": "M2: Money & quasi-money.", "source": "People's Bank of China, Money Supply table", "url": "http://www.pbc.gov.cn/en/3688247/3688975/index.html" }
+      "official": {
+        "text": "M2: Money & quasi-money.",
+        "source": "People's Bank of China, Money Supply table",
+        "url": "http://www.pbc.gov.cn/en/3688247/3688975/index.html"
+      }
     },
     "ca-m2pp": {
       "title": "M2++ (Canada)",
@@ -138,7 +186,11 @@
       "goodFor": "Capturing money that Canadians move between deposits and investment funds.",
       "notTell": "It includes mutual funds, which most countries leave out, so it is broader than theirs.",
       "risesFalls": "It rises when Canadians add to deposits or invest more in funds. It counts money put in, not what the funds are worth.",
-      "official": { "text": "M2+(gross) plus Canada Savings Bonds and other retail instruments plus cumulative net contributions to mutual funds other than Canadian dollar money market mutual funds …", "source": "Bank of Canada, Monetary aggregates", "url": "https://www.bankofcanada.ca/rates/indicators/key-variables/monetary-aggregates/" }
+      "official": {
+        "text": "M2+(gross) plus Canada Savings Bonds and other retail instruments plus cumulative net contributions to mutual funds other than Canadian dollar money market mutual funds …",
+        "source": "Bank of Canada, Monetary aggregates",
+        "url": "https://www.bankofcanada.ca/rates/indicators/key-variables/monetary-aggregates/"
+      }
     },
     "nz-broad": {
       "title": "Broad money (New Zealand)",
@@ -148,7 +200,11 @@
       "goodFor": "Comparing with Australia's broad money.",
       "notTell": "No figure is shown here, because the Reserve Bank of New Zealand's website blocks automated downloads.",
       "risesFalls": "Like other broad measures, it rises mainly when banks lend more.",
-      "official": { "text": "Not shown: the definition could not be checked because the Reserve Bank of New Zealand's website blocks automated access.", "source": "Reserve Bank of New Zealand, Statistics", "url": "https://www.rbnz.govt.nz/statistics" }
+      "official": {
+        "text": "Not shown: the definition could not be checked because the Reserve Bank of New Zealand's website blocks automated access.",
+        "source": "Reserve Bank of New Zealand, Statistics",
+        "url": "https://www.rbnz.govt.nz/statistics"
+      }
     },
     "gross-debt": {
       "title": "Gross debt",
@@ -219,6 +275,78 @@
       "notTell": "Federal debt. The two should not be added without care.",
       "risesFalls": "It rises when a state borrows more, for example to build infrastructure.",
       "officialFrom": "states:basis"
+    },
+    "mp-inflation": {
+      "title": "What is inflation?",
+      "short": "Inflation is how fast prices in the shops are rising, compared with a year earlier.",
+      "body": [
+        "If a basket of groceries cost $100 last year and the same basket costs $104 today, prices have risen by 4%. That is 4% inflation.",
+        "Statisticians track the prices of thousands of things people buy, such as food, rent, petrol and haircuts. They combine them into one number, the consumer price index.",
+        "If inflation is below zero, prices are falling on average. Some prices can still rise while others fall.",
+        "The euro area uses the HICP, a price index built the same way in every member country."
+      ]
+    },
+    "mp-correlation": {
+      "title": "What is a correlation?",
+      "short": "A correlation is a number from −1 to 1 that shows how closely two things moved together.",
+      "body": [
+        "Near 1: when one went up, the other usually went up too. Near −1: when one went up, the other usually went down. Near 0: no clear pattern.",
+        "Ice cream sales and sunburn both rise in summer, so they are correlated. But ice cream does not cause sunburn. The sun drives both.",
+        "So a correlation alone can't show what causes what.",
+        "Here, labels go by the size of the number: under 0.2 is no clear link, 0.2 to 0.39 weak, 0.4 to 0.69 moderate, and 0.7 or more strong."
+      ]
+    },
+    "mp-why-up": {
+      "title": "Why might more money push prices up?",
+      "short": "If people have more money to spend but there is no more to buy, sellers can raise their prices.",
+      "body": [
+        "Picture a market with 10 apples. Buyers have $10 between them. If buyers suddenly have $20, but there are still only 10 apples, the price of apples can go up.",
+        "The same idea can apply to a whole economy. When money grows much faster than the goods and services being made, prices may rise.",
+        "This is an old idea in economics. It fits best when money grows very fast for a long time."
+      ]
+    },
+    "mp-why-not": {
+      "title": "Why might it NOT?",
+      "short": "More money doesn't always mean more spending, and more spending doesn't always mean higher prices.",
+      "body": [
+        "Savings: people and businesses may leave extra money in the bank instead of spending it.",
+        "A growing economy: if businesses make more goods and services, the extra money is matched by more things to buy.",
+        "Money changing hands more slowly: a dollar can be spent many times a year, or only a few. If people spend more slowly, the same money buys less in total.",
+        "Other things also move prices, such as oil prices, exchange rates, wages and interest rates."
+      ]
+    },
+    "mp-delay": {
+      "title": "Why look at a delay?",
+      "short": "If money affects prices at all, it may take months for the effect to show.",
+      "body": [
+        "New money may first be saved or used to repay debts. More spending, then more hiring, then higher prices can follow later.",
+        "So you can compare money growth with inflation 6, 12, 18 or 24 months later. The money line is then shifted along by that much, so the two lines can be compared.",
+        "All five delays are shown together in a table. Choosing only the delay with the strongest result would be misleading, because some match can appear by chance."
+      ]
+    },
+    "mp-pandemic": {
+      "title": "What about 2020 to 2022?",
+      "short": "In 2020 money grew very fast in many countries, and in 2021 and 2022 inflation rose sharply in many of them.",
+      "body": [
+        "Banks lent more, governments spent heavily and central banks bought bonds, so bank deposits jumped.",
+        "Economists also point to other causes: supply shortages when factories and shipping were disrupted, higher energy prices, the war in Ukraine from February 2022, and government spending that raised demand.",
+        "They disagree about how much each one mattered. The timing fits more than one explanation.",
+        "Because these years were so unusual, the result is also shown without 2020 to 2023."
+      ]
+    },
+    "mp-research": {
+      "title": "What does the research say?",
+      "short": "Researchers at the BIS found a strong link when inflation is high, and almost none when it is low.",
+      "body": [
+        "In January 2024, economists at the Bank for International Settlements, an organisation owned by central banks, looked at many countries over decades.",
+        "They measured money growth minus economic growth. Where inflation was high, inflation rose about as fast as that. Where inflation was low, the link almost disappeared.",
+        "Countries with faster money growth in 2020 tended to have higher inflation in 2021 and 2022. A year later, that link was much weaker.",
+        "They concluded that money figures can be useful, but need careful judgement."
+      ],
+      "link": {
+        "text": "BIS, \"Money growth and the post-pandemic inflation surge: updating the evidence\" (Claudio Borio, Boris Hofmann and Egon Zakrajšek, 24 January 2024)",
+        "url": "https://www.bis.org/speeches/sp240124.htm"
+      }
     }
   }
 }

@@ -6,7 +6,11 @@
 // still updated, and the script exits with code 1 so the GitHub Action goes red.
 // If nothing usable is left, nothing is written.
 //
-// Usage: node scripts/fetch-money.mjs [--raw-dir DIR] [--save-raw DIR] [--out data/money.json]
+// It also builds data/money-prices.json: quarterly money growth, inflation and real GDP
+// growth for the "Does more money mean higher prices?" tool, with the same per-country
+// fallback.
+//
+// Usage: node scripts/fetch-money.mjs [--raw-dir DIR] [--save-raw DIR] [--out data/money.json] [--prices-out data/money-prices.json]
 //   --raw-dir   read previously saved downloads instead of the network
 //   --save-raw  save each download into DIR (for tests and debugging)
 import fs from 'node:fs';
@@ -17,6 +21,8 @@ import {
   FIRST_MONTH, COMPARE_MONTHS, addMonths, monthRange, growthFromLevels, annualGdp,
   parseRba, parseFedDdp, parseEcb, parseBoe, parseBoj, parseValet, parseBea, parseOns, parseEurostat, parseEsri,
   validateCountry, validateAustralia,
+  unzipFirst, parseBisCpi, quarterOfMonth, quarterEndValues, quarterlyAverage, yoyQuarterly, annualAverageInflation,
+  alignQuarters, dropBreakDistortions, validatePrices,
 } from './lib/money-build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,6 +34,7 @@ const opt = (name, dflt) => {
 const rawDir = opt('--raw-dir', null);
 const saveRaw = opt('--save-raw', null);
 const outFile = path.resolve(ROOT, opt('--out', 'data/money.json'));
+const pricesFile = path.resolve(ROOT, opt('--prices-out', 'data/money-prices.json'));
 const today = new Date().toISOString().slice(0, 10);
 const UA = 'aus-debt-clock-data-bot (+https://github.com/mandrews76a/aus-debt-clock)';
 
@@ -35,9 +42,9 @@ const UA = 'aus-debt-clock-data-bot (+https://github.com/mandrews76a/aus-debt-cl
 const RBA = 'https://www.rba.gov.au/statistics/tables/csv';
 const FED_H6 = 'https://www.federalreserve.gov/datadownload/Output.aspx?rel=H6&series=798e2796917702a5f8423426ba7e6b42&lastobs=&from=&to=&filetype=csv&label=include&layout=seriescolumn';
 const ECB = 'https://data-api.ecb.europa.eu/service/data/BSI';
-const BOE = (codes) => `https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1998&Dateto=now&SeriesCodes=${codes}&CSVF=TN&UsingCodes=Y`;
+const BOE = (codes) => `https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1980&Dateto=now&SeriesCodes=${codes}&CSVF=TN&UsingCodes=Y`;
 const BOJ = (codes) => `https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=MD02&code=${codes}&startDate=199801`;
-const VALET = (id) => `https://www.bankofcanada.ca/valet/observations/${id}/json?start_date=1998-01-01`;
+const VALET = (id) => `https://www.bankofcanada.ca/valet/observations/${id}/json?start_date=1968-01-01`;
 const ESRI = 'https://www.esri.cao.go.jp';
 
 export const URLS = {
@@ -48,13 +55,19 @@ export const URLS = {
   fedH6: FED_H6,
   bea: 'https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt',
   ecbM3: `${ECB}/M.U2.Y.V.M30.X.1.U2.2300.Z01.E?format=csvdata&startPeriod=1998-01`,
-  ecbM3g: `${ECB}/M.U2.Y.V.M30.X.I.U2.2300.Z01.A?format=csvdata&startPeriod=1998-01`,
+  ecbM3g: `${ECB}/M.U2.Y.V.M30.X.I.U2.2300.Z01.A?format=csvdata&startPeriod=1980-01`,
   eurostat: 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?geo=EA21&unit=CP_MEUR&s_adj=SCA&na_item=B1GQ&sinceTimePeriod=2023-Q1&format=JSON&lang=EN',
   boe: BOE('RPMB53Q,RPMB56Q'),
   ons: 'https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/ybha/qna',
   boj: BOJ('MAM1XAM3M3MO,MAM1YAM3M3MO'),
   esriIndex: `${ESRI}/en/sna/data/sokuhou/files/toukei_top.html`,
   valet: VALET('V41552801'),
+  // money and prices
+  rbaG1: `${RBA}/g1-data.csv`,
+  bisCpi: 'https://data.bis.org/static/bulk/WS_LONG_CPI_csv_flat.zip',
+  eurostatReal: 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?geo=EA21&unit=CLV20_MEUR&s_adj=SCA&na_item=B1GQ&sinceTimePeriod=1995-Q1&format=JSON&lang=EN',
+  onsReal: 'https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/abmi/qna',
+  imfInflation: 'https://www.imf.org/external/datamapper/api/v1/PCPIPCH',
 };
 
 async function get(name, url, { binary = false } = {}) {
@@ -93,6 +106,9 @@ async function get(name, url, { binary = false } = {}) {
 const getJson = async (name, url) => JSON.parse(await get(name, url));
 
 // ---------- builders ----------
+// Full monthly money growth and quarterly real GDP per country, for data/money-prices.json.
+// Filled in by each builder as a side product of the downloads it already makes.
+const history = {};
 function lastKey(map) {
   return Object.keys(map).sort().at(-1);
 }
@@ -114,6 +130,17 @@ function countryEntry(base, { levels, growthOfficial, gdp }) {
     retrieved: today,
   };
 }
+
+/** 12-month growth for every month of a {month: level} map. */
+function growthMap(levels) {
+  const keys = Object.keys(levels).sort();
+  const months = monthRange(keys[0], keys.at(-1));
+  const g = growthFromLevels(levels, months);
+  return Object.fromEntries(months.map((k, i) => [k, g[i]]).filter(([, v]) => v != null));
+}
+const roundMap = (m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Math.round(v * 10) / 10]));
+/** RBA quarterly series are dated at the quarter's last day: {"2026-09": v} -> {"2026-Q3": v}. */
+const rbaQuarters = (m) => Object.fromEntries(Object.entries(m || {}).filter(([k]) => Number(k.slice(5)) % 3 === 0).map(([k, v]) => [quarterOfMonth(k), v]));
 
 const scale = (map, f) => Object.fromEntries(Object.entries(map).map(([k, v]) => [k, v * f]));
 
@@ -156,6 +183,12 @@ async function buildAustralia() {
   }
   if (h1.meta.GGDPECCPGDP?.units !== '$ million') throw new Error('RBA H1 nominal GDP: expected $ million');
   const gdp = annualGdp(gdpQ, { annualised: false });
+  if (h1.meta.GGDPCVGDP?.units !== '$ million') throw new Error('RBA H1 real GDP: expected $ million');
+  history.AU = {
+    growth: d1.data.DGFABM12,
+    realGdp: rbaQuarters(h1.data.GGDPCVGDP),
+    realGdpSource: { name: 'RBA Table H1 (ABS national accounts), real GDP, chain volume, seasonally adjusted', series: 'GGDPCVGDP', url: 'https://www.rba.gov.au/statistics/tables/#output-and-labour' },
+  };
   return {
     months,
     published: d3.meta.DMABMS.published,
@@ -192,8 +225,14 @@ async function buildUS() {
   const h6 = parseFedDdp(await get('fed-h6.csv', URLS.fedH6), 'H6/H6_M2/M2.M');
   if (h6.multiplier !== 1e9) throw new Error(`Fed M2: expected multiplier 1e9, got ${h6.multiplier}`);
   const levels = scale(h6.data, 1000); // billions -> millions
-  const bea = parseBea(await get('bea-nipa-q.txt', URLS.bea), 'A191RC'); // $ million, seasonally adjusted annual rate
+  const nipa = await get('bea-nipa-q.txt', URLS.bea);
+  const bea = parseBea(nipa, 'A191RC'); // $ million, seasonally adjusted annual rate
   const gdp = annualGdp(bea, { annualised: true });
+  history.US = {
+    growth: growthMap(levels),
+    realGdp: parseBea(nipa, 'A191RX'),
+    realGdpSource: { name: 'US Bureau of Economic Analysis, NIPA, real GDP (chained dollars, seasonally adjusted annual rate)', series: 'A191RX', url: 'https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt' },
+  };
   return countryEntry(
     {
       name: 'United States', localName: 'M2', explainer: 'us-m2', currency: 'USD',
@@ -214,6 +253,11 @@ async function buildEA() {
   if (stock.unitMult !== 6) throw new Error(`ECB M3: expected UNIT_MULT 6 (millions), got ${stock.unitMult}`);
   const es = parseEurostat(await getJson('eurostat-gdp.json', URLS.eurostat)); // EUR million, quarterly, not annualised
   const gdp = annualGdp(es, { annualised: false });
+  history.EA = {
+    growth: roundMap(g.data),
+    realGdp: parseEurostat(await getJson('eurostat-real-gdp.json', URLS.eurostatReal)),
+    realGdpSource: { name: 'Eurostat namq_10_gdp, euro area 21 countries, chain-linked volumes (2020), seasonally and calendar adjusted', series: 'namq_10_gdp EA21 CLV20_MEUR SCA B1GQ', url: 'https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table' },
+  };
   return countryEntry(
     {
       name: 'Euro area', localName: 'M3', explainer: 'ea-m3', currency: 'EUR',
@@ -232,6 +276,13 @@ async function buildEA() {
 async function buildGB() {
   const boe = parseBoe(await get('boe-m4ex.csv', URLS.boe));
   const gdp = annualGdp(parseOns(await get('ons-ybha.csv', URLS.ons)), { annualised: false }); // £ million per quarter
+  const abmi = await get('ons-abmi.csv', URLS.onsReal);
+  if (!/chained volume measures: Seasonally adjusted/.test(abmi)) throw new Error('ONS ABMI: not chained volume, seasonally adjusted');
+  history.GB = {
+    growth: boe.RPMB56Q,
+    realGdp: parseOns(abmi),
+    realGdpSource: { name: 'Office for National Statistics, GDP chained volume measures, seasonally adjusted', series: 'ABMI', url: 'https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/abmi/qna' },
+  };
   return countryEntry(
     {
       name: 'United Kingdom', localName: 'M4ex', explainer: 'gb-m4ex', currency: 'GBP',
@@ -246,19 +297,29 @@ async function buildGB() {
   );
 }
 
-async function esriLatestCsv() {
+let esriMenu = null;
+/** The latest ESRI quarterly release menu page (found once, then reused). */
+async function esriMenuPage() {
+  if (esriMenu) return esriMenu;
   const top = await get('esri-top.html', URLS.esriIndex);
   const year = top.match(/\/en\/sna\/data\/sokuhou\/files\/(\d{4})\/toukei_\d{4}\.html/)?.[0];
   if (!year) throw new Error('ESRI: no yearly index found');
   const yp = await get('esri-year.html', ESRI + year);
   const menu = yp.match(/\/en\/sna\/data\/sokuhou\/files\/\d{4}\/qe\d+(?:_\d)?\/gdemenuea\.html/)?.[0];
   if (!menu) throw new Error('ESRI: no release menu found');
-  const mp = await get('esri-menu.html', ESRI + menu);
-  const csv = mp.match(/\/jp\/sna\/data\/data_list\/sokuhou\/files\/\d{4}\/qe\d+(?:_\d)?\/tables\/gaku-mk\d+\.csv/)?.[0];
-  if (!csv) throw new Error('ESRI: no nominal seasonally adjusted CSV link found');
-  const buf = await get('esri-gaku-mk.csv', ESRI + csv, { binary: true });
+  esriMenu = await get('esri-menu.html', ESRI + menu);
+  return esriMenu;
+}
+
+/** ESRI GDP CSV: kind 'mk' = nominal, seasonally adjusted; 'jk' = real, seasonally adjusted. Both at annual rate. */
+async function esriLatestCsv(kind = 'mk') {
+  const mp = await esriMenuPage();
+  const csv = mp.match(new RegExp(`/jp/sna/data/data_list/sokuhou/files/\\d{4}/qe\\d+(?:_\\d)?/tables/gaku-${kind}\\d+\\.csv`))?.[0];
+  const label = kind === 'mk' ? 'Nominal, Seasonally Adjusted' : 'Real, Seasonally Adjusted';
+  if (!csv) throw new Error(`ESRI: no ${label} CSV link found`);
+  const buf = await get(`esri-gaku-${kind}.csv`, ESRI + csv, { binary: true });
   const text = new TextDecoder('shift_jis').decode(buf);
-  if (!/Nominal, Seasonally Adjusted/.test(text) || !/年率/.test(text)) throw new Error('ESRI: CSV is not nominal seasonally adjusted at annual rate');
+  if (!text.includes(label) || !/年率/.test(text)) throw new Error(`ESRI: CSV is not ${label} at annual rate`);
   return { quarters: parseEsri(text), url: ESRI + csv };
 }
 
@@ -269,6 +330,12 @@ async function buildJP() {
   const levels = scale(lvl.data, 100); // 100 million yen -> million yen
   const esri = await esriLatestCsv(); // billion yen, seasonally adjusted annual rate
   const g = annualGdp(esri.quarters, { annualised: true });
+  const real = await esriLatestCsv('jk'); // billion chained yen, seasonally adjusted annual rate
+  history.JP = {
+    growth: boj.MAM1YAM3M3MO.data,
+    realGdp: real.quarters,
+    realGdpSource: { name: 'Cabinet Office, Japan (ESRI), quarterly GDP, real, seasonally adjusted annual rate', series: 'gaku-jk (GDP, expenditure approach)', url: real.url },
+  };
   return countryEntry(
     {
       name: 'Japan', localName: 'M3', explainer: 'jp-m3', currency: 'JPY',
@@ -286,6 +353,11 @@ async function buildJP() {
 
 async function buildCA() {
   const v = parseValet(await getJson('valet.json', URLS.valet), 'V41552801'); // $ million
+  history.CA = {
+    growth: growthMap(v.data),
+    realGdp: null,
+    realGdpUnavailable: 'Statistics Canada blocks automated downloads, so real GDP growth cannot be checked.',
+  };
   return countryEntry(
     {
       name: 'Canada', localName: 'M2++ (gross)', explainer: 'ca-m2pp', currency: 'CAD',
@@ -394,6 +466,14 @@ async function main() {
     fx = prev?.fx ? { ...prev.fx, stale: true } : null;
   }
 
+  // Money and prices: only countries whose money download succeeded this time get new history.
+  const fresh = Object.keys(countries).filter((k) => countries[k].status === 'ok' && !countries[k].stale && history[k]);
+  try {
+    problems.push(...(await buildPrices(countries, fresh)));
+  } catch (e) {
+    problems.push(`Money and prices: ${e.message}`);
+  }
+
   const next = {
     schemaVersion: 1,
     generatedAt: today,
@@ -419,6 +499,158 @@ async function main() {
   const summary = Object.entries(countries).map(([k, c]) => `${k} ${c.status === 'ok' ? c.months.at(-1) + (c.stale ? ' (stale)' : '') : 'unavailable'}`).join(', ');
   console.log(`Wrote ${path.relative(ROOT, outFile)}: ${summary}.`);
   if (problems.length) fail(problems, true);
+}
+
+// ---------- money and prices ----------
+const PRICE_AREAS = { AU: 'AU', US: 'US', EA: 'XM', GB: 'GB', JP: 'JP', CA: 'CA', CN: 'CN', NZ: 'NZ' };
+const IMF_CODES = { AU: 'AUS', US: 'USA', EA: 'EURO', GB: 'GBR', JP: 'JPN', CA: 'CAN', CN: 'CHN', NZ: 'NZL' };
+const PRICE_NAMES = { AU: 'Australia', US: 'United States', EA: 'Euro area', GB: 'United Kingdom', JP: 'Japan', CA: 'Canada', CN: 'China', NZ: 'New Zealand' };
+const BIS_CITATION = 'Sources: National sources; BIS long consumer prices database, www.bis.org/statistics/cp.htm.';
+
+/** Quarterly inflation for each area: {code: {quarters map, series, source...}} plus annual averages for the IMF check. */
+async function buildInflation() {
+  const text = unzipFirst(await get('bis-cpi.zip', URLS.bisCpi, { binary: true })).toString('utf8');
+  if (!/WS_LONG_CPI/.test(text.slice(0, 2000))) throw new Error('BIS CPI: not the consumer prices dataset');
+  const bis = parseBisCpi(text, Object.values(PRICE_AREAS));
+  const g1 = parseRba(await get('rba-g1.csv', URLS.rbaG1));
+  if (!/^Index/.test(g1.meta.GCPIAG?.units || '')) throw new Error(`RBA G1 GCPIAG: expected an index, got "${g1.meta.GCPIAG?.units}"`);
+  const auIndex = rbaQuarters(g1.data.GCPIAG);
+  const out = {};
+  for (const [code, area] of Object.entries(PRICE_AREAS)) {
+    const monthly = bis[area];
+    if (code === 'AU') {
+      out.AU = {
+        yoy: yoyQuarterly(auIndex),
+        name: 'Consumer price index (quarterly)',
+        series: 'GCPIAG',
+        source: 'Australian Bureau of Statistics consumer price index, from RBA Table G1',
+        sourceUrl: 'https://www.rba.gov.au/statistics/tables/#prices-inflation',
+        note: 'Australia measured consumer prices only every quarter until the monthly CPI became the headline measure in late 2025, so the quarterly series is used for the whole history.',
+        attribution: `Source: ABS; RBA ${today.slice(0, 4)}`,
+        annualBis: annualAverageInflation(monthly),
+        annualOwn: annualAverageInflation(auIndex),
+      };
+      continue;
+    }
+    if (Object.keys(monthly).length < 120) throw new Error(`BIS CPI: too little monthly data for ${area}`);
+    out[code] = {
+      yoy: yoyQuarterly(quarterlyAverage(monthly)),
+      name: code === 'EA' ? 'HICP (harmonised index of consumer prices)' : 'Consumer price index',
+      series: `WS_LONG_CPI M.${area}.628`,
+      source: code === 'EA' ? 'BIS consumer prices dataset (Eurostat HICP for the euro area)' : 'BIS consumer prices dataset (national consumer price index)',
+      sourceUrl: 'https://data.bis.org/topics/CPI',
+      note: code === 'NZ' ? 'New Zealand measures consumer prices every quarter; the BIS monthly figures are interpolated from quarterly data.' : null,
+      attribution: BIS_CITATION,
+      annualBis: annualAverageInflation(monthly),
+    };
+  }
+  return out;
+}
+
+async function buildPrices(countries, fresh) {
+  const problems = [];
+  const prev = fs.existsSync(pricesFile) ? JSON.parse(fs.readFileSync(pricesFile, 'utf8')) : null;
+  let infl = null;
+  try {
+    infl = await buildInflation();
+  } catch (e) {
+    problems.push(`Inflation: ${e.message}`);
+  }
+  let imf = null;
+  try {
+    imf = (await getJson('imf-pcpipch.json', URLS.imfInflation))?.values?.PCPIPCH;
+    if (!imf?.AUS) throw new Error('no values for Australia');
+  } catch (e) {
+    problems.push(`IMF inflation check: ${e.message}`);
+  }
+
+  const out = {};
+  for (const code of ['AU', 'US', 'EA', 'GB', 'JP', 'CA']) {
+    const c = countries[code];
+    const keep = (why) => {
+      problems.push(`Money and prices ${code}: ${why}`);
+      const p = prev?.countries?.[code];
+      out[code] = p?.status === 'ok' ? { ...p, stale: true, lastAttempt: today, lastError: why } : { name: PRICE_NAMES[code], status: 'unavailable', reason: `Download failed (${why})` };
+    };
+    if (!fresh.includes(code)) { keep('money data not updated'); continue; }
+    if (!infl?.[code]) { keep('inflation data not available'); continue; }
+    const h = history[code];
+    // Breaks in the main broad measure only ('broad' in BREAKS). US M1 and China M1 breaks do not affect it.
+    const breaks = BREAKS.filter((b) => b.country === code && b.measures.includes('broad'))
+      .map((b) => ({ month: b.month, quarter: quarterOfMonth(b.month), label: b.label, detail: b.detail, adjusted: c.growthMethod === 'official' }));
+    const money = quarterEndValues(dropBreakDistortions(h.growth, breaks));
+    const realGdp = h.realGdp ? yoyQuarterly(h.realGdp) : null;
+    const qs = Object.keys(money).sort();
+    const iq = Object.keys(infl[code].yoy).sort();
+    const from = qs[0];
+    const to = [qs.at(-1), iq.at(-1)].sort().at(-1);
+    const aligned = alignQuarters({ money, inflation: infl[code].yoy, realGdp }, from, to);
+    const entry = {
+      name: c.name,
+      status: 'ok',
+      moneyName: c.localName,
+      moneySeries: c.series.growth || `calculated from ${c.series.level}`,
+      moneyMethod: c.growthMethod,
+      moneySource: c.source,
+      moneySourceUrl: c.sourceUrl,
+      moneyAttribution: c.attribution,
+      inflationName: infl[code].name,
+      inflationSeries: infl[code].series,
+      inflationSource: infl[code].source,
+      inflationSourceUrl: infl[code].sourceUrl,
+      inflationNote: infl[code].note,
+      inflationAttribution: infl[code].attribution,
+      realGdpSeries: h.realGdpSource?.series || null,
+      realGdpSource: h.realGdpSource?.name || null,
+      realGdpSourceUrl: h.realGdpSource?.url || null,
+      realGdpUnavailable: h.realGdpUnavailable || null,
+      breaks,
+      ...aligned,
+      retrieved: today,
+    };
+    const errs = validatePrices(code, entry, { today });
+    if (errs.length) { keep(errs.join('; ')); continue; }
+    out[code] = entry;
+  }
+
+  const annual = {};
+  for (const [code, iso] of Object.entries(IMF_CODES)) {
+    const yrs = (m) => Object.fromEntries(Object.entries(m || {}).filter(([y]) => y >= '2000'));
+    annual[code] = {
+      name: PRICE_NAMES[code],
+      bis: infl ? yrs(infl[code].annualBis) : prev?.annual?.[code]?.bis || {},
+      own: code === 'AU' && infl ? yrs(infl.AU.annualOwn) : prev?.annual?.[code]?.own || null,
+      imf: imf ? yrs(Object.fromEntries(Object.entries(imf[iso] || {}).map(([y, v]) => [y, Math.round(v * 10) / 10]))) : prev?.annual?.[code]?.imf || {},
+    };
+  }
+
+  const next = {
+    schemaVersion: 1,
+    generatedAt: today,
+    note: 'Quarterly 12-month growth rates, in per cent. Money: the 12-month growth rate in the last month of each quarter. Inflation: the change in the quarterly average price index from the same quarter a year earlier. Real GDP: the change from the same quarter a year earlier.',
+    countries: out,
+    unavailable: {
+      CN: { name: 'China', reason: "Inflation data is available, but the People's Bank of China's money supply figures cannot be downloaded reliably, so there is nothing to compare." },
+      NZ: { name: 'New Zealand', reason: "Inflation data is available, but the Reserve Bank of New Zealand blocks automated downloads of its money supply figures, so there is nothing to compare." },
+    },
+    annual,
+    sources: {
+      bis: { name: 'BIS consumer prices dataset (WS_LONG_CPI), bulk download', url: 'https://data.bis.org/topics/CPI', terms: 'https://data.bis.org/help/legal', citation: BIS_CITATION },
+      imf: { name: 'IMF World Economic Outlook, inflation, average consumer prices (PCPIPCH)', url: 'https://www.imf.org/external/datamapper/PCPIPCH@WEO' },
+    },
+  };
+  if (!Object.values(out).some((c) => c.status === 'ok')) {
+    problems.push('Money and prices: no usable country; file not written');
+    return problems;
+  }
+  const strip = (d) => JSON.stringify(d, (k, v) => (k === 'generatedAt' || k === 'retrieved' || k === 'lastAttempt' ? undefined : v));
+  if (prev && strip(prev) === strip(next)) console.log('Money and prices data unchanged.');
+  else {
+    fs.writeFileSync(pricesFile + '.tmp', JSON.stringify(next) + '\n');
+    fs.renameSync(pricesFile + '.tmp', pricesFile);
+    console.log(`Wrote ${path.relative(ROOT, pricesFile)}: ${Object.entries(out).map(([k, c]) => `${k} ${c.status === 'ok' ? `${c.quarters[0]}–${c.quarters.at(-1)}${c.stale ? ' (stale)' : ''}` : 'unavailable'}`).join(', ')}.`);
+  }
+  return problems;
 }
 
 function fail(problems, wrote) {

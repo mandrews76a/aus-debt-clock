@@ -42,7 +42,7 @@ jobs:
           IMF_OUTCOME: ${{ steps.imf.outcome }}
           MONEY_OUTCOME: ${{ steps.money.outcome }}
         run: |
-          if git diff --quiet -- data/imf.json data/money.json; then
+          if git diff --quiet -- data/imf.json data/money.json data/money-prices.json; then
             echo "No change in IMF or money supply data."
             exit 0
           fi
@@ -52,7 +52,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add data/imf.json data/money.json
+          git add data/imf.json data/money.json data/money-prices.json
           git commit -m "Monthly data update ($month)"
           git push --force origin "$branch"
           body="Automated monthly download. Validation and unit tests passed for the files included.

@@ -3,6 +3,7 @@
 //
 // Every amount is stored in MILLIONS of the country's own currency. Each source's
 // own unit is recorded beside it (sources mix billions, millions and 100 millions).
+import { inflateRawSync } from 'node:zlib';
 
 export const FIRST_MONTH = '2000-01';
 export const COMPARE_MONTHS = 25; // months kept per country for "latest common month"
@@ -316,4 +317,164 @@ export function validateAustralia(au, prev) {
   }
   if (prev && au.months.at(-1) < prev.months.at(-1)) errors.push('AU: latest month went backwards');
   return errors;
+}
+
+// ---------- money and prices (quarterly series for data/money-prices.json) ----------
+/** Extract the first file from a ZIP archive (the BIS bulk download holds one CSV). */
+export function unzipFirst(buf) {
+  // Find the end-of-central-directory record, then the first central directory entry.
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('ZIP: end of central directory not found');
+  const cd = buf.readUInt32LE(eocd + 16);
+  if (buf.readUInt32LE(cd) !== 0x02014b50) throw new Error('ZIP: bad central directory');
+  const method = buf.readUInt16LE(cd + 10);
+  const size = buf.readUInt32LE(cd + 20);
+  const local = buf.readUInt32LE(cd + 42);
+  if (buf.readUInt32LE(local) !== 0x04034b50) throw new Error('ZIP: bad local header');
+  const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
+  const data = buf.subarray(start, start + size);
+  if (method === 0) return data;
+  if (method === 8) return inflateRawSync(data);
+  throw new Error(`ZIP: unsupported compression method ${method}`);
+}
+
+/**
+ * BIS consumer prices flat CSV (WS_LONG_CPI) -> { AREA: { month: index } } for monthly
+ * index series (unit 628, "Index, 2010 = 100"). Checks the unit so a change is caught.
+ */
+export function parseBisCpi(text, areas) {
+  const rows = parseCsv(text);
+  const head = rows[0].map((h) => h.split(':')[0]);
+  const col = (n) => {
+    const i = head.indexOf(n);
+    if (i < 0) throw new Error(`BIS CPI: column ${n} missing`);
+    return i;
+  };
+  const F = col('FREQ'); const A = col('REF_AREA'); const U = col('UNIT_MEASURE'); const T = col('TIME_PERIOD'); const V = col('OBS_VALUE');
+  const out = Object.fromEntries(areas.map((a) => [a, {}]));
+  for (const r of rows.slice(1)) {
+    if (!r[F]?.startsWith('M:')) continue;
+    const area = r[A]?.split(':')[0];
+    if (!(area in out)) continue;
+    if (!r[U]?.startsWith('628:')) continue;
+    const v = num(r[V]);
+    if (v != null && /^\d{4}-\d{2}$/.test(r[T])) out[area][r[T]] = v;
+  }
+  return out;
+}
+
+export const quarterOfMonth = (k) => {
+  const [y, m] = k.split('-').map(Number);
+  return `${y}-Q${Math.ceil(m / 3)}`;
+};
+export function addQuarters(q, n) {
+  const [y, s] = q.split('-Q').map(Number);
+  const t = y * 4 + (s - 1) + n;
+  return `${Math.floor(t / 4)}-Q${(t % 4) + 1}`;
+}
+export function quarterRange(from, to) {
+  const out = [];
+  for (let q = from; q <= to; q = addQuarters(q, 1)) out.push(q);
+  return out;
+}
+/** Quarter as a fractional year for charts: 2026-Q1 -> 2026.125 (middle of the quarter). */
+export const quarterX = (q) => {
+  const [y, s] = q.split('-Q').map(Number);
+  return y + (s - 0.5) / 4;
+};
+
+/** Money: the 12-month growth rate in the last month of each quarter. */
+export function quarterEndValues(monthly) {
+  const out = {};
+  for (const [k, v] of Object.entries(monthly)) {
+    if (v == null) continue;
+    const m = Number(k.slice(5, 7));
+    if (m % 3 === 0) out[quarterOfMonth(k)] = v;
+  }
+  return out;
+}
+
+/** Average of the three monthly values in each quarter; quarters with a missing month are left out. */
+export function quarterlyAverage(monthly) {
+  const sums = {};
+  for (const [k, v] of Object.entries(monthly)) {
+    if (v == null) continue;
+    const q = quarterOfMonth(k);
+    (sums[q] ||= []).push(v);
+  }
+  const out = {};
+  for (const [q, vs] of Object.entries(sums)) if (vs.length === 3) out[q] = vs.reduce((a, b) => a + b, 0) / 3;
+  return out;
+}
+
+/** Year-on-year % change of a quarterly series (quarter t vs t-4), 2 decimal places. */
+export function yoyQuarterly(q) {
+  const out = {};
+  for (const [k, v] of Object.entries(q)) {
+    const prev = q[addQuarters(k, -4)];
+    if (v != null && prev != null && prev !== 0) out[k] = round((v / prev - 1) * 100, 2);
+  }
+  return out;
+}
+
+/** Annual average inflation (%) from a monthly or quarterly index: average of the year vs the year before. */
+export function annualAverageInflation(index) {
+  const byYear = {};
+  for (const [k, v] of Object.entries(index)) if (v != null) (byYear[k.slice(0, 4)] ||= []).push(v);
+  const full = (vs) => vs.length === 12 || vs.length === 4;
+  const avg = (vs) => vs.reduce((a, b) => a + b, 0) / vs.length;
+  const out = {};
+  for (const y of Object.keys(byYear)) {
+    const a = byYear[String(Number(y) - 1)];
+    if (a && full(a) && full(byYear[y])) out[y] = round((avg(byYear[y]) / avg(a) - 1) * 100, 1);
+  }
+  return out;
+}
+
+/** Turn {quarter: value} maps into arrays over one shared quarter axis. */
+export function alignQuarters(maps, from, to) {
+  const quarters = quarterRange(from, to);
+  const out = { quarters };
+  for (const [k, m] of Object.entries(maps)) out[k] = m ? quarters.map((q) => (m[q] == null ? null : round(m[q], 2))) : null;
+  return out;
+}
+
+/**
+ * Remove money growth rates distorted by a definition change: the 12 months after a break,
+ * when the growth rate is calculated from totals that were not adjusted for it.
+ */
+export function dropBreakDistortions(monthlyGrowth, breaks) {
+  const out = { ...monthlyGrowth };
+  for (const b of breaks) {
+    if (b.adjusted) continue;
+    for (let i = 0; i < 12; i++) delete out[addMonths(b.month, i)];
+  }
+  return out;
+}
+
+export const PRICES_RANGE = { money: [-30, 80], inflation: [-15, 40], realGdp: [-30, 30] };
+export const MIN_HISTORY_QUARTERS = 40;
+
+/** Validate one country's quarterly series. Returns a list of problems. */
+export function validatePrices(code, c, { today }) {
+  const errs = [];
+  for (const [k, [lo, hi]] of Object.entries(PRICES_RANGE)) {
+    (c[k] || []).forEach((v, i) => {
+      if (v != null && (v < lo || v > hi)) errs.push(`${code} ${k} ${c.quarters[i]} = ${v} is outside ${lo}..${hi}`);
+    });
+  }
+  for (const k of ['money', 'inflation']) {
+    const n = (c[k] || []).filter((v) => v != null).length;
+    if (n < MIN_HISTORY_QUARTERS) errs.push(`${code} ${k}: only ${n} quarters`);
+  }
+  const lastQ = (arr) => c.quarters[arr.findLastIndex((v) => v != null)];
+  const nowQ = quarterOfMonth(today.slice(0, 7));
+  for (const k of ['money', 'inflation']) {
+    const lq = lastQ(c[k] || []);
+    if (!lq || lq < addQuarters(nowQ, -4)) errs.push(`${code} ${k}: latest quarter ${lq} is more than a year old`);
+  }
+  return errs;
 }

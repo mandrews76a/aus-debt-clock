@@ -4,6 +4,7 @@ import { stateRows, STATE_MEASURES } from './states.js';
 import { initCompare } from './compare-ui.js';
 import { initExtras } from './extras.js';
 import { initMoney } from './money-ui.js';
+import { initPrices } from './money-prices-ui.js';
 import { renderAllExplainers } from './explainer.js';
 
 const $ = (id) => document.getElementById(id);
@@ -214,7 +215,7 @@ function linkTo(s) {
 }
 
 // ---------- sources list ----------
-function sourcesList(federal, statesData, popData, fx, imf, money) {
+function sourcesList(federal, statesData, popData, fx, imf, money, prices) {
   const ul = $('source-list');
   const add = (text, url, checked) => {
     const li = document.createElement('li');
@@ -236,11 +237,12 @@ function sourcesList(federal, statesData, popData, fx, imf, money) {
   if (money) {
     for (const c of Object.values(money.countries)) if (c.status === 'ok') add(`Money supply, ${c.name} (${c.localName}): ${c.source}`, c.sourceUrl, c.retrieved);
   }
+  if (prices) add(`Inflation: ${prices.sources.bis.citation} Australia: ABS consumer price index (RBA Table G1).`, prices.sources.bis.url, prices.generatedAt);
 }
 
 // ---------- boot ----------
-const [federal, popData, statesData, fx, imf, history, spending, money, explainers] = await Promise.all(
-  ['data/federal.json', 'data/population.json', 'data/states.json', 'data/fx.json', 'data/imf.json', 'data/history.json', 'data/spending.json', 'data/money.json', 'data/explainers.json'].map(loadJson),
+const [federal, popData, statesData, fx, imf, history, spending, money, explainers, prices] = await Promise.all(
+  ['data/federal.json', 'data/population.json', 'data/states.json', 'data/fx.json', 'data/imf.json', 'data/history.json', 'data/spending.json', 'data/money.json', 'data/explainers.json', 'data/money-prices.json'].map(loadJson),
 );
 const exData = { federal, population: popData, states: statesData };
 if (explainers) renderAllExplainers(document, explainers, exData);
@@ -253,4 +255,5 @@ initExtras({
   current: () => (clockState ? (tick(clockState), clockState.latest) : {}),
 });
 if (explainers) initMoney({ money, imf, pop: popData, explainers, data: exData });
-sourcesList(federal, statesData, popData, fx, imf, money);
+if (explainers) initPrices({ prices, explainers, data: exData });
+sourcesList(federal, statesData, popData, fx, imf, money, prices);

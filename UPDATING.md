@@ -35,8 +35,28 @@ To add China, New Zealand or Canada's GDP later, add a builder in `scripts/fetch
 
 Series breaks shown on charts are listed in `BREAKS` in `scripts/fetch-money.mjs`. Check each against the source's own notes before adding one.
 
+## Automated: money and prices (`data/money-prices.json`)
+- Built by the same script (`scripts/fetch-money.mjs`) in the same monthly run, from the downloads it already makes plus four more: the BIS consumer prices bulk file, RBA Table G1, Eurostat real GDP and ONS ABMI. Changes go in the same pull request.
+- Everything is quarterly. Money: each country's official 12-month growth rate (calculated from totals for the US and Canada) in the last month of each quarter. Inflation: the change in the quarterly average price index from a year earlier. Real GDP: the change from the same quarter a year earlier.
+- Each country is updated separately. If its money or inflation download fails, or a check fails (implausible values, fewer than 40 quarters, latest quarter more than a year old), it keeps its last good figures, marked stale, and the job goes red.
+- The BIS API was returning errors in December 2026, so the bulk zip file is used (`https://data.bis.org/static/bulk/WS_LONG_CPI_csv_flat.zip`). If BIS moves it, update `URLS.bisCpi`.
+- Cross-check: the file also stores annual average inflation from the BIS data and the IMF's PCPIPCH for eight economies. The tests check 2022 against the IMF.
+- The calculations (correlation, delays, verdict wording) are in `js/money-prices.js`, and the method is explained on the Sources page.
+
+| Country | Money growth (series) | Inflation (series) | Real GDP (series) |
+|---|---|---|---|
+| Australia | RBA D1 DGFABM12 (official, from 1977) | ABS CPI, quarterly, from RBA Table G1 (GCPIAG). Used instead of the BIS monthly series, which the BIS interpolates from quarterly data | RBA H1 GGDPCVGDP |
+| United States | Calculated from Fed H.6 M2 | BIS WS_LONG_CPI M.US.628 (BLS CPI) | BEA A191RX |
+| Euro area | ECB official M3 growth | BIS WS_LONG_CPI M.XM.628 (Eurostat HICP, checked against Eurostat's own figures) | Eurostat namq_10_gdp EA21 CLV20_MEUR SCA |
+| United Kingdom | Bank of England RPMB56Q (from 2010) | BIS WS_LONG_CPI M.GB.628 (ONS CPI) | ONS ABMI |
+| Japan | Bank of Japan MAM1YAM3M3MO | BIS WS_LONG_CPI M.JP.628 | ESRI gaku-jk (real, seasonally adjusted) |
+| Canada | Calculated from Bank of Canada V41552801 | BIS WS_LONG_CPI M.CA.628 | Not available: Statistics Canada blocks automated downloads |
+| China, New Zealand | Not available (see above) | BIS data exists, but there is no money data to compare | – |
+
+Credit: "Sources: National sources; BIS long consumer prices database, www.bis.org/statistics/cp.htm." (the BIS's requested citation; reuse is allowed if the BIS is cited, under https://data.bis.org/help/legal).
+
 ## Explainers (`data/explainers.json`)
-Every figure on the page has a one-sentence explainer and an expanded one (under 120 words). The tests fail if one is missing or too long. Debt explainers take their official definition from the data files (`officialFrom`), so update the definition there, not here. Keep the wording at about a reading age of 12, with no predictions, advice or opinion.
+Every figure on the page has a one-sentence explainer and an expanded one (under 120 words). The money-and-prices questions (`mp-…`) use short paragraphs (`body`) instead of the fixed headings. The tests fail if one is missing or too long. Debt explainers take their official definition from the data files (`officialFrom`), so update the definition there, not here. Keep the wording at about a reading age of 12, with no predictions, advice or opinion.
 
 ## Manual: AOFM and budget figures
 No reliable machine-readable source is available. The AOFM website and the ACT and NT Treasury sites block automated downloads, and budget papers are PDFs. Update these by hand.

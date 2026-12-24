@@ -79,3 +79,21 @@ Questions for you
 - Unit tests 56/56, browser checks 39/39.
 - VERIFY results: BoE LPMVWYW is NOT M4ex (it is the UK estimate of EMU M2); M4ex is RPMB53Q / RPMB56Q (Bankstats A2.2.3). BoJ M3: MAM1XAM3M3MO / MAM1YAM3M3MO via the BoJ API. Canada: M2++ (gross), the only broad measure on the Bank of Canada's key variables page. China: English PBoC table stops at Oct 2025, so unavailable. NZ: RBNZ blocks automated access, so unavailable. Australian M1 break is at April 2002 (redefined July 2019 and revised back to April 2002). China M1 break January 2025 confirmed from the PBoC table note.
 - US M2 is taken from the Federal Reserve's own H.6 download, not FRED, because FRED's terms prohibit storing its data. October 2026 = $23,532.1b (spec said ~$23,532.8b; revised).
+
+---
+
+# Does more money mean higher prices? (branch feature/money-prices, from main at 8b71c76)
+
+## Plan
+- [x] Check BIS consumer prices access and terms (API 503, bulk zip works; reuse allowed with citation)
+- [x] Extend `scripts/fetch-money.mjs`: full money growth history, inflation (BIS; ABS quarterly CPI for Australia), real GDP, IMF PCPIPCH cross-check -> `data/money-prices.json`, per-country fallback
+- [x] `js/money-prices.js`: quarterly pairs, delay, Pearson on growth rates, labels, 40-quarter minimum, all five delays, without 2020-23, compare-all over shared years, verdict wording
+- [x] Section below money supply: picker, verdict + causation line, meter, one-axis two-line chart (dashed money), dots view, data tables + CSV, compare-all with mini charts and dots chart, URL state
+- [x] Seven question explainers via the shared component (new `body` variant)
+- [x] Sources page method section, UPDATING.md, workflow file list
+- [x] Tests: hand-worked correlation and delay, direction, missing/too few/flat/negative, verdict matches number, IMF 2022, browser checks
+
+## Review
+- Unit tests 80/80, browser checks 50/50.
+- 2022 inflation matches the IMF for all seven within 0.1 points (China 1.9 vs 2.0, rounding).
+- The UK money series (M4ex) starts in 2010, so the compare-all shared years start in mid-2010.

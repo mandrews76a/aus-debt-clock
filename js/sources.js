@@ -34,8 +34,8 @@ function table(title, rows) {
   return [el('h3', { textContent: title }), el('div', { className: 'table-wrap' }, t)];
 }
 
-const [federal, pop, states, fx, imf, history, spending, money] = await Promise.all(
-  ['federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money'].map((f) => load(`data/${f}.json`)),
+const [federal, pop, states, fx, imf, history, spending, money, prices] = await Promise.all(
+  ['federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices'].map((f) => load(`data/${f}.json`)),
 );
 const out = document.getElementById('tables');
 if (federal) {
@@ -90,4 +90,42 @@ if (money) {
   out.append(el('div', { className: 'table-wrap' }, t));
   out.append(el('p', {}, 'Breaks in the data: ', ...money.breaks.flatMap((b, i) => [i ? ' ' : '', `${monthLabel(b.month)}, ${b.label}: ${b.detail} (${b.source}).`])));
   out.append(el('p', {}, 'Attribution: ', [...new Set(Object.values(money.countries).filter((c) => c.attribution).map((c) => c.attribution))].join('. '), '. Exchange rates: Source: RBA. GDP: ABS (via RBA), US Bureau of Economic Analysis, Eurostat, Office for National Statistics, Cabinet Office of Japan.'));
+}
+
+if (prices) {
+  out.append(el('h3', { textContent: 'Does more money mean higher prices? Method and sources', id: 'money-prices' }));
+  const P = (t) => el('p', {}, t);
+  out.append(
+    P(`Downloaded ${dateLabel(prices.generatedAt)} by scripts/fetch-money.mjs. Everything is converted to quarterly figures so all countries are treated the same.`),
+    P('Money growth: the official 12-month growth rate (or the 12-month change in the published total where no rate is published) in the last month of each quarter, for each country\'s main broad measure. Growth rates distorted by a change of definition are removed unless the official series is already adjusted for it.'),
+    P('Inflation: the change in the average price index for the quarter from the same quarter a year earlier. Australia uses the ABS quarterly consumer price index (RBA Table G1), because Australia measured prices only every quarter until late 2025. Other countries use the BIS consumer prices dataset; for the euro area this is Eurostat\'s HICP.'),
+    P('Delay: money growth in quarter t is compared with inflation in quarter t plus the delay. A pair is used only when both figures exist, and both quarters must fall inside the chosen period. Gaps are left as gaps.'),
+    P('Correlation: the Pearson correlation of the two 12-month growth rates. Raw levels are never correlated: both rise over time, so they would look strongly linked even if they were not. The strength labels use the size of the correlation: under 0.2 no clear link, 0.2 to 0.39 weak, 0.4 to 0.69 moderate, 0.7 and above strong. These cut-offs are a convention, not a law. The label is based on the correlation rounded to two decimal places, as shown.'),
+    P('At least 40 quarters are needed for a label. 12-month growth rates overlap from one quarter to the next, so there is less independent evidence than the number of quarters suggests. For that reason no p-values or claims of statistical significance are shown, and all five delays are shown together rather than picking the one with the strongest result.'),
+    P('Without 2020 to 2023: pairs where either quarter falls between the March quarter 2020 and the December quarter 2023 are left out.'),
+    P('Allow for economic growth: money growth minus the 12-month growth in real GDP for the same quarter, as in the BIS research. Not available for Canada, because Statistics Canada blocks automated downloads.'),
+    P('Compare all countries: the same period, delay and switch for every country, using only the money-growth quarters that all countries with enough data have in common. A country with fewer than 40 quarters in the period is left out of the shared years and the ranking. The dots chart shows each country\'s average money growth and average inflation over those years.'),
+  );
+  const t = el('table');
+  t.append(el('thead', {}, el('tr', {}, ...['Country', 'Money series', 'Inflation series', 'Real GDP series', 'Quarters', 'Retrieved'].map((h) => el('th', { textContent: h })))));
+  const tb = el('tbody');
+  for (const c of Object.values(prices.countries)) {
+    if (c.status !== 'ok') { tb.append(el('tr', {}, el('td', { textContent: c.name }), el('td', { colSpan: 5, textContent: c.reason || 'Data unavailable' }))); continue; }
+    const first = (k) => c.quarters[c[k].findIndex((v) => v != null)];
+    const last = (k) => c.quarters[c[k].findLastIndex((v) => v != null)];
+    tb.append(el('tr', {},
+      el('td', { textContent: c.name }),
+      el('td', { className: 'wrap-cell' }, `${c.moneyName}: ${c.moneySeries}, `, link(c.moneySource, c.moneySourceUrl)),
+      el('td', { className: 'wrap-cell' }, `${c.inflationName}: ${c.inflationSeries}, `, link(c.inflationSource, c.inflationSourceUrl)),
+      el('td', { className: 'wrap-cell' }, ...(c.realGdpSeries ? [`${c.realGdpSeries}, `, link(c.realGdpSource, c.realGdpSourceUrl)] : ['Data unavailable'])),
+      el('td', { textContent: `Money ${first('money')} to ${last('money')}; inflation ${first('inflation')} to ${last('inflation')}` }),
+      el('td', { textContent: c.retrieved }),
+    ));
+  }
+  for (const u of Object.values(prices.unavailable)) tb.append(el('tr', {}, el('td', { textContent: u.name }), el('td', { colSpan: 5, textContent: `Data unavailable. ${u.reason}` })));
+  t.append(tb);
+  out.append(el('div', { className: 'table-wrap' }, t));
+  const yr = '2022';
+  out.append(P(`Cross-check: annual average inflation in ${yr} from the data used here, against the IMF World Economic Outlook (PCPIPCH): ${Object.values(prices.annual).map((a) => `${a.name} ${a.bis[yr] ?? '–'}% (IMF ${a.imf[yr] ?? '–'}%)`).join('; ')}.`));
+  out.append(el('p', {}, `${prices.sources.bis.citation} BIS statistics are used under the `, link('BIS terms of permitted use', prices.sources.bis.terms), '. Australian inflation: Source: ABS; RBA.'));
 }

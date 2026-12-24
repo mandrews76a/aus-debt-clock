@@ -88,7 +88,7 @@ try {
     for (const p of presets) {
       await page.goto(BASE + '?cmp=');
       await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
-      await page.getByRole('button', { name: p, exact: true }).click();
+      await page.locator('#presets').getByRole('button', { name: p, exact: true }).click();
       for (const m of measures) {
         await page.selectOption('#measure-select', m);
         const t = await page.evaluate(() => ({
@@ -102,7 +102,7 @@ try {
     pass(`every preset x measure renders a value or "No data"`);
     await page.goto(BASE + '?cmp=');
     await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
-    for (const p of presets.slice(0, 6)) await page.getByRole('button', { name: p, exact: true }).click();
+    for (const p of presets.slice(0, 6)) await page.locator('#presets').getByRole('button', { name: p, exact: true }).click();
     const err = await page.textContent('#compare-error');
     const chips = await page.$$eval('#chips li', (l) => l.length);
     err.includes('up to 5') && chips === 6 ? pass('selection is capped at 5 plus Australia') : fail(`cap: chips=${chips} err="${err}"`);
@@ -190,14 +190,14 @@ try {
     await page.waitForSelector('#mc-bars .bar');
     const r = await page.evaluate(() => ({
       hosts: document.querySelectorAll('.explainer').length,
-      complete: [...document.querySelectorAll('.explainer')].every((e) => e.querySelector('.ex-short')?.textContent && e.querySelector('.ex-btn') && e.querySelectorAll('.ex-body dd').length === 6),
+      complete: [...document.querySelectorAll('.explainer')].every((e) => e.querySelector('.ex-short')?.textContent && e.querySelector('.ex-btn') && (e.querySelectorAll('.ex-body dd').length === 6 || e.querySelectorAll('.ex-body p').length >= 2)),
       missing: document.body.textContent.includes('Explanation unavailable'),
       head: document.getElementById('mh-growth').textContent,
       lead: document.querySelector('#money .lead-note').textContent,
       over: document.documentElement.scrollWidth - window.innerWidth,
     }));
-    // 7 debt statistics + headline + 5 Australian measures + 7 countries + 2 general (M2, M3)
-    const ok = r.hosts === 22 && r.complete && !r.missing && /%$/.test(r.head) && r.lead.startsWith('Money supply is not government debt.') && r.over <= 0 && !errors.length;
+    // 7 debt statistics + headline + 5 Australian measures + 7 countries + 2 general (M2, M3) + 7 money-and-prices questions
+    const ok = r.hosts === 29 && r.complete && !r.missing && /%$/.test(r.head) && r.lead.startsWith('Money supply is not government debt.') && r.over <= 0 && !errors.length;
     ok ? pass(`${width}px money section: ${r.hosts} explainers complete, headline ${r.head}, no overflow or errors`) : fail(`${width}px money: ${JSON.stringify(r)} ${errors.join(' | ')}`);
     await ctx.close();
   }
@@ -262,6 +262,92 @@ try {
     await page.tap('[data-explainer="gross-debt"] .ex-btn');
     const t = await page.getAttribute('[data-explainer="gross-debt"] .ex-btn', 'aria-expanded');
     t === 'true' ? pass('explainer opens by touch') : fail('explainer did not open by touch');
+    await ctx.close();
+  }
+
+  // Does more money mean higher prices?
+  for (const width of [320, 390, 768, 1440]) {
+    const { ctx, page, errors } = await open(width);
+    await page.waitForFunction(() => document.getElementById('pr-verdict-head').textContent.length > 0);
+    const r = await page.evaluate(() => ({
+      head: document.getElementById('pr-verdict-head').textContent,
+      causation: document.querySelector('#prices .causation')?.offsetHeight > 0,
+      au: document.querySelector('#pr-countries [aria-pressed="true"]')?.textContent,
+      delay: document.getElementById('pr-delay').value,
+      paths: document.querySelectorAll('#pr-chart svg path').length,
+      dashed: [...document.querySelectorAll('#pr-chart svg path')].some((p) => p.getAttribute('stroke-dasharray')),
+      over: document.documentElement.scrollWidth - window.innerWidth,
+      clipped: [...document.querySelectorAll('#prices h2, #prices h3, .verdict-head, .meter .seg-m, .cmp-row')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.id || e.className),
+    }));
+    const ok = /^Australia, \d{4} to \d{4}: /.test(r.head) && r.causation && r.au === 'Australia' && r.delay === '12' && r.paths >= 2 && r.dashed && r.over <= 0 && !r.clipped.length && !errors.length;
+    ok ? pass(`${width}px money and prices: "${r.head}", default delay 12, two lines (one dashed), no overflow`) : fail(`${width}px prices: ${JSON.stringify(r)} ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+  {
+    // Keyboard: pick a country, period and delay; the URL keeps them; the verdict follows.
+    const { ctx, page, errors } = await open(1440);
+    await page.waitForFunction(() => document.getElementById('pr-verdict-head').textContent.length > 0);
+    await page.focus('#pr-countries button[data-code="US"]');
+    await page.keyboard.press('Enter');
+    await page.focus('#pr-period');
+    await page.selectOption('#pr-period', 'pre2020');
+    await page.selectOption('#pr-delay', '24');
+    const st = await page.evaluate(() => ({
+      head: document.getElementById('pr-verdict-head').textContent,
+      text: document.getElementById('pr-verdict-text').textContent,
+      shift: document.getElementById('pr-shift').textContent,
+      url: location.search,
+      delays: document.querySelectorAll('#pr-delays tbody tr').length,
+    }));
+    const ok = st.head.startsWith('United States, ') && st.head.includes('to 2019') && /24 months later/.test(st.text + st.head) && /shifted 24 months later/.test(st.shift)
+      && /pc=US/.test(st.url) && /pp=pre2020/.test(st.url) && /pd=24/.test(st.url) && st.delays === 5;
+    ok ? pass('money and prices by keyboard: country, period and delay change the verdict and the URL; five delays shown') : fail(`prices keyboard: ${JSON.stringify(st)}`);
+    // Shared link restores the view
+    const p2 = await ctx.newPage();
+    await p2.goto(`${BASE}${st.url}`);
+    await p2.waitForFunction(() => document.getElementById('pr-verdict-head').textContent.length > 0);
+    const h2 = await p2.textContent('#pr-verdict-head');
+    h2 === st.head ? pass('shared URL restores country, period and delay') : fail(`shared URL: ${h2} vs ${st.head}`);
+    // 2020 onwards: too little data, chart still shown
+    await page.selectOption('#pr-period', 'from2020');
+    const few = await page.evaluate(() => ({ head: document.getElementById('pr-verdict-head').textContent, svg: !!document.querySelector('#pr-chart svg') }));
+    /too little data for a reliable answer/.test(few.head) && few.svg ? pass('2020 onwards shows the chart with "too little data"') : fail(`from2020: ${JSON.stringify(few)}`);
+    // Dots view: keyboard moves between dots and shows the year
+    await page.selectOption('#pr-period', 'since2000');
+    await page.click('#pr-dots-toggle');
+    await page.focus('#pr-chart svg');
+    await page.keyboard.press('ArrowRight');
+    const tip = await page.evaluate(() => { const t = document.querySelector('#pr-chart .tooltip'); return t && !t.hidden ? t.textContent : ''; });
+    /quarter \d{4}/.test(tip) ? pass(`dots view: keyboard focus shows "${tip.slice(0, 60)}…"`) : fail(`dots tooltip: "${tip}"`);
+    // Growth switch: Canada has no real GDP figures
+    await page.click('#pr-countries button[data-code="CA"]');
+    await page.check('#pr-adjust');
+    const ca = await page.textContent('#pr-verdict-head');
+    /Canada: Data unavailable/.test(ca) ? pass('growth switch: Canada shows Data unavailable') : fail(`CA adjust: ${ca}`);
+    await page.uncheck('#pr-adjust');
+    // Compare all countries
+    await page.click('#pr-compare-toggle');
+    const cmp = await page.evaluate(() => ({
+      rows: document.querySelectorAll('#pr-compare-rows .cmp-row').length,
+      intro: document.getElementById('pr-compare-intro').textContent,
+      note: document.getElementById('pr-dots-note').textContent,
+      dots: document.querySelectorAll('#pr-dots-chart svg circle').length,
+    }));
+    cmp.rows >= 5 && /in common/.test(cmp.intro) && /can't prove a pattern/.test(cmp.note) && cmp.dots > 0
+      ? pass(`compare all: ${cmp.rows} countries ranked over shared years, dots chart with sample-size note`) : fail(`compare: ${JSON.stringify(cmp)}`);
+    if (errors.length) fail(`prices console errors: ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page, errors } = await open(390, BASE, { hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => document.getElementById('pr-verdict-head').textContent.length > 0);
+    await page.click('#pr-dots-toggle');
+    const dot = await page.$('#pr-chart svg circle[fill="transparent"]');
+    const bb = await dot.boundingBox();
+    await page.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2);
+    const tip = await page.evaluate(() => { const t = document.querySelector('#pr-chart .tooltip'); return t && !t.hidden ? t.textContent : ''; });
+    /quarter \d{4}/.test(tip) ? pass('dots view: a tap shows the quarter') : fail(`tap tooltip: "${tip}"`);
+    if (errors.length) fail(`touch errors: ${errors.join(' | ')}`);
     await ctx.close();
   }
 

@@ -23,8 +23,9 @@ export function resolveExplainer(item, data = {}) {
 
 export const countWords = (s) => (String(s || '').match(/[\p{L}\p{N}][\p{L}\p{N}'’.,%$-]*/gu) || []).length;
 
-/** Words in the expanded version (all sections plus the official definition). */
+/** Words in the expanded version (all sections plus the official definition, or a question's paragraphs). */
 export function expandedWords(resolved) {
+  if (resolved.body) return resolved.body.reduce((n, p) => n + countWords(p), 0);
   return SECTION_KEYS.reduce((n, k) => n + countWords(resolved[k]), 0) + countWords(resolved.official?.text);
 }
 
@@ -56,6 +57,19 @@ export function renderExplainer(host, key, store, data) {
   body.id = id;
   body.className = 'ex-body';
   body.hidden = true;
+  if (item.body) {
+    // Question-style explainer: short paragraphs and an optional source link.
+    for (const t of item.body) body.append(Object.assign(document.createElement('p'), { textContent: t }));
+    if (item.link) {
+      const p = document.createElement('p');
+      p.className = 'small-note';
+      p.append('Source: ', Object.assign(document.createElement('a'), { href: item.link.url, textContent: item.link.text }));
+      body.append(p);
+    }
+    wire(btn, body);
+    host.replaceChildren(short, btn, body);
+    return;
+  }
   const dl = document.createElement('dl');
   for (const k of SECTION_KEYS) {
     const dt = document.createElement('dt');
@@ -77,12 +91,16 @@ export function renderExplainer(host, key, store, data) {
   } else dd.textContent = 'Not available.';
   dl.append(dt, dd);
   body.append(dl);
+  wire(btn, body);
+  host.replaceChildren(short, btn, body);
+}
+
+function wire(btn, body) {
   btn.addEventListener('click', () => {
     const open = btn.getAttribute('aria-expanded') !== 'true';
     btn.setAttribute('aria-expanded', String(open));
     body.hidden = !open;
   });
-  host.replaceChildren(short, btn, body);
 }
 
 /** Render every [data-explainer] element under root. */

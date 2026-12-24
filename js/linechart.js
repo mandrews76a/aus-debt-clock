@@ -21,7 +21,9 @@ function niceStep(raw) {
 
 /**
  * opts: {
- *   series: [{ name, color, width?, points: [{ x, label, value, projected }] }],
+ *   series: [{ name, color, width?, dash?, points: [{ x, label, value, projected, note? }] }],
+ *     value may be null: the line breaks there (gaps stay gaps). dash: e.g. '7 4' for a dashed line.
+ *     note: extra text shown after the value in the tooltip (e.g. which quarter a shifted value is from).
  *   formatY(v), formatValue(v), ariaLabel,
  *   projectionFrom?: x where dashed lines begin,
  *   markers?: [{ x, n, label }]   numbered vertical markers
@@ -33,7 +35,7 @@ function niceStep(raw) {
  */
 export function renderLineChart(box, opts) {
   const { series, formatY, formatValue, projectionFrom, markers = [], projectedNote = 'projection' } = opts;
-  const all = series.flatMap((s) => s.points);
+  const all = series.flatMap((s) => s.points).filter((p) => p.value != null);
   if (!all.length) {
     box.replaceChildren(el('p', { className: 'unavailable', textContent: 'Data unavailable.' }));
     opts.tableEl?.replaceChildren();
@@ -82,16 +84,19 @@ export function renderLineChart(box, opts) {
   }
 
   const labels = [];
-  const path = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)},${Y(p.value).toFixed(1)}`).join('');
+  // Start a new sub-path after every missing value, so gaps are drawn as gaps.
+  const path = (pts) => pts.map((p, i) => (p.value == null ? '' : `${i && pts[i - 1].value != null ? 'L' : 'M'}${X(p.x).toFixed(1)},${Y(p.value).toFixed(1)}`)).join('');
   for (const s of series) {
     if (!s.points.length) continue;
     const w = s.width || 2;
     const hist = s.points.filter((p) => !p.projected);
     const firstProj = s.points.findIndex((p) => p.projected);
     const proj = firstProj < 0 ? [] : s.points.slice(Math.max(0, firstProj - 1));
-    if (hist.length) root.append(svg('path', { d: path(hist), fill: 'none', stroke: s.color, 'stroke-width': w, 'stroke-linejoin': 'round' }));
+    const dash = s.dash ? { 'stroke-dasharray': s.dash } : {};
+    if (hist.length) root.append(svg('path', { d: path(hist), fill: 'none', stroke: s.color, 'stroke-width': w, 'stroke-linejoin': 'round', ...dash }));
     if (proj.length > 1) root.append(svg('path', { d: path(proj), fill: 'none', stroke: s.color, 'stroke-width': w, 'stroke-dasharray': '6 5' }));
-    const last = s.points.at(-1);
+    const last = s.points.findLast((p) => p.value != null);
+    if (!last) continue;
     labels.push({ y: Y(last.value), x: X(last.x), text: s.shortName || s.name, col: s.color });
   }
   labels.sort((a, b) => a.y - b.y);
@@ -125,7 +130,7 @@ export function renderLineChart(box, opts) {
       sw.style.background = s.color;
       const name = el('span');
       name.append(sw, s.shortName || s.name);
-      row.append(name, el('span', { textContent: p ? formatValue(p.value) : '–' }));
+      row.append(name, el('span', { textContent: p && p.value != null ? `${formatValue(p.value)}${p.note ? ` ${p.note}` : ''}` : '–' }));
       tip.append(row);
     }
     for (const mk of markers.filter((k) => k.x === x)) tip.append(el('div', { className: 'small-note', textContent: `${mk.n}. ${mk.label}` }));
@@ -150,7 +155,7 @@ export function renderLineChart(box, opts) {
       tb.append(
         el('tr', {},
           el('td', { textContent: `${any?.label ?? x}${any?.projected ? ` (${projectedNote})` : ''}` }),
-          ...series.map((s) => el('td', { textContent: pointAt(s, x) ? formatValue(pointAt(s, x).value) : '–' })),
+          ...series.map((s) => el('td', { textContent: pointAt(s, x)?.value != null ? formatValue(pointAt(s, x).value) : '–' })),
         ),
       );
     }

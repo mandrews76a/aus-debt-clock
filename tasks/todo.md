@@ -118,10 +118,18 @@ Stage 1: menu, pages, Home
 - Stage 1 result: Home 3.8 screens at 390px (limit 4), 2.1 at 1440px (target about 2). Debt 7.5/4.8, World 2.6/1.9, Money & prices 13.6/8.0, Explained 35.6/23.6 (mostly the "Every figure" tables; Stage 2 folds them into Details).
 
 Stage 2 (after approval)
-- [ ] Section order: finding, chart/number, controls, closed "Details and sources"
-- [ ] Findings generated from data and updated with controls; every version tested
-- [ ] Info buttons (44px, "What is net debt?") replacing "What does this mean?"; link to Explained entry
-- [ ] Fewer choices: comparison presets + More options; inflation delay/growth under More options with delay always stated; money explainer for the selected measure only
-- [ ] Type scale, spacing, left alignment, colour roles, contrast check
-- [ ] Pandemic wording rule (compare numbers, < 0.1 = little difference; "most of this link" only if same direction and at least halves)
-- [ ] Money measure selector fits at 320px; even gaps
+- [x] Section order: finding, chart/number, controls, closed "Details and sources"
+- [x] Findings generated from data and updated with controls; every version tested
+- [x] Info buttons (44px, "What is net debt?") replacing "What does this mean?"; link to Explained entry
+- [x] Fewer choices: comparison presets + More options; inflation delay/growth under More options with delay always stated; money explainer for the selected measure only
+- [x] Type scale, spacing, left alignment, colour roles, contrast check
+- [x] Pandemic wording rule (compare numbers, < 0.1 = little difference; "most of this link" only if same direction and at least halves)
+- [x] Money measure selector fits at 320px; even gaps
+
+Stage 2 review
+- Findings: js/findings.js (pure), every version in tests/findings.test.mjs; full list from tests/tools/findings-list.mjs.
+- Pandemic rule: pandemicSentence() in js/money-prices.js. One case beyond the spec: if the correlation without 2020-23 drops below 0.2 (no label), it says "there is no clear link" rather than "reverses" for a tiny flip in sign (the old synthetic test case: 0.99 to -0.04).
+- Content list: tests/tools/inventory.mjs (nothing missing); retired ids and reasons in tests/fixtures/moved.mjs.
+- Checks: unit 113/113; browser suite (see final run); compare-main: every figure matches main; only the pandemic sentence differs, plus the money method note now sits in Details (same text).
+- Page lengths (390 / 1440 screens): Home 3.8/2.1, Debt 6.8/4.8, World 2.4/2.0, Money & prices 8.1/5.6 (was 13.6/8.0), Explained 32.1/16.3 (every explainer open by design).
+

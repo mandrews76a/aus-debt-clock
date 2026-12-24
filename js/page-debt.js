@@ -4,10 +4,20 @@ import { setupFederal, startClock } from './federal-ui.js';
 import { setupStates } from './states-ui.js';
 import { setupHistory, setupSpending } from './extras.js';
 import { renderAllExplainers } from './explainer.js';
+import { debtNowFinding, perPersonFinding, spendingFinding } from './findings.js';
+import { debtFinding } from './home.js';
+
+const $ = (id) => document.getElementById(id);
+const setFinding = (id, f) => { if (f) $(id).textContent = f.text ?? f.headline; };
 
 const d = await loadData(['federal', 'population', 'states', 'history', 'spending', 'explainers']);
 if (d.explainers) renderAllExplainers(document, d.explainers, { federal: d.federal, population: d.population, states: d.states });
-startClock(setupFederal(d.federal, d.population));
+const clock = setupFederal(d.federal, d.population);
+startClock(clock);
+setFinding('f-now', debtNowFinding(d.federal));
+if (clock?.latest) setFinding('f-pp', perPersonFinding(clock.latest.perPerson, clock.latest.gross && clock.taxpayers ? clock.latest.gross / clock.taxpayers : null));
+setFinding('f-hist', debtFinding(d.history));
+setFinding('f-spend', spendingFinding(d.spending));
 setupStates(d.states, d.population);
 setupHistory(d.history);
 setupSpending(d.spending, d.federal);

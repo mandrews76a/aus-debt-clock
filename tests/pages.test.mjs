@@ -2,6 +2,7 @@
 // every link target present, and nothing from the old single page missing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { MOVED_OR_RETIRED } from './fixtures/moved.mjs';
 import fs from 'node:fs';
 import { buildAll, PAGES, GLOSSARY, SITE } from '../scripts/build-pages.mjs';
 
@@ -82,10 +83,7 @@ test('the Explained page lists every explainer once, grouped by topic', () => {
 });
 
 // Every element of the old single page, and where it lives now.
-const MOVED_OR_RETIRED = {
-  'explain-heading': 'The old "Explainers" card was split: its questions are under Explained > Common questions and "Is this level of debt a problem?" has its own section (#problem).',
-  'gross-heading': 'Kept on Debt; Home has its own heading "How much do we owe?".',
-};
+
 test('nothing from the old page is missing: every old id is on one of the new pages', () => {
   const old = ids(read('tests/fixtures/old-index.html'));
   const now = new Map();

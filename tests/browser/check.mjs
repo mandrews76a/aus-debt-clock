@@ -29,6 +29,8 @@ const READY = {
 };
 const pageOf = (url) => (Object.keys(READY).find((k) => k && new URL(url).pathname.endsWith('/' + k)) ?? '');
 
+// Open World's "More options" (and any "Details and sources") so their controls can be used.
+const openAll = (page) => page.evaluate(() => { for (const d of document.querySelectorAll('.more-opts, .dets')) d.open = true; });
 async function open(width, url = BASE, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, ...opts });
   const page = await ctx.newPage();
@@ -103,7 +105,8 @@ try {
     for (const p of presets) {
       await page.goto(W + '?cmp=');
       await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
-      await page.locator('#presets').getByRole('button', { name: p, exact: true }).click();
+      await openAll(page);
+      await page.locator('#presets, #presets-more').getByRole('button', { name: p, exact: true }).click();
       for (const m of measures) {
         await page.selectOption('#measure-select', m);
         const t = await page.evaluate(() => ({
@@ -115,9 +118,19 @@ try {
       }
     }
     pass(`every preset x measure renders a value or "No data"`);
+    // Six quick buttons; the rest, the search, measure and year under "More options",
+    // which opens by itself when the visitor arrives with any of those set.
+    for (const [q, want] of [['?cmp=', false], ['', false], ['?cmp=USA,NZL', false], ['?cmp=JPN', true], ['?m=net', true], ['?y=2010', true]]) {
+      await page.goto(W + q);
+      await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
+      const r = await page.evaluate(() => ({ open: document.getElementById('compare-more').open, quick: [...document.querySelectorAll('#presets button')].map((b) => b.textContent), showing: document.getElementById('compare-showing').textContent }));
+      if (r.open !== want || r.quick.join() !== 'G7,G20,EU,USA,UK,New Zealand' || !r.showing.startsWith('Showing: ')) fail(`more options for "${q}": ${JSON.stringify(r)}`);
+    }
+    pass('six quick buttons; "More options" opens by itself only when the address sets something inside it');
     await page.goto(W + '?cmp=');
     await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
-    for (const p of presets.slice(0, 6)) await page.locator('#presets').getByRole('button', { name: p, exact: true }).click();
+    await openAll(page);
+    for (const p of presets.slice(0, 6)) await page.locator('#presets, #presets-more').getByRole('button', { name: p, exact: true }).click();
     const err = await page.textContent('#compare-error');
     const chips = await page.$$eval('#chips li', (l) => l.length);
     err.includes('up to 5') && chips === 6 ? pass('selection is capped at 5 plus Australia') : fail(`cap: chips=${chips} err="${err}"`);
@@ -135,6 +148,7 @@ try {
     // members + rank
     await page.goto(W + '?cmp=ADVEC&m=debt');
     await page.waitForFunction(() => document.getElementById('compare-summary').textContent.length > 0);
+    await openAll(page);
     await page.getByText('Show members of Advanced economies').click();
     // The list is built on the details "toggle" event, which fires after the click.
     await page.waitForFunction(() => /ranks/.test(document.getElementById('members-area').textContent), null, { timeout: 3000 }).catch(() => {});
@@ -147,6 +161,8 @@ try {
   // Keyboard: reach and use the controls without a mouse
   {
     const { ctx, page } = await open(1440, W + '?cmp=');
+    await page.focus('#compare-more > summary');
+    await page.keyboard.press('Enter');
     await page.focus('#country-input');
     await page.keyboard.type('new zea');
     await page.keyboard.press('ArrowDown');
@@ -212,44 +228,50 @@ try {
   }
 
   // Money supply section and explainers
-  // Explainers on every page that has them: Debt 7; Money & prices 22 (headline + 5 Australian
-  // measures + 7 countries + M2 and M3 + 7 questions); Explained 28 (every explainer once).
+  // Explainers on every page that has them: Debt 7; Money & prices 5 (the selected measure, plus
+  // inflation, correlation, delay and the pandemic years); Explained 28 (every explainer once, open).
   for (const [path, want] of [['debt.html', 7], ['explained.html', 28]]) {
     const { ctx, page, errors } = await open(390, BASE + path);
     const r = await page.evaluate(() => ({
       hosts: document.querySelectorAll('.explainer').length,
-      complete: [...document.querySelectorAll('.explainer')].every((e) => e.querySelector('.ex-short')?.textContent && e.querySelector('.ex-btn') && (e.querySelectorAll('.ex-body dd').length === 6 || e.querySelectorAll('.ex-body p').length >= 2)),
+      complete: [...document.querySelectorAll('.explainer')].every((e) => { const b = e.querySelector('.ex-body'); return e.querySelector('.ex-short')?.textContent && b && (b.classList.contains('ex-open') || document.querySelector(`.info-btn[aria-controls="${b.id}"]`)) && (b.querySelectorAll('dd').length === 6 || b.querySelectorAll('p').length >= 2); }),
+      buttons: [...document.querySelectorAll('.info-btn')].map((b) => ({ name: b.getAttribute('aria-label'), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height })),
       missing: document.body.textContent.includes('Explanation unavailable'),
     }));
-    r.hosts === want && r.complete && !r.missing && !errors.length ? pass(`${path}: ${r.hosts} explainers complete`) : fail(`${path} explainers: ${JSON.stringify(r)} ${errors.join(' | ')}`);
+    const named = r.buttons.every((b) => /^What (is|are) .+\?$|\?$/.test(b.name) && b.w >= 44 && b.h >= 44);
+    const btnWant = path === 'explained.html' ? 0 : want;
+    r.hosts === want && r.complete && !r.missing && r.buttons.length === btnWant && named && !errors.length
+      ? pass(`${path}: ${r.hosts} explainers complete; ${r.buttons.length} info buttons, each named as a question and at least 44px`)
+      : fail(`${path} explainers: ${JSON.stringify(r)} ${errors.join(' | ')}`);
     await ctx.close();
   }
   for (const width of [320, 390, 768, 1440]) {
     const { ctx, page, errors } = await open(width, M);
     const r = await page.evaluate(() => ({
       hosts: document.querySelectorAll('.explainer').length,
-      complete: [...document.querySelectorAll('.explainer')].every((e) => e.querySelector('.ex-short')?.textContent && e.querySelector('.ex-btn') && (e.querySelectorAll('.ex-body dd').length === 6 || e.querySelectorAll('.ex-body p').length >= 2)),
+      complete: [...document.querySelectorAll('.explainer')].every((e) => { const b = e.querySelector('.ex-body'); return e.querySelector('.ex-short')?.textContent && b && (b.classList.contains('ex-open') || document.querySelector(`.info-btn[aria-controls="${b.id}"]`)) && (b.querySelectorAll('dd').length === 6 || b.querySelectorAll('p').length >= 2); }),
+      buttons: [...document.querySelectorAll('.info-btn')].map((b) => ({ name: b.getAttribute('aria-label'), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height })),
       missing: document.body.textContent.includes('Explanation unavailable'),
       head: document.getElementById('mh-growth').textContent,
-      lead: document.querySelector('#money .lead-note').textContent,
+      lead: document.querySelector('#money .caution').textContent,
       over: document.documentElement.scrollWidth - window.innerWidth,
     }));
-    const ok = r.hosts === 22 && r.complete && !r.missing && /%$/.test(r.head) && r.lead.startsWith('Money supply is not government debt.') && r.over <= 0 && !errors.length;
+    const ok = r.hosts === 5 && r.complete && r.buttons.length === 5 && r.buttons.every((b) => b.w >= 44 && b.h >= 44) && !r.missing && /%$/.test(r.head) && r.lead.startsWith('Money supply is not government debt.') && r.over <= 0 && !errors.length;
     ok ? pass(`${width}px money section: ${r.hosts} explainers complete, headline ${r.head}, no overflow or errors`) : fail(`${width}px money: ${JSON.stringify(r)} ${errors.join(' | ')}`);
     await ctx.close();
   }
   {
     const { ctx, page, errors } = await open(390, M);
     // Explainer opens and closes by keyboard
-    const btn = page.locator('#mh-explainer .ex-btn');
+    const btn = page.locator('#mh-explainer .info-btn');
     await btn.focus();
     await page.keyboard.press('Enter');
     const opened = await page.evaluate(() => {
-      const b = document.querySelector('#mh-explainer .ex-btn');
+      const b = document.querySelector('#mh-explainer .info-btn');
       return b.getAttribute('aria-expanded') === 'true' && !document.getElementById(b.getAttribute('aria-controls')).hidden;
     });
     await page.keyboard.press('Space');
-    const closed = await page.evaluate(() => document.querySelector('#mh-explainer .ex-btn').getAttribute('aria-expanded') === 'false');
+    const closed = await page.evaluate(() => document.querySelector('#mh-explainer .info-btn').getAttribute('aria-expanded') === 'false');
     opened && closed ? pass('explainer opens with Enter and closes with Space') : fail(`explainer keyboard: opened ${opened} closed ${closed}`);
     // Measure switch by keyboard, with series breaks for M1
     await page.locator('#money-measures button[data-m="m1"]').focus();
@@ -294,10 +316,15 @@ try {
   {
     // Explainers work by touch (no hover needed)
     const { ctx, page } = await open(390, BASE + 'debt.html', { hasTouch: true, isMobile: true });
-    await page.waitForSelector('[data-explainer="gross-debt"] .ex-btn');
-    await page.tap('[data-explainer="gross-debt"] .ex-btn');
-    const t = await page.getAttribute('[data-explainer="gross-debt"] .ex-btn', 'aria-expanded');
-    t === 'true' ? pass('explainer opens by touch') : fail('explainer did not open by touch');
+    const sel = '#term-gross .info-btn';
+    await page.waitForSelector(sel);
+    const name = await page.getAttribute(sel, 'aria-label');
+    await page.tap(sel);
+    const t = await page.getAttribute(sel, 'aria-expanded');
+    const link = await page.evaluate(() => document.querySelector('[data-explainer="gross-debt"] .ex-body:not([hidden]) .ex-more a')?.getAttribute('href'));
+    t === 'true' && name === 'What is gross debt?' && link === 'explained.html#term-gross-debt'
+      ? pass('info button "What is gross debt?" opens by touch, with a link to its Explained entry')
+      : fail(`info button by touch: ${name} ${t} ${link}`);
     await ctx.close();
   }
 
@@ -325,7 +352,13 @@ try {
     await page.keyboard.press('Enter');
     await page.focus('#pr-period');
     await page.selectOption('#pr-period', 'pre2020');
+    const closedFirst = await page.evaluate(() => !document.getElementById('pr-more').open && /^Delay: 12 months/.test(document.getElementById('pr-delay-note').textContent));
+    closedFirst ? pass('inflation tool: delay and growth under a closed "More options", and "Delay: 12 months" still stated') : fail('pr-more not closed or delay not stated');
+    await page.focus('#pr-more > summary');
+    await page.keyboard.press('Enter');
     await page.selectOption('#pr-delay', '24');
+    const stated = await page.textContent('#pr-delay-note');
+    /^Delay: 24 months/.test(stated) ? pass('the delay in use follows the control') : fail(`delay note: ${stated}`);
     const st = await page.evaluate(() => ({
       head: document.getElementById('pr-verdict-head').textContent,
       text: document.getElementById('pr-verdict-text').textContent,
@@ -341,7 +374,8 @@ try {
     await p2.goto(`${M}${st.url}`);
     await p2.waitForFunction(() => document.getElementById('pr-verdict-head').textContent.length > 0);
     const h2 = await p2.textContent('#pr-verdict-head');
-    h2 === st.head ? pass('shared URL restores country, period and delay') : fail(`shared URL: ${h2} vs ${st.head}`);
+    const moreOpen = await p2.evaluate(() => document.getElementById('pr-more').open);
+    h2 === st.head && moreOpen ? pass('shared URL restores country, period and delay, with "More options" open to show the delay') : fail(`shared URL: ${h2} vs ${st.head}, more open ${moreOpen}`);
     // 2020 onwards: too little data, chart still shown
     await page.selectOption('#pr-period', 'from2020');
     const few = await page.evaluate(() => ({ head: document.getElementById('pr-verdict-head').textContent, svg: !!document.querySelector('#pr-chart svg') }));
@@ -375,6 +409,7 @@ try {
   {
     const { ctx, page, errors } = await open(390, M, { hasTouch: true, isMobile: true });
     await page.click('#pr-dots-toggle');
+    await page.evaluate(() => document.getElementById('pr-chart').scrollIntoView({ block: 'center' }));
     const dot = await page.$('#pr-chart svg circle[fill="transparent"]');
     const bb = await dot.boundingBox();
     await page.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2);

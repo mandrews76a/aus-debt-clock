@@ -177,7 +177,7 @@ test('leaving out 2020 to 2023 is explained in plain English when the label chan
   const pc = pandemicCheck(c, { delay: 0, period: ANY });
   assert.ok(['strong', 'moderate'].includes(pc.full.strength), pc.full.strength);
   assert.equal(pc.without.strength, 'none');
-  assert.match(pc.sentence, /^Most of this link comes from the pandemic years/);
+  assert.match(pc.sentence, /^Without 2020 to 2023 there is no clear link: the correlation is −?0\.\d\d instead of 0\.\d\d\.$/);
   assert.equal(pandemicCheck(c, { delay: 0, period: 'pre2020' }), null);
 });
 

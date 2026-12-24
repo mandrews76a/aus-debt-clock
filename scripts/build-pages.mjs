@@ -122,7 +122,7 @@ export function glossaryHtml(explainers) {
     for (const k of g.keys) {
       const item = explainers.items[k];
       if (!item) throw new Error(`Glossary key ${k} is not in data/explainers.json`);
-      out.push(`          <article class="word" id="term-${k}"><h4>${esc(item.title)}</h4><div data-explainer="${k}"></div></article>`);
+      out.push(`          <article class="word" id="term-${k}"><h4>${esc(item.title)}</h4><div data-explainer="${k}" data-mode="full"></div></article>`);
     }
     out.push(`        </div>`, `      </section>`);
   }

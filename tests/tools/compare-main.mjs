@@ -32,6 +32,8 @@ async function grab(base, where, steps) {
   for (const [name, url, sel, act] of steps) {
     await page.goto(base + (url === 'old' ? '' : where[url] ?? url));
     await settle();
+    // Controls inside closed <details> (More options, Details and sources) must be visible to use.
+    await page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true; });
     if (act) await act();
     out[name] = await text(sel);
   }

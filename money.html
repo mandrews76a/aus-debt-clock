@@ -50,40 +50,44 @@
       <p class="otp-label">On this page</p>
       <ul>
         <li><a href="#money">Money supply</a></li>
-        <li><a href="#mc-heading">Compare money with other countries</a></li>
+        <li><a href="#money-compare">Other countries' money</a></li>
         <li><a href="#prices">Does more money mean higher prices?</a></li>
-        <li><a href="#pr-compare-heading">Compare all countries</a></li>
+        <li><a href="#pr-compare-section">Compare all countries</a></li>
       </ul>
     </nav>
 
-    <!-- ===== Money supply (separate from debt) ===== -->
-    <section class="card money" id="money" aria-labelledby="money-heading">
-      <h2 id="money-heading">Money supply</h2>
-      <p class="lead-note">Money supply is not government debt. It measures how much money exists in the economy: mostly bank deposits, plus cash.</p>
-
-      <div class="seg" role="group" aria-label="Choose a measure of money" id="money-measures"></div>
-      <p class="small-note">The Reserve Bank of Australia's main published measures go from M1 straight to M3. It does not publish an M2, so nothing is missing.</p>
-
-      <div class="money-head">
-        <p class="clock-label" id="mh-label"></p>
-        <p class="money-big" id="mh-growth">–</p>
-        <p class="small-note" id="mh-method"></p>
-        <div class="stats-row">
-          <div>
-            <p class="clock-label">As a % of the economy (GDP)</p>
-            <p class="stat-small" id="mh-gdp">–</p>
-          </div>
-          <div>
-            <p class="clock-label">Per person</p>
-            <p class="stat-small" id="mh-person">–</p>
+    <!-- ===== Money supply in Australia ===== -->
+    <section class="sec money" id="money" aria-labelledby="money-finding">
+      <p class="sec-label">Money supply in Australia</p>
+      <h2 class="finding" id="money-finding" aria-live="polite">How much money is there in Australia?</h2>
+      <p class="caution">Money supply is not government debt. It measures how much money exists in the economy: mostly bank deposits, plus cash.</p>
+      <p class="notice" id="mh-stale" role="status" hidden></p>
+      <div class="cols-2">
+        <div class="figure money-head">
+          <p class="fig-label" id="mh-label"></p>
+          <p class="money-big" id="mh-growth">–</p>
+          <div class="stats-row">
+            <div>
+              <p class="clock-label">As a % of the economy (GDP)</p>
+              <p class="stat-small" id="mh-gdp">–</p>
+            </div>
+            <div>
+              <p class="clock-label">Per person</p>
+              <p class="stat-small" id="mh-person">–</p>
+            </div>
           </div>
         </div>
-        <p class="small-note" id="mh-total"></p>
-        <p class="notice" id="mh-stale" role="status" hidden></p>
+        <div class="explainer-col">
+          <div id="mh-explainer"></div>
+        </div>
       </div>
-      <div class="ex-inline" id="mh-explainer"></div>
 
-      <h3>How the measures fit together</h3>
+      <div class="controls-block">
+        <p class="ctl-label" id="money-measures-label">Measure of money</p>
+        <div class="seg" role="group" aria-labelledby="money-measures-label" id="money-measures"></div>
+      </div>
+
+      <h3 class="chart-title">How the measures fit together</h3>
       <figure class="nest" aria-labelledby="nest-caption">
         <div class="nest-row">
           <div class="box" data-m="broad"><span class="box-name">Broad money</span><span class="box-add">M3 plus money borrowed from people and businesses by some other lenders</span>
@@ -99,114 +103,135 @@
         </div>
         <figcaption id="nest-caption">Each measure contains the narrower ones inside it. The money base sits apart: it includes cash, but also the reserves banks keep at the Reserve Bank, which are not counted in M1, M3 or broad money.</figcaption>
       </figure>
-      <div class="ex-list" id="money-explainers"></div>
 
-      <h3 id="mg-heading">Growth over 12 months, since 2000</h3>
+      <h3 class="chart-title" id="mg-heading">Growth over 12 months, since 2000</h3>
       <div class="chart-box" id="money-chart"></div>
-      <ol class="small-list" id="money-breaks" aria-label="Breaks in the series, numbered on the chart"></ol>
-      <details>
-        <summary>Show the chart as a table</summary>
-        <div class="table-wrap" id="money-table"></div>
-      </details>
 
-      <h3 id="mc-heading">Compare with other countries</h3>
-      <p class="note">Countries define money differently, so treat this as a guide, not an exact ranking.</p>
-      <p class="small-note">Each country's main broad measure is used, with its local name beside it.</p>
-      <div class="controls">
-        <label class="field" for="mc-measure">Measure
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p id="mh-method"></p>
+        <p id="mh-total"></p>
+        <p>The Reserve Bank of Australia's main published measures go from M1 straight to M3. It does not publish an M2, so nothing is missing.</p>
+        <h3>Breaks in the series, numbered on the chart</h3>
+        <ol class="small-list" id="money-breaks" aria-label="Breaks in the series, numbered on the chart"></ol>
+        <h3>The chart as a table</h3>
+        <div class="table-wrap" id="money-table"></div>
+        <p id="money-source"></p>
+        <p>Every other measure of money explained, and common questions such as where money comes from: <a href="explained.html#words-money">Explained</a>.</p>
+      </details>
+    </section>
+
+    <!-- ===== Money in other countries ===== -->
+    <section class="sec money" id="money-compare" aria-labelledby="mc-finding">
+      <p class="sec-label">Money in other countries</p>
+      <h2 class="finding" id="mc-finding" aria-live="polite">How does Australia's money compare?</h2>
+      <p class="caution">Countries define money differently, so treat this as a guide, not an exact ranking.</p>
+      <p class="summary" id="mc-month"></p>
+      <h3 class="visually-hidden" id="mc-heading">Compare with other countries</h3>
+      <div class="bars" id="mc-bars"></div>
+      <div id="mc-group"></div>
+      <div class="controls-block">
+        <p class="ctl-label" id="mc-countries-label">Countries to compare with Australia</p>
+        <div class="btn-row" role="group" aria-labelledby="mc-countries-label" id="mc-countries"></div>
+        <div class="btn-row group-row" role="group" aria-label="Groups of countries" id="mc-groups"></div>
+        <label class="field mc-field" for="mc-measure">Measure
           <select id="mc-measure"></select>
         </label>
       </div>
-      <div class="btn-row" role="group" aria-label="Countries to compare with Australia" id="mc-countries"></div>
-      <div class="btn-row group-row" role="group" aria-label="Groups of countries" id="mc-groups"></div>
-      <p class="summary" id="mc-month" aria-live="polite"></p>
-      <div class="bars" id="mc-bars"></div>
-      <ul class="small-list" id="mc-notes"></ul>
-      <div id="mc-group"></div>
-
-      <h3>What each country's measure means</h3>
-      <div class="ex-list" id="country-explainers"></div>
-      <h3>The Ms in general</h3>
-      <div class="ex-list" id="generic-explainers"></div>
-
-      <p class="small-note">Common questions, such as where money comes from: <a href="explained.html#questions">Explained</a>.</p>
-      <p class="small-note" id="money-source"></p>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p>Each country's main broad measure is used, with its local name beside it.</p>
+        <ul class="small-list" id="mc-notes"></ul>
+        <p>What each country's measure means: <a href="explained.html#words-money-world">Explained</a>.</p>
+      </details>
     </section>
 
-    <section class="card prices" id="prices" aria-labelledby="prices-heading">
-      <h2 id="prices-heading">Does more money mean higher prices?</h2>
-      <p class="lead-note">Compare how fast money grew with how fast prices rose, one country at a time, and see whether the two moved together.</p>
-
-      <div class="pr-controls">
-        <div class="field-group">
-          <span class="ctl-label" id="pr-country-label">Country</span>
-          <div class="btn-row" role="group" aria-labelledby="pr-country-label" id="pr-countries"></div>
-          <p class="small-note" id="pr-unavailable"></p>
-        </div>
-        <div class="pr-selects">
-          <label class="field">Time period <select id="pr-period"></select></label>
-          <label class="field">How long after money growth? <select id="pr-delay"></select></label>
-        </div>
-        <label class="check"><input type="checkbox" id="pr-adjust"> Allow for economic growth</label>
-        <p class="small-note">When this is on, the money line shows money growth minus real economic growth: the extra money beyond what a bigger economy uses. This is how the BIS research measured it.</p>
-      </div>
-
+    <!-- ===== Does more money mean higher prices? ===== -->
+    <section class="sec prices" id="prices" aria-labelledby="pr-verdict-head">
+      <p class="sec-label">Does more money mean higher prices?</p>
       <div class="verdict">
         <div aria-live="polite">
-          <p class="verdict-head" id="pr-verdict-head"></p>
+          <h2 class="finding" id="pr-verdict-head"></h2>
           <p class="verdict-text" id="pr-verdict-text"></p>
         </div>
-        <p class="causation">Moving together doesn't prove that one causes the other.</p>
+        <p class="caution causation">Moving together doesn't prove that one causes the other.</p>
         <div class="meter" id="pr-meter" role="img"></div>
         <p class="verdict-dir" id="pr-direction"></p>
         <p class="small-note" id="pr-r"></p>
+        <div data-explainer="mp-correlation"></div>
         <p class="verdict-text" id="pr-pandemic"></p>
+        <div data-explainer="mp-pandemic"></div>
       </div>
 
-      <div class="btn-row pr-views">
-        <button type="button" class="btn" id="pr-dots-toggle" aria-pressed="false">Show as dots</button>
-      </div>
-      <h3 id="pr-chart-heading"></h3>
-      <p class="note" id="pr-shift"></p>
+      <h3 class="chart-title" id="pr-chart-heading"></h3>
+      <p class="note delay-note" id="pr-shift"></p>
       <ul class="legend" id="pr-legend">
         <li><svg aria-hidden="true" width="28" height="10"><line x1="0" x2="28" y1="5" y2="5" stroke="var(--s3)" stroke-width="2"/></svg> <span id="pr-legend-infl">Inflation</span> (solid line)</li>
         <li><svg aria-hidden="true" width="28" height="10"><line x1="0" x2="28" y1="5" y2="5" stroke="var(--s2)" stroke-width="2" stroke-dasharray="7 4"/></svg> <span id="pr-legend-money">Money growth</span> (dashed line)</li>
       </ul>
       <div class="chart-box" id="pr-chart"></div>
-      <ol class="small-list" id="pr-breaks" aria-label="Breaks in the money series, numbered on the chart"></ol>
       <p class="chart-summary" id="pr-summary"></p>
-      <details class="table-toggle">
-        <summary>View data</summary>
-        <button type="button" class="btn" id="pr-csv">Download CSV</button>
-        <div class="table-wrap" id="pr-table"></div>
-      </details>
+      <div data-explainer="mp-inflation"></div>
 
-      <h3>Every delay, side by side</h3>
-      <p class="small-note">All five delays are shown together, so no single one is picked out. Your choice of delay changes the chart and the verdict above.</p>
-      <div class="table-wrap" id="pr-delays"></div>
-
-      <h3>Questions</h3>
-      <div class="ex-list" id="pr-explainers"></div>
-
-      <h3 id="pr-compare-heading">Compare all countries</h3>
-      <div class="btn-row"><button type="button" class="btn" id="pr-compare-toggle" aria-pressed="false" aria-controls="pr-compare">Compare all countries</button></div>
-      <div id="pr-compare" hidden>
-        <p id="pr-compare-intro"></p>
-        <div class="cmp-rows" id="pr-compare-rows"></div>
-        <p class="small-note">Each small chart shows inflation (solid) and money growth (dashed) over the shared years.</p>
-        <ul class="small-list" id="pr-compare-excluded" aria-label="Countries left out of the ranking"></ul>
-        <h4 id="pr-dots-heading">Average yearly money growth and inflation, one dot per country</h4>
-        <div class="chart-box" id="pr-dots-chart"></div>
-        <p class="note" id="pr-dots-note"></p>
-        <p class="small-note">There are no G7, G20 or EU averages, because each country defines money differently.</p>
-        <details class="table-toggle">
-          <summary>View data</summary>
-          <button type="button" class="btn" id="pr-dots-csv">Download CSV</button>
-          <div class="table-wrap" id="pr-dots-table"></div>
+      <p>Compare how fast money grew with how fast prices rose, one country at a time, and see whether the two moved together.</p>
+      <div class="controls-block pr-controls">
+        <span class="ctl-label" id="pr-country-label">Country</span>
+        <div class="btn-row" role="group" aria-labelledby="pr-country-label" id="pr-countries"></div>
+        <p class="small-note" id="pr-unavailable"></p>
+        <div class="pr-selects">
+          <label class="field">Time period <select id="pr-period"></select></label>
+        </div>
+        <p class="delay-note" id="pr-delay-note"></p>
+        <div class="btn-row pr-views">
+          <button type="button" class="btn" id="pr-dots-toggle" aria-pressed="false">Show as dots</button>
+        </div>
+        <details class="more-opts" id="pr-more">
+          <summary>More options</summary>
+          <label class="field pr-delay-field">How long after money growth? <select id="pr-delay"></select></label>
+          <div data-explainer="mp-delay"></div>
+          <label class="check"><input type="checkbox" id="pr-adjust"> Allow for economic growth</label>
+          <p class="small-note">When this is on, the money line shows money growth minus real economic growth: the extra money beyond what a bigger economy uses. This is how the BIS research measured it.</p>
         </details>
       </div>
 
-      <p class="small-note" id="pr-source"></p>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <h3>Every delay, side by side</h3>
+        <p>All five delays are shown together, so no single one is picked out. Your choice of delay changes the chart and the verdict above.</p>
+        <div class="table-wrap" id="pr-delays"></div>
+        <h3>Breaks in the money series, numbered on the chart</h3>
+        <ol class="small-list" id="pr-breaks" aria-label="Breaks in the money series, numbered on the chart"></ol>
+        <h3>The chart as a table</h3>
+        <button type="button" class="btn" id="pr-csv">Download CSV</button>
+        <div class="table-wrap" id="pr-table"></div>
+        <p id="pr-source"></p>
+        <p>More questions, such as why more money might or might not push prices up, and what the research says: <a href="explained.html#words-prices">Explained</a>.</p>
+      </details>
+    </section>
+
+    <!-- ===== Compare all countries ===== -->
+    <section class="sec prices" id="pr-compare-section" aria-labelledby="pr-compare-finding">
+      <p class="sec-label" id="pr-compare-heading">Compare all countries</p>
+      <h2 class="finding" id="pr-compare-finding" aria-live="polite">Which countries show a link?</h2>
+      <p class="caution">There are no G7, G20 or EU averages, because each country defines money differently.</p>
+      <p id="pr-compare-intro"></p>
+      <div class="btn-row"><button type="button" class="btn" id="pr-compare-toggle" aria-pressed="false" aria-controls="pr-compare">Show the ranking and dots chart</button></div>
+      <div id="pr-compare" hidden>
+        <div class="cmp-rows" id="pr-compare-rows"></div>
+        <p class="small-note">Each small chart shows inflation (solid) and money growth (dashed) over the shared years.</p>
+        <h3 class="chart-title" id="pr-dots-heading">Average yearly money growth and inflation, one dot per country</h3>
+        <div class="chart-box" id="pr-dots-chart"></div>
+        <p class="note" id="pr-dots-note"></p>
+      </div>
+      <p class="small-note">Uses the time period, delay and growth setting chosen above.</p>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <h3>Countries left out of the ranking</h3>
+        <ul class="small-list" id="pr-compare-excluded" aria-label="Countries left out of the ranking"></ul>
+        <h3>The dots chart as a table</h3>
+        <button type="button" class="btn" id="pr-dots-csv">Download CSV</button>
+        <div class="table-wrap" id="pr-dots-table"></div>
+      </details>
     </section>
   </main>
 

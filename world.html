@@ -47,46 +47,56 @@
     <h1 class="page-title">How do we compare?</h1>
     <p class="notice-plain" id="other-tool" hidden></p>
 
-    <!-- ===== International comparison ===== -->
-    <section class="card" id="compare" aria-labelledby="compare-heading" tabindex="-1">
-      <h2 id="compare-heading">Compare Australia with…</h2>
-      <p class="note" id="compare-basis"></p>
-
-      <div class="btn-row" id="presets" role="group" aria-label="Quick comparisons"></div>
-
-      <div class="controls">
-        <div class="combo" id="country-combo">
-          <label class="field" for="country-input">Add any country (up to 5 selections)
-            <input type="search" id="country-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="country-list" autocomplete="off" placeholder="Type a country name">
-          </label>
-          <ul id="country-list" role="listbox" aria-label="Countries" hidden></ul>
-        </div>
-        <label class="field" for="measure-select">Measure
-          <select id="measure-select"></select>
-        </label>
-        <label class="field" for="year-select">Year (the same for everyone)
-          <select id="year-select"></select>
-        </label>
-      </div>
-      <p class="error-msg" id="compare-error" role="alert"></p>
-      <ul class="chips" id="chips" aria-label="Selected for comparison"></ul>
-
-      <p class="summary" id="compare-summary" aria-live="polite"></p>
+    <section class="sec" id="compare" aria-labelledby="compare-finding" tabindex="-1">
+      <p class="sec-label">Compare Australia with other countries</p>
+      <h2 class="finding" id="compare-finding" aria-live="polite">How does Australia compare?</h2>
+      <p class="caution">These figures cover all levels of government (federal, state and local) for every country, so Australia's figure here is higher than its federal debt alone.</p>
+      <p class="summary" id="compare-summary"></p>
       <div id="group-notes"></div>
 
-      <h3 id="bar-heading"></h3>
+      <h3 class="chart-title" id="bar-heading"></h3>
       <div class="bars" id="compare-bars"></div>
 
-      <div id="members-area"></div>
+      <div class="controls-block">
+        <p class="ctl-label" id="presets-label">Compare Australia with</p>
+        <div class="btn-row" id="presets" role="group" aria-labelledby="presets-label"></div>
+        <p class="showing" id="compare-showing"></p>
+        <ul class="chips" id="chips" aria-label="Selected for comparison"></ul>
+        <p class="error-msg" id="compare-error" role="alert"></p>
+        <details class="more-opts" id="compare-more">
+          <summary>More options</summary>
+          <p class="ctl-label" id="presets-more-label">More groups and countries</p>
+          <div class="btn-row" id="presets-more" role="group" aria-labelledby="presets-more-label"></div>
+          <div class="controls">
+            <div class="combo" id="country-combo">
+              <label class="field" for="country-input">Add any country (up to 5 selections)
+                <input type="search" id="country-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="country-list" autocomplete="off" placeholder="Type a country name">
+              </label>
+              <ul id="country-list" role="listbox" aria-label="Countries" hidden></ul>
+            </div>
+            <label class="field" for="measure-select">Measure
+              <select id="measure-select"></select>
+            </label>
+            <label class="field" for="year-select">Year (the same for everyone)
+              <select id="year-select"></select>
+            </label>
+          </div>
+        </details>
+      </div>
 
-      <h3>Over time</h3>
+      <h3 class="chart-title">Over time</h3>
       <ul class="legend" id="line-legend"></ul>
       <div class="chart-box" id="line-chart"></div>
-      <details>
-        <summary>Show the chart as a table</summary>
+
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <h3>Why these figures differ from federal debt</h3>
+        <p id="compare-basis"></p>
+        <div id="members-area"></div>
+        <h3>The chart as a table</h3>
         <div class="table-wrap" id="line-table"></div>
+        <p id="compare-source"></p>
       </details>
-      <p class="small-note" id="compare-source"></p>
     </section>
   </main>
 

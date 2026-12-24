@@ -1,6 +1,7 @@
 // State and territory net debt list with its measure switch (Debt page).
 import { stateRows, STATE_MEASURES } from './states.js';
 import { dateLabel } from './format.js';
+import { stateFinding } from './findings.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -23,7 +24,9 @@ export function setupStates(statesData, popData) {
   let current = 'total';
   const render = () => {
     const { heading, rows } = stateRows(statesData, popData, current);
-    $('state-heading').textContent = heading;
+    $('state-heading-text').textContent = heading;
+    const f = stateFinding(current, rows);
+    if (f) $('f-state').textContent = f.text;
     for (const b of toggle.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.m === current));
     list.replaceChildren(
       ...rows.map((r) => {

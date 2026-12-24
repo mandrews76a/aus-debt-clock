@@ -56,71 +56,77 @@
       </ul>
     </nav>
 
-    <!-- ===== Federal clocks ===== -->
-    <section class="card hero-old" id="debt-now" aria-labelledby="gross-heading">
+    <!-- ===== Federal debt now ===== -->
+    <section class="sec" id="debt-now" aria-labelledby="f-now">
+      <p class="sec-label">Federal debt now</p>
+      <h2 class="finding" id="f-now">How much does the federal government owe?</h2>
       <p id="stale-notice" class="notice" role="status" hidden></p>
-      <h2 id="gross-heading" class="clock-label">Australian Government gross debt (federal)</h2>
-      <div id="gross-clock" class="clock" aria-hidden="true">–</div>
-      <p id="gross-sr" class="visually-hidden"></p>
-      <p class="meta" id="gross-meta"></p>
-      <div class="ex-inline" data-explainer="gross-debt"></div>
-      <a class="compare-link" href="world.html?m=debt">Compare with other countries (all levels of government)</a>
-
-      <div class="divider"></div>
-      <h3 class="clock-label">Australian Government net debt (federal)</h3>
-      <div id="net-clock" class="clock sub" aria-hidden="true">–</div>
-      <p id="net-sr" class="visually-hidden"></p>
-      <p class="meta" id="net-meta"></p>
-      <div class="ex-inline" data-explainer="net-debt"></div>
-      <a class="compare-link" href="world.html?m=net">Compare net debt with other countries (all levels of government)</a>
-
-      <div class="divider"></div>
-      <div class="stats-row">
-        <div>
-          <p class="clock-label">Gross debt change per second (average to the next official figure)</p>
-          <p class="stat-small accent" id="gross-rate">–</p>
+      <div class="cols-2">
+        <div class="figure">
+          <p class="fig-label" id="term-gross">Gross debt <span class="scope">Federal only</span></p>
+          <div id="gross-clock" class="clock" aria-hidden="true">–</div>
+          <p id="gross-sr" class="visually-hidden"></p>
+          <div data-explainer="gross-debt" data-term="term-gross"></div>
+          <a class="compare-link" href="world.html?m=debt">Compare with other countries (all levels of government)</a>
         </div>
-        <div id="interest">
-          <p class="clock-label">Interest paid on government securities so far in 2026-27 (estimate)</p>
-          <p class="stat-small" id="interest-clock" aria-hidden="true">–</p>
-          <p id="interest-sr" class="visually-hidden"></p>
-          <p class="small-note" id="interest-meta"></p>
-          <div class="ex-inline" data-explainer="interest"></div>
-          <a class="compare-link" href="world.html?m=interest">Compare interest costs (all levels of government)</a>
+        <div class="figure">
+          <p class="fig-label" id="term-net">Net debt <span class="scope">Federal only</span></p>
+          <div id="net-clock" class="clock" aria-hidden="true">–</div>
+          <p id="net-sr" class="visually-hidden"></p>
+          <div data-explainer="net-debt" data-term="term-net"></div>
+          <a class="compare-link" href="world.html?m=net">Compare net debt with other countries (all levels of government)</a>
         </div>
       </div>
-      <p class="explain">Between official figures the clock moves in a straight line from the latest official actual to the next official forecast.</p>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <h3>Gross debt</h3>
+        <p class="meta" id="gross-meta"></p>
+        <h3>Net debt</h3>
+        <p class="meta" id="net-meta"></p>
+        <h3>How the clocks move</h3>
+        <p>Gross debt changes by <strong id="gross-rate">–</strong> a second on average until the next official figure. Between official figures the clocks move in a straight line from the latest official actual to the next official forecast.</p>
+      </details>
     </section>
 
     <!-- ===== Per person ===== -->
-    <section class="grid-3" id="per-head" aria-label="Federal debt per person and per taxpayer">
-      <div class="card">
-        <h3>Federal gross debt per person</h3>
-        <div class="big" id="per-person">–</div>
-        <p class="small-note">Net debt per person: <span id="net-per-person">–</span></p>
-        <p class="small-note">Live debt ÷ estimated population (below).</p>
-        <div class="ex-inline" data-explainer="debt-per-person"></div>
-        <a class="compare-link" href="world.html?m=perPerson">Compare debt per person (all levels of government)</a>
-      </div>
-      <div class="card">
-        <h3>Federal gross debt per taxpayer</h3>
-        <div class="big" id="per-taxpayer">–</div>
-        <p class="small-note">Net debt per taxpayer: <span id="net-per-taxpayer">–</span></p>
-        <p class="small-note" id="taxpayer-meta"></p>
-        <div class="ex-inline" data-explainer="debt-per-taxpayer"></div>
-      </div>
-      <div class="card">
-        <h3>Estimated population</h3>
-        <div class="big" id="pop-clock" aria-hidden="true">–</div>
-        <p id="pop-sr" class="visually-hidden"></p>
-        <p class="small-note" id="pop-meta"></p>
-      </div>
+    <section class="sec" id="per-head" aria-labelledby="f-pp">
+      <p class="sec-label">Per person</p>
+      <h2 class="finding" id="f-pp">How much is that per person?</h2>
+      <ul class="tiles tiles-3">
+        <li class="tile">
+          <p class="fig-label" id="term-pp">Federal gross debt per person</p>
+          <p class="tile-num" id="per-person">–</p>
+          <div data-explainer="debt-per-person" data-term="term-pp"></div>
+          <p class="tile-note">Net debt per person: <span id="net-per-person">–</span></p>
+          <a class="compare-link" href="world.html?m=perPerson">Compare debt per person (all levels of government)</a>
+        </li>
+        <li class="tile">
+          <p class="fig-label" id="term-pt">Federal gross debt per taxpayer</p>
+          <p class="tile-num" id="per-taxpayer">–</p>
+          <div data-explainer="debt-per-taxpayer" data-term="term-pt"></div>
+          <p class="tile-note">Net debt per taxpayer: <span id="net-per-taxpayer">–</span></p>
+        </li>
+        <li class="tile">
+          <p class="fig-label">Estimated population</p>
+          <p class="tile-num tile-num-plain" id="pop-clock" aria-hidden="true">–</p>
+          <p id="pop-sr" class="visually-hidden"></p>
+          <p class="tile-note">The latest ABS estimate, projected forward.</p>
+        </li>
+      </ul>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p>Per person: the live gross debt divided by the estimated population. Per taxpayer: the same debt divided by the number of people who paid income tax.</p>
+        <p id="taxpayer-meta"></p>
+        <p id="pop-meta"></p>
+      </details>
     </section>
 
     <!-- ===== History ===== -->
-    <section class="card" id="history" aria-labelledby="history-heading">
-      <h2 id="history-heading">Federal debt over time, as a share of the economy</h2>
-      <div class="ex-inline" data-explainer="pct-gdp"></div>
+    <section class="sec" id="history" aria-labelledby="f-hist">
+      <p class="sec-label">Over time</p>
+      <h2 class="finding" id="f-hist">How has federal debt changed over time?</h2>
+      <h3 class="chart-title" id="history-heading">Federal debt as a share of the economy (GDP)</h3>
+      <div data-explainer="pct-gdp" data-term="history-heading"></div>
       <ul class="legend">
         <li><span class="swatch" style="background:var(--s1)"></span>Gross debt</li>
         <li><span class="swatch" style="background:var(--s2)"></span>Net debt</li>
@@ -128,28 +134,47 @@
       </ul>
       <div class="chart-box" id="history-chart"></div>
       <ol class="small-list history-key" id="history-key" aria-label="Numbered events on the chart"></ol>
-      <details>
-        <summary>Show the chart as a table</summary>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <h3>The chart as a table</h3>
         <div class="table-wrap" id="history-table"></div>
+        <p id="history-source"></p>
       </details>
-      <p class="small-note" id="history-source"></p>
     </section>
 
     <!-- ===== Interest vs spending ===== -->
-    <section class="card" id="spending" aria-labelledby="spending-heading">
-      <h2 id="spending-heading">Interest compared with major federal spending areas</h2>
+    <section class="sec" id="spending" aria-labelledby="f-spend">
+      <p class="sec-label">Interest and spending</p>
+      <h2 class="finding" id="f-spend">How does interest compare with spending?</h2>
+      <div class="figure" id="interest">
+        <p class="fig-label" id="term-interest">Interest paid on government securities so far in 2026-27 (estimate) <span class="scope">Federal only</span></p>
+        <p class="stat-num" id="interest-clock" aria-hidden="true">–</p>
+        <p id="interest-sr" class="visually-hidden"></p>
+        <div data-explainer="interest" data-term="term-interest"></div>
+        <a class="compare-link" href="world.html?m=interest">Compare interest costs (all levels of government)</a>
+      </div>
+      <h3 class="chart-title" id="spending-heading">Interest compared with major federal spending areas</h3>
       <div class="bars" id="spending-bars"></div>
-      <p class="small-note" id="spending-note"></p>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p id="interest-meta"></p>
+        <p id="spending-note"></p>
+      </details>
     </section>
 
     <!-- ===== States ===== -->
-    <section class="card" id="states" aria-labelledby="state-heading">
-      <h2 id="state-heading">State and territory net debt</h2>
-      <p class="small-note" id="state-basis"></p>
-      <div class="ex-inline" data-explainer="state-debt"></div>
-      <div class="seg" role="group" aria-label="Show state figures as" id="state-toggle"></div>
+    <section class="sec" id="states" aria-labelledby="f-state">
+      <p class="sec-label">States and territories</p>
+      <h2 class="finding" id="f-state" aria-live="polite">Which state or territory owes the most?</h2>
+      <h3 class="chart-title" id="state-heading"><span id="state-heading-text">State and territory net debt</span></h3>
+      <div data-explainer="state-debt" data-term="state-heading"></div>
       <ol class="state-list" id="state-list"></ol>
-      <p class="small-note" id="state-sources"></p>
+      <div class="seg" role="group" aria-label="Show state figures as" id="state-toggle"></div>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p id="state-basis"></p>
+        <p id="state-sources"></p>
+      </details>
     </section>
   </main>
 

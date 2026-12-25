@@ -119,7 +119,7 @@ export function initHouseLinks({ housing, links, money, explainers }) {
     const codes = Object.keys(housing.countries).filter((c) => c !== 'AU').sort((a, b) => nameIn(housing, a).localeCompare(nameIn(housing, b)));
     select.replaceChildren(...['AU', ...codes].map((c) => {
       const ok = H.hasMeasure(data, c, state.measure, { rate: state.rate });
-      const o = el('option', { value: c, textContent: `${nameIn(housing, c)}${ok ? '' : ` (no ${H.MEASURES[state.measure].label.toLowerCase()} figures)`}`, disabled: !ok });
+      const o = el('option', { value: c, textContent: `${nameIn(housing, c)}${ok ? '' : ` (no ${H.MEASURES[state.measure].noun} figures)`}`, disabled: !ok });
       return o;
     }));
     select.value = state.country;

@@ -189,3 +189,13 @@ Data checked 25 Dec 2026 (house price growth: BIS, 12-month growth from 1971-Q1 
 
 Stage 1: shared code; data/house-links.json via scripts/fetch-house-links.mjs (monthly Action; RBA A2 also checked so the cash rate updates after each meeting); measure picker (3 quarterly measures), two linked charts, finding, controls, More options, delays table, pandemic check, rate periods table, country comparison; explainers; tests. Stop and show.
 Stage 2: debt and spending (yearly), five-at-a-glance, links from other pages. Stop and show.
+
+## Stage 1 (done, 25 Dec 2026; awaiting review)
+- [x] Snapshot of money-and-prices results; shared code moved to js/link.js; results identical
+- [x] data/house-links.json and scripts/fetch-house-links.mjs (monthly Action + weekly cash rate check)
+- [x] Measure picker, two linked charts, finding, controls, More options, every-delay table, 2020 to 2023 check
+- [x] Rate periods table (Australia) with a written rule
+- [x] Country comparison (shared picker with the house price comparison)
+- [x] Explainers (16 new), Explained page, sources, UPDATING.md
+- [x] Tests: 170 unit, all browser checks; every figure on other pages matches main
+- Review: tasks/house-links-review.md

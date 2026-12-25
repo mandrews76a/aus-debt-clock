@@ -12,9 +12,9 @@ import { sentenceName, nameOf, expandSelection, quarterLabel } from './housing.j
 export { MIN_QUARTERS, fmtR };
 
 export const MEASURES = {
-  rates: { label: 'Interest rates', freq: 'q' },
-  inflation: { label: 'Inflation', freq: 'q' },
-  money: { label: 'Money supply', freq: 'q' },
+  rates: { label: 'Interest rates', noun: 'interest rate', freq: 'q' },
+  inflation: { label: 'Inflation', noun: 'inflation', freq: 'q' },
+  money: { label: 'Money supply', noun: 'money supply', freq: 'q' },
 };
 export const MEASURE_ORDER = Object.keys(MEASURES);
 export const DEFAULT_MEASURE = 'rates';
@@ -101,7 +101,7 @@ export function measureSeries(data, code, measure, { rate = DEFAULT_RATE } = {})
       return { available: true, x: change12(level), level, kind: rate === 'homeLoan' ? 'homeLoan' : 'cash', series: s.series, stale: s.stale };
     }
     const s = L?.rates?.[code];
-    if (!s) return { available: false, reason: L?.missing?.rates?.[code] ? `${name}: ${L.missing.rates[code]}` : `There are no central bank rate figures for ${name} on this site.` };
+    if (!s) return { available: false, reason: L?.missing?.rates?.[code] ? L.missing.rates[code].replace(/^It /, `${name} `).replace(/for it\b/, `for ${name}`) : `There are no central bank rate figures for ${name} on this site.` };
     const level = toMap(s);
     return { available: true, x: change12(level, s.breaks), level, kind: 'policy', breaks: s.breaks, euroFrom: s.euroFrom, series: s.series, note: s.note, ended: s.ended, stale: s.stale };
   }
@@ -114,7 +114,11 @@ export function measureSeries(data, code, measure, { rate = DEFAULT_RATE } = {})
   if (measure === 'money') {
     const mc = MONEY_CODE[code] || (L?.euroJoin?.[code] ? 'EA' : null);
     const why = data.money?.unavailable?.[code];
-    if (why) return { available: false, reason: `${name}: ${typeof why === 'string' ? why : why.reason || 'Data unavailable.'}` };
+    if (why) {
+      // The money page's reason starts "Inflation data is available, but ..."; only the part about money applies here.
+      const text = (typeof why === 'string' ? why : why.reason || 'Data unavailable.').replace(/^Inflation data is available, but (the )?/i, (m, the) => (the ? 'The ' : ''));
+      return { available: false, reason: text.charAt(0).toUpperCase() + text.slice(1) };
+    }
     const c = mc && data.money?.countries?.[mc];
     if (!c || c.status !== 'ok') return { available: false, reason: `There are no money supply figures for ${name} on this site.` };
     const from = code === 'XM' || code === mc ? null : euroFrom(data, code);
@@ -196,7 +200,7 @@ export function resolveCountry(data, measure, country, opts = {}) {
   const m = measureSeries(data, country, measure, opts);
   return {
     country: 'AU',
-    notice: `${nameOf(data.housing, country)} has no ${MEASURES[measure].label.toLowerCase()} figures on this site, so Australia is shown instead. ${m.reason && !m.reason.startsWith('There are no') ? m.reason : ''}`.trim(),
+    notice: `${nameOf(data.housing, country)} has no ${MEASURES[measure].noun} figures on this site, so Australia is shown instead. ${m.reason && !m.reason.startsWith('There are no') ? m.reason : ''}`.trim(),
   };
 }
 

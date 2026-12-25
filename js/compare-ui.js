@@ -106,6 +106,14 @@ export function initCompare({ imf, fx, federal }) {
     const { measure, year, selected } = state;
     // Only the comparison's own settings go in the address (other pages keep theirs).
     history.replaceState(null, '', `${location.pathname}?${serializeState(state)}${location.hash}`);
+    // "Compare with house prices": the same countries, government debt.
+    const hl = $('world-house-link');
+    if (hl) {
+      // The housing page knows the G7 (the IMF's "major advanced economies"), G20 and EU; other groups are left out.
+      const GROUPS = { MAE: 'G7', G20: 'G20', EU: 'EU' };
+      const lx = selected.map((c) => (imf.entities[c]?.type === 'country' ? imf.entities[c].iso2 : GROUPS[c])).filter(Boolean).slice(0, 5).join(',');
+      hl.href = `housing.html?lm=debt${lx ? `&lx=${encodeURIComponent(lx)}` : ''}#hl-world`;
+    }
 
     for (const b of [...presets.children, ...presetsMore.children]) b.setAttribute('aria-pressed', String(selected.includes(b.dataset.code)));
     const f = compareFinding(imf, fx, measure, year, selected);

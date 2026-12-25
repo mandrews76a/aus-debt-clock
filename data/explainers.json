@@ -453,6 +453,232 @@
         "text": "Australian Bureau of Statistics: price indexes and inflation",
         "url": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation"
       }
+    },
+    "hl-growth": {
+      "title": "12-month house price growth",
+      "short": "How much house prices have changed compared with a year earlier.",
+      "body": [
+        "If an index of house prices was 200 a year ago and is 210 now, house prices have grown 5% over 12 months.",
+        "It shows whether prices are rising faster or slower than before. It does not show how expensive homes are, or what any one home is worth.",
+        "It uses the same BIS house price index as the rest of this page, before or after inflation."
+      ]
+    },
+    "hl-cash": {
+      "title": "Cash rate",
+      "short": "The interest rate the Reserve Bank sets, which influences what banks charge.",
+      "what": "The interest rate the Reserve Bank of Australia sets as its target for overnight loans between banks.",
+      "contains": "One number, decided by the Reserve Bank at its meetings, about eight times a year.",
+      "goodFor": "Seeing whether the Reserve Bank is making borrowing cheaper or dearer.",
+      "notTell": "What any one borrower pays. Banks set their own rates, which usually move with the cash rate but sit well above it.",
+      "risesFalls": "The Reserve Bank raises it to slow spending and inflation, and lowers it to support spending and jobs.",
+      "official": {
+        "text": "The cash rate is the interest rate on unsecured overnight loans between banks.",
+        "source": "Reserve Bank of Australia, Cash Rate Target",
+        "url": "https://www.rba.gov.au/statistics/cash-rate/"
+      }
+    },
+    "hl-policy": {
+      "title": "Central bank rate",
+      "short": "The main interest rate each country's central bank sets.",
+      "what": "The interest rate a central bank uses to steer borrowing costs in its country.",
+      "contains": "One rate for each country, as collected by the Bank for International Settlements. Euro countries share the European Central Bank's rate.",
+      "goodFor": "Seeing whether a central bank is making borrowing cheaper or dearer.",
+      "notTell": "What home buyers pay. Home loans work differently in each country, for example in how many have fixed rates.",
+      "risesFalls": "Central banks usually raise it to slow inflation and lower it to support spending and jobs.",
+      "official": {
+        "text": "The policy rate is an important instrument used by central banks to implement their monetary policy.",
+        "source": "BIS Data Portal, Central bank policy rates",
+        "url": "https://data.bis.org/topics/CBPOL"
+      }
+    },
+    "hl-homeloan": {
+      "title": "Advertised home loan rate",
+      "short": "The standard variable rate big banks advertise. Many borrowers pay less.",
+      "what": "The standard variable interest rate that banks advertise for owner-occupier home loans, as recorded by the Reserve Bank.",
+      "contains": "One rate each month, back to 1959.",
+      "goodFor": "A long record of what home loans cost on paper.",
+      "notTell": "What most borrowers actually pay. Many get a discount, and many have fixed rates.",
+      "risesFalls": "It usually moves with the cash rate, though banks can change it at other times."
+    },
+    "hl-rates-why": {
+      "title": "Why might interest rates affect house prices?",
+      "short": "Higher rates make loans dearer, so buyers can borrow less and may offer less.",
+      "body": [
+        "Most homes are bought with a loan. When rates rise, repayments rise and banks will lend each buyer less.",
+        "Lower rates do the opposite, so buyers can borrow more and may offer more.",
+        "Higher rates also make saving in a bank pay better compared with owning property."
+      ]
+    },
+    "hl-rates-whynot": {
+      "title": "Why might they not?",
+      "short": "Many other things move house prices too, and the effect can be slow.",
+      "body": [
+        "Population, incomes, how many homes are built and lending rules all matter.",
+        "Most buyers do not borrow the most a bank will lend, so a smaller limit may not change what they pay.",
+        "Rates often rise when the economy is strong and incomes are growing, which can push prices up at the same time."
+      ]
+    },
+    "hl-rates-reverse": {
+      "title": "Could it work the other way round?",
+      "short": "Yes. Rising house prices can lead a central bank to raise rates.",
+      "body": [
+        "When prices rise, owners feel richer and spend more, and more homes get built.",
+        "That can push up inflation, and the central bank may raise rates in response.",
+        "So a link in the figures does not show which came first."
+      ]
+    },
+    "hl-inflation-why": {
+      "title": "Why might inflation affect house prices?",
+      "short": "When prices in general rise, building costs and rents usually rise too.",
+      "body": [
+        "Builders pay more for materials and wages, so new homes cost more.",
+        "Rents tend to rise with other prices, which can make owning look better value.",
+        "But high inflation often brings higher interest rates, which can slow house prices."
+      ]
+    },
+    "hl-inflation-whynot": {
+      "title": "Why might it not?",
+      "short": "House prices depend mostly on other things, such as loans, incomes and population.",
+      "body": [
+        "Inflation measures the prices of everyday things. The price of existing homes is not part of it.",
+        "Since 2000, house prices in Australia have grown several times faster than consumer prices, so the two do not move one for one."
+      ]
+    },
+    "hl-inflation-reverse": {
+      "title": "Could it work the other way round?",
+      "short": "Partly. Rents and the cost of building new homes are part of inflation.",
+      "body": [
+        "The consumer price index includes rents and the cost of building a new home, but not land or existing homes.",
+        "So when housing costs rise, measured inflation can rise too."
+      ]
+    },
+    "hl-money-why": {
+      "title": "Why might money supply affect house prices?",
+      "short": "More money, mostly from more lending, can let buyers offer more for homes.",
+      "body": [
+        "Most money is bank deposits, and banks create new deposits when they lend.",
+        "When lending grows fast, more people can borrow to buy homes, which can push prices up."
+      ]
+    },
+    "hl-money-whynot": {
+      "title": "Why might it not?",
+      "short": "Money can grow for reasons that have nothing to do with housing.",
+      "body": [
+        "Businesses and governments borrow too, and people move their savings between accounts.",
+        "Money also grows as the population and the economy grow."
+      ]
+    },
+    "hl-money-reverse": {
+      "title": "Could it work the other way round?",
+      "short": "Yes. Banks create money when they make home loans, so higher prices can mean more money.",
+      "body": [
+        "Higher house prices mean buyers need bigger loans.",
+        "Each new home loan adds a new deposit to the money supply.",
+        "So money can grow because house prices rose, not only the other way round."
+      ]
+    },
+    "hl-delay": {
+      "title": "Why look at a delay?",
+      "short": "If a change affects house prices at all, the effect may take months to show.",
+      "body": [
+        "Buying a home takes time, and people need time to react. Some borrowers only feel a rate change when a fixed rate ends.",
+        "So the measure in one quarter can be compared with house price growth 6, 12, 18 or 24 months later. The charts still show both on their real dates.",
+        "Every delay is shown together in a table. Picking only the strongest result would be misleading, because some match can appear by chance."
+      ]
+    },
+    "hl-changes": {
+      "title": "Why do we compare changes, not totals?",
+      "short": "Totals that grow for decades would look linked even if they weren't.",
+      "body": [
+        "House prices, the money supply and many other totals have risen for most of the past 50 years. Any two of them would rise together, linked or not.",
+        "So this tool compares how fast house prices changed with how much the measure changed. That shows whether bigger moves in one tend to come with faster or slower house price growth."
+      ]
+    },
+    "hl-research": {
+      "title": "What does the research say?",
+      "short": "Reserve Bank research finds lower interest rates tend to raise house prices, slowly and with much uncertainty.",
+      "body": [
+        "A 2019 Reserve Bank discussion paper by Trent Saunders and Peter Tulip estimated that a 1 percentage point cut in rates, expected to last three years, raises dwelling prices by about 8% after two years. The authors say some of their estimates are much less certain than others.",
+        "In a 2022 speech, the Reserve Bank's Jonathan Kearns said a model put the effect of a 2 percentage point rise at about 15% lower real prices over two years, if nothing else changed. He stressed it was not a forecast.",
+        "Discussion papers give the authors' views, not necessarily the Reserve Bank's."
+      ],
+      "link": {
+        "text": "RBA Research Discussion Paper 2019-01, \"A Model of the Australian Housing Market\" (Trent Saunders and Peter Tulip, March 2019)",
+        "url": "https://www.rba.gov.au/publications/rdp/2019/2019-01/full.html"
+      }
+    },
+    "hl-spending": {
+      "title": "Government spending",
+      "short": "What governments spend in a year, compared with the size of the whole economy.",
+      "what": "Everything a government pays out in a year, such as pensions, hospitals, schools and defence, as a share of the economy (GDP).",
+      "contains": "Australia's own chart shows federal payments only, for financial years to 30 June. The country comparison shows all levels of government, from the International Monetary Fund.",
+      "goodFor": "Seeing whether government spending is growing faster or slower than the economy.",
+      "notTell": "What the money was spent on, or whether it was spent well.",
+      "risesFalls": "It rises when spending grows faster than the economy, or when the economy shrinks, as in a recession. It falls when the economy grows faster than spending.",
+      "official": {
+        "text": "Payments are equal to cash payments for operating activities, purchases of non-financial assets and principal payments of lease liabilities.",
+        "source": "Australian Government, Mid-Year Economic and Fiscal Outlook 2026-27, Appendix E, Table E.1, note (c) (federal payments)",
+        "url": "https://budget.gov.au/content/myefo/index.htm"
+      }
+    },
+    "hl-govdebt": {
+      "title": "Government debt (all levels)",
+      "short": "What national, state and local governments owe, compared with the size of the whole economy.",
+      "what": "The total that governments owe, shown as a share of the economy (GDP). Where the IMF has the figures, it covers every level of government.",
+      "contains": "One figure a year for each country, from the International Monetary Fund's Public Finances in Modern History database. For some countries and early years it covers the national government only.",
+      "goodFor": "Comparing countries on the same basis.",
+      "notTell": "What the money was borrowed for, or what governments own.",
+      "risesFalls": "It rises when governments borrow more than the economy grows, or when the economy shrinks. It falls when the economy grows faster than debt."
+    },
+    "hl-debt-why": {
+      "title": "Why might government debt affect house prices?",
+      "short": "Borrowing lets governments spend more now, which can add to incomes and to demand for homes.",
+      "body": [
+        "When a government borrows and spends, households and businesses can end up with more money, and some of it goes on housing.",
+        "Some borrowing pays for things that make places nicer to live in, such as roads and rail, which can lift prices nearby."
+      ]
+    },
+    "hl-debt-whynot": {
+      "title": "Why might it not?",
+      "short": "House prices depend mostly on loans, incomes and how many homes there are.",
+      "body": [
+        "A change in debt says little about what the money was spent on.",
+        "Heavy borrowing can push interest rates up, which can slow house prices instead.",
+        "Federal debt leaves out state governments, which run most planning and housing rules."
+      ]
+    },
+    "hl-debt-reverse": {
+      "title": "Could it work the other way round?",
+      "short": "Yes. A housing boom brings in more tax, so governments may need to borrow less.",
+      "body": [
+        "Rising house prices usually come with more buying, building and spending, which lifts tax revenue.",
+        "A housing slump can do the opposite: less tax comes in and debt can rise.",
+        "Stamp duty on home sales goes to state governments, not the federal government."
+      ]
+    },
+    "hl-spending-why": {
+      "title": "Why might government spending affect house prices?",
+      "short": "Spending adds to people's incomes, and some of it goes directly on housing.",
+      "body": [
+        "When governments spend more, jobs and incomes can grow, so people can afford to pay more for a home.",
+        "Some spending goes straight to housing, such as grants to first home buyers and help with rent."
+      ]
+    },
+    "hl-spending-whynot": {
+      "title": "Why might it not?",
+      "short": "Most spending goes on health, pensions and schools, which have little direct link with housing.",
+      "body": [
+        "Spending can rise as a share of the economy because the economy shrinks, as in a recession, when house prices often fall.",
+        "Spending that helps build more homes can slow price rises instead."
+      ]
+    },
+    "hl-spending-reverse": {
+      "title": "Could it work the other way round?",
+      "short": "Yes. When house prices fall and the economy slows, governments often spend more to support jobs.",
+      "body": [
+        "Payments such as unemployment benefits rise by themselves when people lose their jobs.",
+        "A housing boom lifts incomes and the economy, so the same spending becomes a smaller share of it."
+      ]
     }
   }
 }

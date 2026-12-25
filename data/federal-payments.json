@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "title": "Australian Government general government sector payments as % of GDP",
+  "definition": "Cash payments for operating activities, purchases of non-financial assets and principal payments of lease liabilities, as % of GDP, financial years ending 30 June. Federal only (Australian Government general government sector).",
+  "rows": [
+    {
+      "year": "1970-71",
+      "estimate": false,
+      "paymentsPctGdp": 18.2
+    },
+    {
+      "year": "1971-72",
+      "estimate": false,
+      "paymentsPctGdp": 18.4
+    },
+    {
+      "year": "1972-73",
+      "estimate": false,
+      "paymentsPctGdp": 18.8
+    },
+    {
+      "year": "1973-74",
+      "estimate": false,
+      "paymentsPctGdp": 18.3
+    },
+    {
+      "year": "1974-75",
+      "estimate": false,
+      "paymentsPctGdp": 21.6
+    },
+    {
+      "year": "1975-76",
+      "estimate": false,
+      "paymentsPctGdp": 24.2
+    },
+    {
+      "year": "1976-77",
+      "estimate": false,
+      "paymentsPctGdp": 24
+    },
+    {
+      "year": "1977-78",
+      "estimate": false,
+      "paymentsPctGdp": 24.7
+    },
+    {
+      "year": "1978-79",
+      "estimate": false,
+      "paymentsPctGdp": 23.7
+    },
+    {
+      "year": "1979-80",
+      "estimate": false,
+      "paymentsPctGdp": 23.4
+    },
+    {
+      "year": "1980-81",
+      "estimate": false,
+      "paymentsPctGdp": 23.6
+    },
+    {
+      "year": "1981-82",
+      "estimate": false,
+      "paymentsPctGdp": 23.3
+    },
+    {
+      "year": "1982-83",
+      "estimate": false,
+      "paymentsPctGdp": 25.6
+    },
+    {
+      "year": "1983-84",
+      "estimate": false,
+      "paymentsPctGdp": 26.5
+    },
+    {
+      "year": "1984-85",
+      "estimate": false,
+      "paymentsPctGdp": 27.4
+    },
+    {
+      "year": "1985-86",
+      "estimate": false,
+      "paymentsPctGdp": 27.2
+    },
+    {
+      "year": "1986-87",
+      "estimate": false,
+      "paymentsPctGdp": 26.8
+    },
+    {
+      "year": "1987-88",
+      "estimate": false,
+      "paymentsPctGdp": 25.2
+    },
+    {
+      "year": "1988-89",
+      "estimate": false,
+      "paymentsPctGdp": 23.1
+    },
+    {
+      "year": "1989-90",
+      "estimate": false,
+      "paymentsPctGdp": 22.8
+    },
+    {
+      "year": "1990-91",
+      "estimate": false,
+      "paymentsPctGdp": 24.1
+    },
+    {
+      "year": "1991-92",
+      "estimate": false,
+      "paymentsPctGdp": 25.5
+    },
+    {
+      "year": "1992-93",
+      "estimate": false,
+      "paymentsPctGdp": 25.9
+    },
+    {
+      "year": "1993-94",
+      "estimate": false,
+      "paymentsPctGdp": 26
+    },
+    {
+      "year": "1994-95",
+      "estimate": false,
+      "paymentsPctGdp": 25.6
+    },
+    {
+      "year": "1995-96",
+      "estimate": false,
+      "paymentsPctGdp": 25.5
+    },
+    {
+      "year": "1996-97",
+      "estimate": false,
+      "paymentsPctGdp": 25
+    },
+    {
+      "year": "1997-98",
+      "estimate": false,
+      "paymentsPctGdp": 23.8
+    },
+    {
+      "year": "1998-99",
+      "estimate": false,
+      "paymentsPctGdp": 23.8
+    },
+    {
+      "year": "1999-00",
+      "estimate": false,
+      "paymentsPctGdp": 23.1
+    },
+    {
+      "year": "2000-01",
+      "estimate": false,
+      "paymentsPctGdp": 25
+    },
+    {
+      "year": "2001-02",
+      "estimate": false,
+      "paymentsPctGdp": 24.9
+    },
+    {
+      "year": "2002-03",
+      "estimate": false,
+      "paymentsPctGdp": 24.5
+    },
+    {
+      "year": "2003-04",
+      "estimate": false,
+      "paymentsPctGdp": 24.2
+    },
+    {
+      "year": "2004-05",
+      "estimate": false,
+      "paymentsPctGdp": 24
+    },
+    {
+      "year": "2005-06",
+      "estimate": false,
+      "paymentsPctGdp": 24
+    },
+    {
+      "year": "2006-07",
+      "estimate": false,
+      "paymentsPctGdp": 23.2
+    },
+    {
+      "year": "2007-08",
+      "estimate": false,
+      "paymentsPctGdp": 23
+    },
+    {
+      "year": "2008-09",
+      "estimate": false,
+      "paymentsPctGdp": 25
+    },
+    {
+      "year": "2009-10",
+      "estimate": false,
+      "paymentsPctGdp": 25.7
+    },
+    {
+      "year": "2010-11",
+      "estimate": false,
+      "paymentsPctGdp": 24.3
+    },
+    {
+      "year": "2011-12",
+      "estimate": false,
+      "paymentsPctGdp": 24.6
+    },
+    {
+      "year": "2012-13",
+      "estimate": false,
+      "paymentsPctGdp": 23.7
+    },
+    {
+      "year": "2013-14",
+      "estimate": false,
+      "paymentsPctGdp": 25.3
+    },
+    {
+      "year": "2014-15",
+      "estimate": false,
+      "paymentsPctGdp": 25.2
+    },
+    {
+      "year": "2015-16",
+      "estimate": false,
+      "paymentsPctGdp": 25.3
+    },
+    {
+      "year": "2016-17",
+      "estimate": false,
+      "paymentsPctGdp": 24.8
+    },
+    {
+      "year": "2017-18",
+      "estimate": false,
+      "paymentsPctGdp": 24.4
+    },
+    {
+      "year": "2018-19",
+      "estimate": false,
+      "paymentsPctGdp": 24.4
+    },
+    {
+      "year": "2019-20",
+      "estimate": false,
+      "paymentsPctGdp": 27.5
+    },
+    {
+      "year": "2020-21",
+      "estimate": false,
+      "paymentsPctGdp": 31.2
+    },
+    {
+      "year": "2021-22",
+      "estimate": false,
+      "paymentsPctGdp": 26.3
+    },
+    {
+      "year": "2022-23",
+      "estimate": false,
+      "paymentsPctGdp": 24.3
+    },
+    {
+      "year": "2023-24",
+      "estimate": false,
+      "paymentsPctGdp": 25.1
+    },
+    {
+      "year": "2024-25",
+      "estimate": false,
+      "paymentsPctGdp": 26.1
+    },
+    {
+      "year": "2025-26",
+      "estimate": false,
+      "paymentsPctGdp": 26.8
+    },
+    {
+      "year": "2026-27",
+      "estimate": true,
+      "paymentsPctGdp": 26.9
+    },
+    {
+      "year": "2027-28",
+      "estimate": true,
+      "paymentsPctGdp": 26.9
+    },
+    {
+      "year": "2028-29",
+      "estimate": true,
+      "paymentsPctGdp": 26.7
+    },
+    {
+      "year": "2029-30",
+      "estimate": true,
+      "paymentsPctGdp": 26.3
+    }
+  ],
+  "estimatesFrom": "2026-27",
+  "source": "MYEFO 2026-27, Appendix E, Table E.1",
+  "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+  "lastChecked": "2026-12-25"
+}

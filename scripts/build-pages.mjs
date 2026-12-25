@@ -50,7 +50,7 @@ export const PAGES = [
   {
     file: 'housing.html', key: 'housing', nav: 'Housing', href: 'housing.html', icon: 'housing',
     title: 'Housing: have house prices outrun everything else? | The Public Purse',
-    description: 'How Australian house prices have grown compared with consumer prices, wages and money supply, and how Australia compares with other countries. Official BIS and RBA figures.',
+    description: 'How Australian house prices have grown compared with consumer prices, wages and money supply, how Australia compares with other countries, and what moves with house prices. Official BIS and RBA figures.',
     ogTitle: 'Have house prices outrun everything else?',
     ogImage: 'og-housing.png', ogAlt: 'The Public Purse: have house prices outrun everything else?',
     script: 'js/page-housing.js',
@@ -122,7 +122,7 @@ export const GLOSSARY = [
   { id: 'words-money', title: 'Money supply in Australia', keys: ['au-currency', 'au-base', 'au-m1', 'au-m3', 'au-broad'] },
   { id: 'words-money-world', title: 'Money in other countries', keys: ['m2', 'm3', 'us-m2', 'ea-m3', 'gb-m4ex', 'jp-m3', 'cn-m2', 'ca-m2pp', 'nz-broad'] },
   { id: 'words-prices', title: 'Money and prices', keys: ['mp-inflation', 'mp-correlation', 'mp-why-up', 'mp-why-not', 'mp-delay', 'mp-pandemic', 'mp-research'] },
-  { id: 'words-housing', title: 'Housing', keys: ['hp-index', 'hp-average', 'hp-real', 'hp-nominal', 'hp-wages', 'hp-cpi', 'hp-why-up', 'hp-money', 'hp-cpi-why'] },
+  { id: 'words-housing', title: 'Housing', keys: ['hp-index', 'hp-average', 'hp-real', 'hp-nominal', 'hp-wages', 'hp-cpi', 'hp-why-up', 'hp-money', 'hp-cpi-why', 'hl-growth', 'hl-cash', 'hl-policy', 'hl-homeloan', 'hl-rates-why', 'hl-rates-whynot', 'hl-rates-reverse', 'hl-inflation-why', 'hl-inflation-whynot', 'hl-inflation-reverse', 'hl-money-why', 'hl-money-whynot', 'hl-money-reverse', 'hl-debt-why', 'hl-debt-whynot', 'hl-debt-reverse', 'hl-spending', 'hl-govdebt', 'hl-spending-why', 'hl-spending-whynot', 'hl-spending-reverse', 'hl-delay', 'hl-changes', 'hl-research'] },
 ];
 
 export function glossaryHtml(explainers) {

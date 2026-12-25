@@ -1,7 +1,7 @@
 // The list of every source used on the site, with the date each was last checked (Explained page).
 import { dateLabel } from './format.js';
 
-export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing }) {
+export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing, links, payments }) {
   const add = (text, url, checked) => {
     const li = document.createElement('li');
     const a = document.createElement('a');
@@ -29,5 +29,15 @@ export function sourcesList(ul, { federal, population: popData, states: statesDa
       const L = housing.australia.lines[k];
       add(`Housing chart, ${L.name.toLowerCase()}: ${L.source} (${L.series})`, L.sourceUrl, L.retrieved);
     }
+  }
+  if (payments) add(`What moves with house prices, federal spending: federal payments as % of GDP, ${payments.source}`, payments.sourceUrl, payments.lastChecked);
+  if (links) {
+    const A = links.australia;
+    add(`What moves with house prices: cash rate target (${A.cash.series}) and decisions (RBA Table A2)`, 'https://www.rba.gov.au/statistics/cash-rate/', links.generatedAt);
+    add(`What moves with house prices: advertised standard variable home loan rate (${A.homeLoan.series})`, 'https://www.rba.gov.au/statistics/tables/#interest-rates', links.generatedAt);
+    add(`What moves with house prices: ${links.sources.bisCbpol.credit}`, links.sources.bisCbpol.url, links.generatedAt);
+    add(`What moves with house prices, inflation in other countries: ${links.sources.bisCpi.credit}`, links.sources.bisCpi.url, links.generatedAt);
+    add('Euro area joining dates: European Central Bank', links.sources.ecb.url, links.generatedAt);
+    if (links.sources.imf) add(`What moves with house prices, government debt and spending in the country comparison: ${links.sources.imf.credit}`, links.sources.imf.url, links.generatedAt);
   }
 }

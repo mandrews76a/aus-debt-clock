@@ -199,3 +199,12 @@ Stage 2: debt and spending (yearly), five-at-a-glance, links from other pages. S
 - [x] Explainers (16 new), Explained page, sources, UPDATING.md
 - [x] Tests: 170 unit, all browser checks; every figure on other pages matches main
 - Review: tasks/house-links-review.md
+
+## Stage 2 (done, 25 Dec 2026; awaiting review)
+- [x] Government debt and spending (yearly): federal for Australia (history.json; MYEFO 2026-27 Table E.1 -> data/federal-payments.json), IMF "d" and "exp" (all levels) for the comparison
+- [x] Yearly delays (same year / 1 / 2 years), 25-year minimum, financial years matched to the June quarter, estimates dashed and never used
+- [x] All five at a glance (fixed order, same years, 1-year delay, chance note, small charts without labels when too few years)
+- [x] "Compare with house prices" links on Money (money supply, inflation), Debt (history, interest vs spending) and World (debt, with the countries chosen)
+- [x] Explainers (8 new), Explained page, sources, UPDATING.md
+- [x] Tests: 179 unit, 153 browser checks; every figure on other pages matches main
+- Review: tasks/house-links-review-stage2.md

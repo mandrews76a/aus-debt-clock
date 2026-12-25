@@ -1,15 +1,19 @@
 // Renders the social preview images (1200x630). og-image.png (Home) uses the snapshot code behind
-// "Download image"; og-debt.png, og-world.png, og-money.png and og-explained.png show each page's question.
-// Dev only: node scripts/make-og-image.mjs   (needs Playwright). Re-run og-image.png after updating figures.
+// "Download image"; og-debt.png, og-world.png, og-money.png, og-housing.png and og-explained.png show each page's question.
+// Dev only: node scripts/make-og-image.mjs [file.png ...]   (needs Playwright). With file names, only those
+// images are made. Re-run og-image.png after updating figures.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { serve } from './serve.mjs';
 
+const only = process.argv.slice(2);
+const want = (f) => !only.length || only.includes(f);
 const server = await serve(8767);
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   await page.goto('http://127.0.0.1:8767/');
+  if (want('og-image.png')) {
   await page.waitForFunction(() => document.getElementById('gross-clock').textContent.startsWith('$'));
   const dataUrl = await page.evaluate(async () => {
     const { drawSnapshot, snapshotFacts } = await import('./js/snapshot.js');
@@ -31,13 +35,16 @@ try {
   });
   fs.writeFileSync('og-image.png', Buffer.from(dataUrl.split(',')[1], 'base64'));
   console.log('Wrote og-image.png');
+  }
   const CARDS = {
     'og-debt.png': { page: 'Debt', question: 'Where is it, and is it growing?', covers: 'Federal gross and net debt, debt over time, interest compared with spending, per person, and every state and territory.' },
     'og-world.png': { page: 'World', question: 'How do we compare?', covers: 'Australia against the G7, G20, EU and any country, using IMF figures for all levels of government.' },
     'og-money.png': { page: 'Money & prices', question: 'Is more money pushing up prices?', covers: 'How fast money is growing in Australia and other countries, and whether faster money growth has gone with higher inflation.' },
+    'og-housing.png': { page: 'Housing', question: 'Have house prices outrun everything else?', covers: 'Australian house prices against consumer prices, wages and money supply, and how fast prices have grown in other countries.' },
     'og-explained.png': { page: 'Explained', question: 'What do these words mean?', covers: 'Gross debt, net debt, money supply and inflation in plain English, with every source and method.' },
   };
   for (const [file, card] of Object.entries(CARDS)) {
+    if (!want(file)) continue;
     const url = await page.evaluate(async (card) => {
       const { drawPageCard } = await import('./js/snapshot.js');
       await document.fonts.ready;

@@ -1,4 +1,4 @@
-// Browser checks across the five pages: console errors, layout overflow, menu, old links,
+// Browser checks across the six pages: console errors, layout overflow, menu, old links,
 // state toggle, comparison, money and prices, keyboard and touch use.
 // Usage: node tests/browser/check.mjs [--shots]   (screenshots go to ./screenshots/)
 import { chromium } from 'playwright';
@@ -18,13 +18,15 @@ const fail = (m) => {
 };
 const pass = (m) => console.log('ok   ' + m);
 
-const PAGES = ['', 'debt.html', 'world.html', 'money.html', 'explained.html'];
+const PAGES = ['', 'debt.html', 'world.html', 'money.html', 'housing.html', 'explained.html'];
+const HO = BASE + 'housing.html';
 // What each page fills in once its data has loaded.
 const READY = {
   '': () => document.getElementById('gross-clock')?.textContent.startsWith('$') && document.getElementById('find-prices')?.textContent.length > 0,
   'debt.html': () => document.querySelectorAll('#state-list li').length > 0 && document.getElementById('gross-clock').textContent.startsWith('$'),
   'world.html': () => document.getElementById('compare-summary').textContent.length > 0,
   'money.html': () => document.getElementById('pr-verdict-head').textContent.length > 0 && document.querySelectorAll('#mc-bars .bar').length > 0,
+  'housing.html': () => document.querySelector('#hp-chart svg') && document.querySelectorAll('#hw-bars .bar').length > 0,
   'explained.html': () => document.querySelectorAll('#tables table').length >= 5,
 };
 const pageOf = (url) => (Object.keys(READY).find((k) => k && new URL(url).pathname.endsWith('/' + k)) ?? '');
@@ -230,7 +232,7 @@ try {
   // Money supply section and explainers
   // Explainers on every page that has them: Debt 7; Money & prices 5 (the selected measure, plus
   // inflation, correlation, delay and the pandemic years); Explained 28 (every explainer once, open).
-  for (const [path, want] of [['debt.html', 7], ['explained.html', 28]]) {
+  for (const [path, want] of [['debt.html', 7], ['explained.html', 37]]) {
     const { ctx, page, errors } = await open(390, BASE + path);
     const r = await page.evaluate(() => ({
       hosts: document.querySelectorAll('.explainer').length,
@@ -419,13 +421,17 @@ try {
     await ctx.close();
   }
 
-  // ----- Five pages: menu, headings, focus, data loaded, links -----
+  // ----- Housing -----
+  await housingChecks();
+
+  // ----- Six pages: menu, headings, focus, data loaded, links -----
   const NEEDS = {
     '': ['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices'],
     'debt.html': ['federal', 'population', 'states', 'history', 'spending', 'explainers'],
     'world.html': ['imf', 'fx', 'federal'],
     'money.html': ['money', 'money-prices', 'imf', 'population', 'explainers'],
-    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices'],
+    'housing.html': ['housing', 'housing-coverage', 'explainers'],
+    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing'],
   };
   const hrefs = new Set();
   for (const path of PAGES) {
@@ -451,8 +457,8 @@ try {
     });
     r.hrefs.forEach((h) => hrefs.add(h));
     const want = path || './';
-    const okMenu = r.h1 === 1 && r.current === want && r.bottom === 0 && r.tabs === 5 && !r.small && r.names.join('|') === 'Home|Debt|World|Money & prices|Explained';
-    okMenu ? pass(`${path || 'home'}: one h1, phone menu fixed to the bottom with 5 tabs (44px+), current page marked`) : fail(`${path || 'home'} menu: ${JSON.stringify({ ...r, hrefs: undefined })}`);
+    const okMenu = r.h1 === 1 && r.current === want && r.bottom === 0 && r.tabs === 6 && !r.small && r.names.join('|') === 'Home|Debt|World|Money & prices|Housing|Explained';
+    okMenu ? pass(`${path || 'home'}: one h1, phone menu fixed to the bottom with 6 tabs (44px+), current page marked`) : fail(`${path || 'home'} menu: ${JSON.stringify({ ...r, hrefs: undefined })}`);
     // Menu stays on screen after scrolling to the end
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const still = await page.evaluate(() => { const b = document.querySelector('.main-nav').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; });
@@ -579,3 +585,91 @@ if (failures.length) {
   process.exit(1);
 }
 console.log('\nAll browser checks passed');
+
+async function housingChecks() {
+  // Main chart: every line starts at 100; start year, toggles and finding follow the controls, by keyboard.
+  {
+    const { ctx, page, errors } = await open(1440, HO);
+    const f0 = await page.textContent('#hp-finding');
+    /^Since the March quarter 2000, house prices have grown \d+%, consumer prices \d+%, wages \d+% and the money supply \d+%$/.test(f0) ? pass(`housing finding: "${f0}"`) : fail(`housing finding: ${f0}`);
+    await openAll(page);
+    const firstRow = await page.$$eval('#hp-table tbody tr:first-child td', (tds) => tds.map((t) => t.textContent));
+    firstRow.slice(1).every((v) => v === '100.0') && firstRow.length === 5 ? pass(`every line is 100.0 in the start quarter (${firstRow[0]})`) : fail(`start row: ${firstRow}`);
+    // Keyboard: Tab to the 2010 button and press Enter.
+    await page.focus('#hp-starts button[data-k="2010"]');
+    await page.keyboard.press('Enter');
+    const f1 = await page.textContent('#hp-finding');
+    const start1 = await page.textContent('#hp-start');
+    f1.startsWith('Since the March quarter 2010') && start1.includes('March quarter 2010 = 100') && page.url().includes('hs=2010') ? pass('start year by keyboard: finding, start date and address follow') : fail(`start 2010: ${f1} | ${start1} | ${page.url()}`);
+    // Turn the money line off with the keyboard (Space).
+    await page.focus('#hp-lines button[data-k="money"]');
+    await page.keyboard.press('Space');
+    const f2 = await page.textContent('#hp-finding');
+    const pressed = await page.getAttribute('#hp-lines button[data-k="money"]', 'aria-pressed');
+    const cols = await page.$$eval('#hp-table thead th', (t) => t.length);
+    !/money/.test(f2) && pressed === 'false' && cols === 4 && page.url().includes('hl=money') ? pass('line toggle: money supply off (finding, chart table, address)') : fail(`toggle: ${f2} ${pressed} ${cols} ${page.url()}`);
+    // Earliest shared
+    await page.click('#hp-starts button[data-k="earliest"]');
+    const f3 = await page.textContent('#hp-finding');
+    f3.startsWith('Since the September quarter 1997') ? pass('earliest shared start: September quarter 1997') : fail(`earliest: ${f3}`);
+    // Every measure has a visible one-sentence explanation and a working info button.
+    const ex = await page.$$eval('#main [data-explainer]', (els) => els.map((e) => ({ k: e.dataset.explainer, short: e.querySelector('.ex-short')?.offsetParent !== null && e.querySelector('.ex-short')?.textContent.length > 10, btn: !!e.querySelector('.info-btn') })));
+    ex.length === 10 && ex.every((x) => x.short && x.btn) ? pass(`housing: ${ex.length} visible one-sentence explainers, each with an info button`) : fail(`explainers: ${JSON.stringify(ex)}`);
+    await page.click('[data-explainer="hp-index"] .info-btn');
+    const opened = await page.isVisible('[data-explainer="hp-index"] .ex-body');
+    opened ? pass('info button opens the full house price index explainer') : fail('info button did not open');
+    if (errors.length) fail(`housing console errors: ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+  // Shared link restores every housing setting.
+  {
+    const { ctx, page } = await open(1440, `${HO}?hs=2020&hl=cpi,wages&hy=5&hm=nominal&hc=NZ,FR`);
+    const r = await page.evaluate(() => ({
+      start: document.querySelector('#hp-starts [aria-pressed="true"]')?.dataset.k,
+      off: [...document.querySelectorAll('#hp-lines [aria-pressed="false"]')].map((b) => b.dataset.k).join(','),
+      years: document.querySelector('#hw-periods [aria-pressed="true"]')?.dataset.y,
+      measure: document.querySelector('#hw-measures [aria-pressed="true"]')?.dataset.m,
+      chips: [...document.querySelectorAll('#hw-chips li')].map((l) => l.textContent).join('|'),
+      more: document.getElementById('hw-more').open,
+      finding: document.getElementById('hw-finding').textContent,
+      bars: document.querySelectorAll('#hw-bars .bar').length,
+    }));
+    r.start === '2020' && r.off === 'cpi,wages' && r.years === '5' && r.measure === 'nominal' && /New Zealand/.test(r.chips) && /France/.test(r.chips) && r.more && r.bars === 3 && /5 years.*before inflation/.test(r.finding)
+      ? pass('shared housing link restores start, lines, period, measure and countries') : fail(`shared link: ${JSON.stringify(r)}`);
+    await ctx.close();
+  }
+  // Country comparison: groups show members with a rank; the same end quarter; search by keyboard.
+  {
+    const { ctx, page } = await open(1440, HO);
+    const g7 = await page.evaluate(() => ({ bars: document.querySelectorAll('#hw-bars .bar').length, note: document.getElementById('hw-group-note').textContent, showing: document.getElementById('hw-showing').textContent }));
+    g7.bars === 8 && /no single G7 figure/.test(g7.note) && /same quarter/.test(g7.showing) ? pass('G7: members side by side with Australia (8 bars), no group figure, same end quarter') : fail(`G7: ${JSON.stringify(g7)}`);
+    await page.click('#hw-quick button[data-code="G20"]');
+    const g20 = await page.evaluate(() => ({ none: [...document.querySelectorAll('#hw-bars .bar.none .lbl')].map((e) => e.textContent), note: document.getElementById('hw-group-note').textContent }));
+    /Argentina or Saudi Arabia/.test(g20.note) ? pass('G20: says the BIS has no figures for Argentina or Saudi Arabia') : fail(`G20: ${JSON.stringify(g20)}`);
+    await page.click('#hw-more summary');
+    await page.focus('#hw-input');
+    await page.keyboard.type('Swed');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    const chips = await page.$$eval('#hw-chips li', (l) => l.map((x) => x.textContent).join('|'));
+    /Sweden/.test(chips) && page.url().includes('SE') ? pass('country search by keyboard adds Sweden') : fail(`search: ${chips} ${page.url()}`);
+    await page.click('#hw-periods button[data-y="20"]');
+    const t = await page.$$eval('#hw-table thead th', (th) => th.map((x) => x.textContent).join('|'));
+    t === 'Country|Total|Per year' ? pass('comparison table shows total and average per year') : fail(`table: ${t}`);
+    const hd = await page.textContent('#hd-body');
+    /Data unavailable/.test(hd) ? pass('average home price shows "Data unavailable"') : fail(`dwellings: ${hd}`);
+    await ctx.close();
+  }
+  // Touch: tap a quick button and a line toggle on a phone.
+  {
+    const { ctx, page } = await open(390, HO, { hasTouch: true, isMobile: true });
+    await page.locator('#hp-lines button[data-k="house"]').scrollIntoViewIfNeeded();
+    await page.tap('#hp-lines button[data-k="house"]');
+    await page.locator('#hw-quick button[data-code="NZ"]').scrollIntoViewIfNeeded();
+    await page.tap('#hw-quick button[data-code="NZ"]');
+    const r = await page.evaluate(() => ({ house: document.querySelector('#hp-lines [data-k="house"]').getAttribute('aria-pressed'), nz: document.querySelector('#hw-quick [data-code="NZ"]').getAttribute('aria-pressed') }));
+    r.house === 'false' && r.nz === 'true' ? pass('touch: line toggle and quick button work by tap') : fail(`touch: ${JSON.stringify(r)}`);
+    await ctx.close();
+  }
+}
+

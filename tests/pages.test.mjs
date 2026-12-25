@@ -39,7 +39,8 @@ test('each page loads only the data it needs', () => {
     debt: ['federal', 'population', 'states', 'history', 'spending', 'explainers'],
     world: ['imf', 'fx', 'federal'],
     money: ['money', 'money-prices', 'imf', 'population', 'explainers'],
-    explained: ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices'],
+    housing: ['housing', 'housing-coverage', 'explainers'],
+    explained: ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing'],
   };
   for (const p of PAGES) {
     const js = read(p.script);

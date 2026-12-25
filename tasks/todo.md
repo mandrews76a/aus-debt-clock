@@ -138,8 +138,8 @@ Stage 2 review
 
 # Housing: "Have house prices outrun everything else?" (branch feature/housing)
 
-## Plan (awaiting approval)
-Placement: Money & prices is already 5.6 desktop screens with everything closed; this section adds about 3, so propose a separate Housing page (housing.html, sixth menu item). Ask first.
+## Plan (approved 25 Dec 2026: separate Housing page; average home price shows "Data unavailable"; OECD income and rent measures left out until confirmed)
+Placement: Money & prices is already 5.6 desktop screens with everything closed; this section adds about 3, so a separate Housing page (housing.html, sixth menu item).
 
 Data, checked 25 Dec 2026:
 | Series | Source / code | Real coverage | Quarterly conversion |
@@ -154,8 +154,17 @@ Earliest quarter all four main lines share: 1997-Q3 (wages start).
 Groups: no BIS or OECD figure for G7, G20 or EU, so members side by side with Australia's rank. BIS has all G7 and all 27 EU members; G20 lacks Argentina and Saudi Arabia.
 
 Steps
-- [ ] scripts/fetch-housing.mjs (+ lib/housing-build.mjs) → data/housing.json; keep last good per series; record source, code, units, coverage, latest quarter, retrieved; add to monthly Action and UPDATING.md
-- [ ] js/housing.js (pure: rebase, growth, compound growth, common end quarter, rank) + findings in js/findings.js
-- [ ] Section: finding → main chart (four lines, toggles, direct labels, start-year choice, start date, cautions) → average price + states → country comparison → Details and sources
-- [ ] Explainers (7 measures + 3 questions) in data/explainers.json, shown on Explained
-- [ ] URL settings; tests (unit + browser); screenshots and review lists for approval
+- [x] scripts/fetch-housing.mjs (+ lib/housing-build.mjs) → data/housing.json; keep last good per series; record source, code, units, coverage, latest quarter, retrieved; add to monthly Action and UPDATING.md
+- [x] js/housing.js (pure: rebase, growth, compound growth, common end quarter, rank) + findings in js/findings.js
+- [x] Section: finding → main chart (four lines, toggles, direct labels, start-year choice, start date, cautions) → average price + states → country comparison → Details and sources
+- [x] Explainers (7 measures + 3 questions) in data/explainers.json, shown on Explained
+- [x] URL settings; tests (unit + browser); screenshots and review lists for approval
+
+## Review (housing)
+- Full review for approval: tasks/housing-review.md (findings per start year, G7 and New Zealand tables, every sentence and explainer, sources and terms, what could not be verified).
+- Reused: page builder and menu, line chart (new optional endLabel), info-button explainers, Details and sources, findings module, update downloader (moved to scripts/lib/download.mjs), monthly Action, UPDATING.md. The World page's country search moved to js/combo.js and is shared.
+- Phone menu: six tabs fit at 320px. Tablets (720 to 1023px) now show the short "Money" label, as phones do, so the bar does not scroll sideways at 768px.
+- Checks: unit 146/146 (33 new in tests/housing.test.mjs); browser 129/129 (housing: start year and toggles by keyboard, shared link, groups, search by keyboard, touch, no overflow at 320/390/768/1440/1920); every figure on the other pages matches main (tests/tools/compare-main.mjs, now works with the multi-page main); build --check passes.
+- Page lengths (390 / 1440 screens): Housing 6.8 / 4.8; Money & prices unchanged at 8.1 / 5.6.
+- For the owner to check later: UPDATING.md, "Still to verify" → "Housing".
+

@@ -347,6 +347,112 @@
         "text": "BIS, \"Money growth and the post-pandemic inflation surge: updating the evidence\" (Claudio Borio, Boris Hofmann and Egon Zakrajšek, 24 January 2024)",
         "url": "https://www.bis.org/speeches/sp240124.htm"
       }
+    },
+    "hp-index": {
+      "title": "House price index",
+      "short": "Tracks how much home prices have changed, starting from 100.",
+      "what": "A number that follows the price of homes over time. It starts at 100, so 150 means prices are 50% higher than at the start.",
+      "contains": "Sale prices of new and existing homes. Statisticians compare similar homes, so a run of bigger or smaller sales does not move it much.",
+      "goodFor": "Seeing how fast prices have grown in one place.",
+      "notTell": "What a home costs, or which country has dearer homes. An index of 200 in one country and 150 in another tells you nothing about price levels.",
+      "risesFalls": "It rises when buyers pay more for similar homes, and falls when they pay less.",
+      "official": {
+        "text": "The selected series typically cover all types of new and existing dwellings.",
+        "source": "BIS, Selected residential property prices: data documentation (31 July 2026)",
+        "url": "https://www.bis.org/statistics/pp_selected_documentation.pdf"
+      }
+    },
+    "hp-average": {
+      "title": "Average home price",
+      "short": "The value of all homes divided by the number of homes.",
+      "what": "The total value of every home in Australia, divided by how many homes there are.",
+      "contains": "Houses, townhouses and apartments, whether or not they sold recently.",
+      "goodFor": "Getting a feel for the dollar value of homes.",
+      "notTell": "The price of a typical sale. It can also move when the mix of homes changes, such as when many new apartments are built.",
+      "risesFalls": "It rises when homes gain value or more valuable homes are added, and falls when values drop."
+    },
+    "hp-real": {
+      "title": "After inflation",
+      "short": "How much prices have grown beyond the general rise in the cost of living.",
+      "what": "House prices with the general rise in prices taken out.",
+      "contains": "The house price index divided by the consumer price index.",
+      "goodFor": "Comparing growth across countries and years with different inflation.",
+      "notTell": "How much the dollar price changed. Prices can rise in dollars but fall after inflation.",
+      "risesFalls": "It rises when house prices grow faster than prices in general, and falls when they grow more slowly.",
+      "official": {
+        "text": "Calculated by deflating the nominal residential property price series with the Consumer Price Index.",
+        "source": "BIS, Selected residential property prices: data documentation (31 July 2026)",
+        "url": "https://www.bis.org/statistics/pp_selected_documentation.pdf"
+      }
+    },
+    "hp-nominal": {
+      "title": "Before inflation",
+      "short": "The change in the actual dollar price.",
+      "what": "House prices in the money of each year, with nothing taken out.",
+      "contains": "The house price index as published.",
+      "goodFor": "Seeing how much more people pay in dollars than before.",
+      "notTell": "Whether homes got dearer compared with everything else. Part of the rise is general inflation.",
+      "risesFalls": "It rises when buyers pay more dollars for similar homes.",
+      "official": {
+        "text": "Nominal residential property prices, index, average for 2010 = 100.",
+        "source": "BIS, Selected residential property prices: data documentation (31 July 2026)",
+        "url": "https://www.bis.org/statistics/pp_selected_documentation.pdf"
+      }
+    },
+    "hp-wages": {
+      "title": "Wages index",
+      "short": "Tracks how much pay for the same job has changed.",
+      "what": "A measure of how pay rates change over time.",
+      "contains": "Hourly pay for the same kinds of jobs, across all industries, without bonuses.",
+      "goodFor": "Seeing how fast pay rises, without being moved by people changing jobs or working more hours.",
+      "notTell": "How much a household earns in total. More hours, promotions and job changes are not counted.",
+      "risesFalls": "It rises when employers raise pay rates, for example through pay deals and award rises."
+    },
+    "hp-cpi": {
+      "title": "Consumer prices",
+      "short": "Tracks how much the prices of everyday things people buy have changed.",
+      "what": "The consumer price index, the main measure of the cost of living.",
+      "contains": "Prices of a large basket of goods and services, such as food, rent, petrol, power and health care.",
+      "goodFor": "Seeing how much the general cost of living has risen.",
+      "notTell": "What has happened to the price of buying an existing home, which is not counted.",
+      "risesFalls": "It rises when prices in the shops rise on average. Its yearly rise is the inflation rate."
+    },
+    "hp-why-up": {
+      "title": "Why have house prices risen?",
+      "short": "Economists point to several factors that work together; they disagree about how much each matters.",
+      "body": [
+        "Interest rates: lower rates mean the same repayment supports a bigger loan.",
+        "Housing supply: if fewer homes are built than people need, buyers compete for the homes there are.",
+        "Planning rules: rules about what can be built, and where, affect how quickly supply can grow.",
+        "Population: more people need more homes.",
+        "Incomes: higher incomes let buyers pay more.",
+        "Lending: how much banks are willing and allowed to lend affects what buyers can offer.",
+        "Tax settings: taxes and concessions on property change the costs and rewards of owning it.",
+        "These are listed in no particular order."
+      ]
+    },
+    "hp-money": {
+      "title": "Does more money push up house prices?",
+      "short": "It can work both ways: home loans create money, and higher prices lead to bigger loans.",
+      "body": [
+        "Most money is bank deposits. When a bank makes a loan, including a home loan, it creates a new deposit. So lending adds to the money supply.",
+        "More lending can let buyers offer more for homes. But rising prices also mean buyers need bigger loans, which creates more money.",
+        "So money and house prices often grow together, and each can push the other. Growing together does not prove that one causes the other."
+      ]
+    },
+    "hp-cpi-why": {
+      "title": "Why aren't house prices fully counted in inflation?",
+      "short": "The consumer price index counts what households spend on, and buying an existing home is treated differently.",
+      "body": [
+        "The consumer price index tracks the prices of things households buy to use, such as food and rent.",
+        "When one household sells an existing home to another, the home just changes hands, so the purchase is not counted.",
+        "For new homes, the index counts the cost of building them, but not the land.",
+        "Rents, repairs and other housing costs are counted."
+      ],
+      "link": {
+        "text": "Australian Bureau of Statistics: price indexes and inflation",
+        "url": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation"
+      }
     }
   }
 }

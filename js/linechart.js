@@ -21,7 +21,7 @@ function niceStep(raw) {
 
 /**
  * opts: {
- *   series: [{ name, color, width?, dash?, points: [{ x, label, value, projected, note? }] }],
+ *   series: [{ name, shortName?, endLabel?, color, width?, dash?, points: [{ x, label, value, projected, note? }] }],
  *     value may be null: the line breaks there (gaps stay gaps). dash: e.g. '7 4' for a dashed line.
  *     note: extra text shown after the value in the tooltip (e.g. which quarter a shifted value is from).
  *   formatY(v), formatValue(v), ariaLabel,
@@ -97,7 +97,7 @@ export function renderLineChart(box, opts) {
     if (proj.length > 1) root.append(svg('path', { d: path(proj), fill: 'none', stroke: s.color, 'stroke-width': w, 'stroke-dasharray': '6 5' }));
     const last = s.points.findLast((p) => p.value != null);
     if (!last) continue;
-    labels.push({ y: Y(last.value), x: X(last.x), text: s.shortName || s.name, col: s.color });
+    labels.push({ y: Y(last.value), x: X(last.x), text: s.endLabel || s.shortName || s.name, col: s.color });
   }
   labels.sort((a, b) => a.y - b.y);
   for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;

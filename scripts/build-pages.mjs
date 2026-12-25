@@ -48,9 +48,17 @@ export const PAGES = [
     script: 'js/page-money.js',
   },
   {
+    file: 'housing.html', key: 'housing', nav: 'Housing', href: 'housing.html', icon: 'housing',
+    title: 'Housing: have house prices outrun everything else? | The Public Purse',
+    description: 'How Australian house prices have grown compared with consumer prices, wages and money supply, and how Australia compares with other countries. Official BIS and RBA figures.',
+    ogTitle: 'Have house prices outrun everything else?',
+    ogImage: 'og-housing.png', ogAlt: 'The Public Purse: have house prices outrun everything else?',
+    script: 'js/page-housing.js',
+  },
+  {
     file: 'explained.html', key: 'explained', nav: 'Explained', href: 'explained.html', icon: 'explained',
     title: 'Explained: what do these words mean? | The Public Purse',
-    description: 'Plain-English explanations of gross debt, net debt, money supply and inflation, common questions, whether this level of debt is a problem, and every source and method.',
+    description: 'Plain-English explanations of gross debt, net debt, money supply, inflation and house prices, common questions, whether this level of debt is a problem, and every source and method.',
     ogTitle: 'Government debt and money, explained in plain English',
     ogImage: 'og-explained.png', ogAlt: 'The Public Purse: what do these words mean?',
     script: 'js/page-explained.js',
@@ -63,6 +71,7 @@ const ICONS = {
   debt: '<path d="M3 21h18"/><path d="M6 17V11"/><path d="M11 17V6"/><path d="M16 17v-8"/><path d="M21 17V4"/>',
   world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
   money: '<ellipse cx="10" cy="6.5" rx="6.5" ry="3"/><path d="M3.5 6.5v4.5c0 1.7 2.9 3 6.5 3s6.5-1.3 6.5-3V6.5"/><path d="M3.5 11v4.5c0 1.7 2.9 3 6.5 3 1 0 2-.1 2.8-.3"/><circle cx="17" cy="16.5" r="4.5"/>',
+  housing: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
   explained: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/>',
 };
 
@@ -113,6 +122,7 @@ export const GLOSSARY = [
   { id: 'words-money', title: 'Money supply in Australia', keys: ['au-currency', 'au-base', 'au-m1', 'au-m3', 'au-broad'] },
   { id: 'words-money-world', title: 'Money in other countries', keys: ['m2', 'm3', 'us-m2', 'ea-m3', 'gb-m4ex', 'jp-m3', 'cn-m2', 'ca-m2pp', 'nz-broad'] },
   { id: 'words-prices', title: 'Money and prices', keys: ['mp-inflation', 'mp-correlation', 'mp-why-up', 'mp-why-not', 'mp-delay', 'mp-pandemic', 'mp-research'] },
+  { id: 'words-housing', title: 'Housing', keys: ['hp-index', 'hp-average', 'hp-real', 'hp-nominal', 'hp-wages', 'hp-cpi', 'hp-why-up', 'hp-money', 'hp-cpi-why'] },
 ];
 
 export function glossaryHtml(explainers) {

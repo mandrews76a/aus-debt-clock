@@ -29,6 +29,9 @@ const REQUIRED = [
   ...Object.values(money.countries).map((c) => c.explainer),
   'm2', 'm3', 'gb-m4ex', 'ea-m3', 'jp-m3', 'us-m2', 'cn-m2',
 ];
+// Official definitions that could not be checked at the source yet (listed under "Still to verify" in UPDATING.md).
+// Their explainers say "Not available" for the official definition until one is added.
+export const PENDING_OFFICIAL = ['hp-wages', 'hp-cpi', 'hp-average'];
 
 test('every measure on the page has a one-sentence and an expanded explainer', () => {
   const onPage = [...html.matchAll(/data-explainer="([^"]+)"/g)].map((m) => m[1]);
@@ -39,7 +42,8 @@ test('every measure on the page has a one-sentence and an expanded explainer', (
     assert.ok(item, `missing explainer "${k}"`);
     assert.ok(item.short && countWords(item.short) <= 30, `"${k}" needs a one-sentence version`);
     for (const s of SECTION_KEYS) assert.ok(item[s]?.trim(), `"${k}" is missing "${s}"`);
-    assert.ok(item.official?.text && item.official?.url && item.official?.source, `"${k}" is missing its official definition or link`);
+    if (PENDING_OFFICIAL.includes(k)) assert.ok(!item.official, `"${k}" now has an official definition: remove it from PENDING_OFFICIAL`);
+    else assert.ok(item.official?.text && item.official?.url && item.official?.source, `"${k}" is missing its official definition or link`);
   }
 });
 

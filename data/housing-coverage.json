@@ -1,0 +1,533 @@
+{
+ "schemaVersion": 1,
+ "source": "BIS, Selected residential property prices: data documentation",
+ "url": "https://www.bis.org/statistics/pp_selected_documentation.pdf",
+ "documentDate": "2026-07-31",
+ "checked": "2026-12-25",
+ "note": "What each BIS selected series covers, by period, copied from the BIS documentation. Update by hand when the BIS updates the document.",
+ "countries": {
+  "AT": {
+   "name": "Austria",
+   "compilation": [
+    "From Q1 2000 onwards: all dwellings in the whole country",
+    "Q3 1986-Q4 1999: all dwellings in Vienna."
+   ],
+   "sources": "Central Bank of the Republic of Austria",
+   "code": "Q.AT.0.1.0.0.6.0"
+  },
+  "AU": {
+   "name": "Australia",
+   "compilation": [
+    "From Q1 2022 onwards: residential property prices, all dwellings in the whole country",
+    "Q3 2003-Q4 2021: residential property prices, all dwellings (eight cities), pure price, NSA",
+    "Q3 1986-Q2 2003: residential property prices, all detached houses (eight cities), pure price, NSA",
+    "Q1 1970-Q2 1986: median dwelling prices, state capital"
+   ],
+   "sources": "CoreLogic, Australian Bureau of Statistics, Real Estate Institute of Australia",
+   "code": "M.AU.0.1.1.2.6.0"
+  },
+  "BE": {
+   "name": "Belgium",
+   "compilation": [
+    "From Q1 2005 onwards: residential property prices, all dwellings, pure price, NSA",
+    "Q1 1973-Q4 2004: residential property prices, existing dwellings, per dwelling, NSA",
+    "Q1 1970-Q4 1972: index of small- and medium-sized dwellings"
+   ],
+   "sources": "Statistics Belgium, Stadim Guide des valeurs immobilières",
+   "code": "Q.BE.0.1.0.1.6.0"
+  },
+  "BG": {
+   "name": "Bulgaria",
+   "compilation": [
+    "From Q1 2022 onwards: all types of new and existing dwellings nationwide",
+    "Q1 2005-Q4 2021: all new and existing flats nationwide",
+    "Q1 1998-Q4 2004: existing flats in big cities"
+   ],
+   "sources": "National Statistics Institute",
+   "code": "Q.BG.0.1.0.1.1.0"
+  },
+  "BR": {
+   "name": "Brazil",
+   "compilation": [
+    "From Q1 2001 onwards: all types of new and existing dwellings in metropolitan areas"
+   ],
+   "sources": "Central Bank of Brazil",
+   "code": "M.BR.9.1.0.0.0.0"
+  },
+  "CA": {
+   "name": "Canada",
+   "compilation": [
+    "From Q1 2022 onwards: MLS® Home Price Index",
+    "Q1 2017-Q4 2021: Residential Property Price Index",
+    "Q1 2005-Q4 2016: MLS® Home Price Index",
+    "Q1 1980-Q4 2004: national residential average price, NSA",
+    "Q1 1970-Q4 1979: average price of existing homes"
+   ],
+   "sources": "Statistics Canada, CREA The Canadian Real Estate Association, Multiple Listing Service",
+   "code": "Q.CA.0.0.0.2.6.0"
+  },
+  "CH": {
+   "name": "Switzerland",
+   "compilation": [
+    "From Q1 2017 onwards: residential property prices, all dwellings",
+    "1985-2016: unweighted average of owner-occupied flats and houses nationwide (transaction prices)",
+    "1970-1984: unweighted average of owner-occupied flats and houses nationwide (offer prices)"
+   ],
+   "sources": "BIS calculations, Federal Statistical Office, Swiss National Bank data based on Wüest und Partner",
+   "code": "Q.CH.0.0.0.1.6.0"
+  },
+  "CL": {
+   "name": "Chile",
+   "compilation": [
+    "From Q1 2002 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "BIS calculation based on Central Bank of Chile data",
+   "code": "Q.CL.0.0.0.0.6.0"
+  },
+  "CN": {
+   "name": "China",
+   "compilation": [
+    "From Q1 2016 onwards: price indices of existing residential buildings in 70 cities",
+    "Q2 2005-Q4 2015: price indices of newly constructed residential buildings in 70 cities"
+   ],
+   "sources": "BIS calculation based on National Bureau of Statistics of China"
+  },
+  "CO": {
+   "name": "Colombia",
+   "compilation": [
+    "From Q1 1988 onwards: all types of existing dwellings in big cities"
+   ],
+   "sources": "Central Bank of Colombia",
+   "code": "Q.CO.4.0.1.0.6.0"
+  },
+  "CY": {
+   "name": "Cyprus",
+   "compilation": [
+    "From Q1 2002 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "Central Bank of Cyprus",
+   "code": "Q.CY.0.1.0.0.6.0"
+  },
+  "CZ": {
+   "name": "Czechia",
+   "compilation": [
+    "From Q1 2008 onwards: all types of owner-occupied new and existing dwellings nationwide"
+   ],
+   "sources": "Czech Statistical Office",
+   "code": "Q.CZ.0.1.0.1.6.0"
+  },
+  "DE": {
+   "name": "Germany",
+   "compilation": [
+    "From Q1 2014 onwards: House Price Index (Federal Statistical Office)",
+    "Q1 2006-Q4 2013: residential property prices, all owner-occupied dwellings, pure price, NSA (based on vdpResearch)",
+    "Q1 1995-Q4 2005: terraced houses and owner-occupied apartments in 125 cities (based on bulwiengesa AG)",
+    "Q1 1990-Q4 1994: terraced houses and owner-occupied apartments in 100 towns in western Germany, including West Berlin (based on bulwiengesa AG)",
+    "Q1 1975-Q4 1989: new terraced houses and owner-occupied apartments in 50 towns in western Germany, including West Berlin (based on bulwiengesa AG)",
+    "Q1 1970-Q4 1974: construction prices of new residential buildings for western Germany"
+   ],
+   "sources": "BIS calculations, Deutsche Bundesbank, based on BulwienGesa AG, Statistiches Bundesamt, VDPResearch",
+   "code": "Q.DE.0.1.0.0.9.0"
+  },
+  "DK": {
+   "name": "Denmark",
+   "compilation": [
+    "From Q1 2002 onwards: all types of dwellings nationwide",
+    "Q1 1970-Q4 2001: residential property prices, single-family houses, pure price, NSA"
+   ],
+   "sources": "Statistics Denmark",
+   "code": "Q.DK.0.1.0.1.6.0"
+  },
+  "EE": {
+   "name": "Estonia",
+   "compilation": [
+    "From Q1 2005 onwards: all types of new and existing dwellings nationwide",
+    "Prior to Q1 2006: new and existing single-family houses"
+   ],
+   "sources": "Statistics Estonia",
+   "code": "Q.EE.0.1.0.1.1.0"
+  },
+  "ES": {
+   "name": "Spain",
+   "compilation": [
+    "From Q1 2007 onwards: residential property prices, all dwellings, pure price, NSA",
+    "Q1 1987-Q4 2006: residential property prices, all dwellings, per m2, NSA",
+    "Q1 1975-Q4 1986: house prices in the capital city Madrid area",
+    "Q1 1971-Q4 1974: OECD historical statistics"
+   ],
+   "sources": "Eurostat based on Instituto Nacional de Estadística data, Ministerio de Fomento, Bank of Spain, Banco Hipotecario, OECD",
+   "code": "Q.ES.0.1.0.5.6.0"
+  },
+  "FI": {
+   "name": "Finland",
+   "compilation": [
+    "From Q1 2010 onwards: residential property prices, all dwellings, pure prices, NSA",
+    "Q1 2005-Q4 2009: residential property prices, existing dwellings, per m2",
+    "Q1 1983-Q4 2004: residential property prices, existing flats and terraced houses, total, per m2, NSA",
+    "Q1 1970-Q4 1982: existing flats"
+   ],
+   "sources": "Statistics Finland",
+   "code": "Q.FI.0.1.0.1.6.0"
+  },
+  "FR": {
+   "name": "France",
+   "compilation": [
+    "From Q1 2000 onwards: residential property prices, all dwellings, pure price, Q-All, NSA",
+    "Q1 1996-Q4 1999: residential property prices, existing dwellings, pure price, Q-All, NSA",
+    "Q1 1970-Q4 1995: J Friggit, “Produits dérivés, un sous-jacent immobilier”, Ministère de l’Equipement, February 1999"
+   ],
+   "sources": "National Institute of Statistics and Economic Studies",
+   "code": "Q.FR.0.1.0.1.6.0"
+  },
+  "GB": {
+   "name": "United Kingdom",
+   "compilation": [
+    "From Q1 2005 onwards: residential property prices, all dwellings (ONS), per dwelling, NSA",
+    "Q2 1968-Q4 2004: residential property prices, all dwellings (ONS), per dwelling, NSA (historical data)"
+   ],
+   "sources": "Office for National Statistics",
+   "code": "Q.GB.0.1.0.1.0.0"
+  },
+  "GR": {
+   "name": "Greece",
+   "compilation": [
+    "From Q1 2006 onwards: all types of new and existing flats nationwide",
+    "Q1 1997-Q4 2005: all dwellings in urban areas"
+   ],
+   "sources": "Bank of Greece",
+   "code": "Q.GR.0.8.0.0.0.0"
+  },
+  "HK": {
+   "name": "Hong Kong SAR",
+   "compilation": [
+    "From Q4 1979 onwards: residential property prices, existing dwellings, pure price, NSA"
+   ],
+   "sources": "Census and Statistics Department",
+   "code": "M.HK.0.1.1.1.1.0"
+  },
+  "HR": {
+   "name": "Croatia",
+   "compilation": [
+    "From Q1 2002 onwards: all types of new and existing dwellings nationwide",
+    "Q1 1997-Q4 2001: all dwellings in the whole country (Central Bank data based on sample of transactions collected by Real Estate Association)"
+   ],
+   "sources": "Croatian Bureau of Statistics",
+   "code": "Q.HR.0.1.0.1.6.0"
+  },
+  "HU": {
+   "name": "Hungary",
+   "compilation": [
+    "From Q1 2007 onwards: all types of new and existing dwellings nationwide",
+    "Q1 1990-Q4 2006: residential property price index (Central Bank historical series), all dwellings, whole country"
+   ],
+   "sources": "Hungarian Central Statistical Office, Magyar Nemzeti Bank",
+   "code": "Q.HU.0.1.0.1.6.0"
+  },
+  "ID": {
+   "name": "Indonesia",
+   "compilation": [
+    "From Q1 2002 onwards: new houses in big cities"
+   ],
+   "sources": "Bank Indonesia",
+   "code": "Q.ID.4.1.2.0.0.0"
+  },
+  "IE": {
+   "name": "Ireland",
+   "compilation": [
+    "From Q1 2005 onwards: residential property prices, all dwellings, pure price, NSA",
+    "Q1 1970-Q4 2004: price index, new houses"
+   ],
+   "sources": "Central Statistics Office, Department of Environment, Community and Local Government",
+   "code": "M.IE.0.1.0.1.0.0"
+  },
+  "IL": {
+   "name": "Israel",
+   "compilation": [
+    "From Q1 1994 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "Central Bureau of Statistics",
+   "code": "M.IL.0.1.0.1.6.0"
+  },
+  "IN": {
+   "name": "India",
+   "compilation": [
+    "From Q2 2022 onwards: all types of new and existing dwellings in 18 cities",
+    "Q1 2009-Q1 2022: all types of new and existing dwellings in 10 cities"
+   ],
+   "sources": "Reserve Bank of India",
+   "code": "Q.IN.4.1.0.0.6.0"
+  },
+  "IS": {
+   "name": "Iceland",
+   "compilation": [
+    "From Q1 2000 onwards: all types of new and existing dwellings nationwide",
+    "Q1 1981-Q4 1999: all dwellings, Greater Reykjavik"
+   ],
+   "sources": "Statistics Iceland",
+   "code": "M.IS.0.1.0.1.1.0"
+  },
+  "IT": {
+   "name": "Italy",
+   "compilation": [
+    "From Q1 1990 onwards: residential property prices, all dwellings, pure price, NSA",
+    "Q1 1971-Q4 1989: Bank of Italy historical residential property price index",
+    "Q1 1927-Q4 1970: Bank of Italy Occasional Paper"
+   ],
+   "sources": "Bank of Italy, BIS calculation based on Bank of Italy Occasional Paper: I prezzi delle abitazioni in Italia, 1927-2012",
+   "code": "Q.IT.0.1.0.0.6.0"
+  },
+  "JP": {
+   "name": "Japan",
+   "compilation": [
+    "From Q2 2008 onwards: residential property prices, all dwellings, pure price, NSA",
+    "Q1 1955-Q1 2008: land prices, residential, urban areas, per m2, NSA"
+   ],
+   "sources": "Ministry of Land, Infrastructure, Transport and Tourism, Japan Real Estate Institute",
+   "code": "M.JP.0.1.0.3.6.0"
+  },
+  "KR": {
+   "name": "Korea",
+   "compilation": [
+    "From Q1 1986 onwards: residential property prices, all existing dwellings, pure price, NSA",
+    "Q1 1975-Q4 1985: land prices (residential and non-residential)"
+   ],
+   "sources": "Kookmin Bank in Korea, Korea Appraisal Board",
+   "code": "M.KR.0.1.1.2.6.0"
+  },
+  "LT": {
+   "name": "Lithuania",
+   "compilation": [
+    "From Q4 1998 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "Eurostat based on Centre of Registers",
+   "code": "LT.0.1.0.5.6.0"
+  },
+  "LU": {
+   "name": "Luxembourg",
+   "compilation": [
+    "From Q1 2007 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "STATEC Luxembourg",
+   "code": "Q.LU.0.1.0.1.6.0"
+  },
+  "LV": {
+   "name": "Latvia",
+   "compilation": [
+    "From Q1 2006 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "Latvijas Statistika",
+   "code": "Q.LV.0.1.0.1.6.0"
+  },
+  "MA": {
+   "name": "Morocco",
+   "compilation": [
+    "From Q1 2006 onwards: all types of existing dwellings nationwide"
+   ],
+   "sources": "Bank Al-Maghrib",
+   "code": "Q.MA.0.1.1.0.1.0"
+  },
+  "MK": {
+   "name": "North Macedonia",
+   "compilation": [
+    "From Q1 2000 onwards: new and existing flats in the capital"
+   ],
+   "sources": "National Bank of the Republic of North Macedonia",
+   "code": "Q.MK.2.8.0.0.1.0"
+  },
+  "MT": {
+   "name": "Malta",
+   "compilation": [
+    "From Q1 2005 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "National Statistics Office Malta",
+   "code": "Q.MT.0.1.0.1.0.0"
+  },
+  "MX": {
+   "name": "Mexico",
+   "compilation": [
+    "From Q1 2005 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "Sociedad Hipotecaria Federal",
+   "code": "Q.MX.0.1.0.2.0.0"
+  },
+  "MY": {
+   "name": "Malaysia",
+   "compilation": [
+    "From Q1 1999 onwards: residential property prices, all dwellings, price per m2, NSA",
+    "Q1 1988-Q4 1998: residential property prices, all dwellings (historical data)"
+   ],
+   "sources": "Central Bank of Malaysia",
+   "code": "Q.MY.0.1.0.0.1.0"
+  },
+  "NL": {
+   "name": "Netherlands",
+   "compilation": [
+    "From Q1 2005 onwards: residential property prices, all dwellings, pure price",
+    "Q1 1995-Q4 2004: residential property prices, all existing dwellings, pure price, NSA",
+    "Q1 1976-Q4 1995: existing dwellings",
+    "Q1 1970-Q4 1975: sales of houses and flats brokered by real estate agents"
+   ],
+   "sources": "Statistics Netherlands, Nederlandse Vereniging van Makelaars",
+   "code": "M.NL.0.1.0.1.6.0"
+  },
+  "NO": {
+   "name": "Norway",
+   "compilation": [
+    "From Q1 2012 onwards: all types of existing dwellings nationwide",
+    "Q1 1992-Q4 2011: all types of new and existing dwellings nationwide",
+    "Q1 1970-Q4 1991: house prices, from Ø Eitrheim and S Erlandsen, “House price indices for Norway, 1819-2003”, 2004, pp 349-76"
+   ],
+   "sources": "Statistics Norway, Central Bank of Norway",
+   "code": "Q.NO.0.1.1.1.6.0"
+  },
+  "NZ": {
+   "name": "New Zealand",
+   "compilation": [
+    "From Q4 1979 onwards: residential property prices, all dwellings, per dwelling, NSA",
+    "Q2 1962-Q3 1979: quarterly house price index - main urban areas"
+   ],
+   "sources": "Quotable Value Limited, New Zealand",
+   "code": "Q.NZ.0.1.0.3.0.0"
+  },
+  "PE": {
+   "name": "Peru",
+   "compilation": [
+    "From Q4 2007 onwards: hedonic property price index Lima (12 districts)",
+    "Q1 1998-Q3 2007: new and existing flats in the high-end neighbourhoods of Lima"
+   ],
+   "sources": "Central Reserve Bank of Peru",
+   "code": "Q.PE.2.8.0.0.6.0"
+  },
+  "PH": {
+   "name": "Philippines",
+   "compilation": [
+    "From Q2 2015 onwards: new properties in the whole country",
+    "Q1 2008-Q1 2015: flats and commercial properties in Makati (part of metropolitan Manila)"
+   ],
+   "sources": "Central Bank of Philippines, Colliers International Philippines",
+   "code": "Q.PH.0.1.2.1.6.0"
+  },
+  "PL": {
+   "name": "Poland",
+   "compilation": [
+    "From Q1 2010 onwards: new and existing flats nationwide"
+   ],
+   "sources": "Central Statistical Office of Poland",
+   "code": "Q.PL.4.8.0.1.6.0"
+  },
+  "PT": {
+   "name": "Portugal",
+   "compilation": [
+    "From Q1 2008 onwards: all types of new and existing dwellings nationwide (transaction- based)",
+    "Q1 1988-Q4 2007: all types of new and existing dwellings nationwide (offer-based)"
+   ],
+   "sources": "Instituto Nacional de Estatística, Confidencial Imobilario",
+   "code": "Q.PT.0.1.0.1.6.0"
+  },
+  "RO": {
+   "name": "Romania",
+   "compilation": [
+    "From Q1 2009 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "Romania National Institute of Statistics",
+   "code": "Q.RO.0.1.0.1.6.0"
+  },
+  "RS": {
+   "name": "Serbia",
+   "compilation": [
+    "From Q1 2017 onwards: new and existing flats nationwide",
+    "Q1 2000-Q4 2016: new flats nationwide"
+   ],
+   "sources": "Republic Geodetic Authority",
+   "code": "Q.RS.4.8.0.3.6.0"
+  },
+  "RU": {
+   "name": "Russia",
+   "compilation": [
+    "From Q1 2001 onwards: all types of existing dwellings in urban areas"
+   ],
+   "sources": "Russian Federal State Statistics Service",
+   "code": "Q.RU.9.1.1.1.1.0"
+  },
+  "SE": {
+   "name": "Sweden",
+   "compilation": [
+    "From Q1 2005 onwards: all types of dwellings nationwide",
+    "Q1 1986-Q4 2004: residential property prices, all owner-occupied houses, per dwelling, NSA",
+    "Q1 1970-Q4 1985: index of owner-occupied one- and two-dwelling buildings",
+    "Prior to Q1 2005: owner-occupied detached houses nationwide"
+   ],
+   "sources": "Statistics Sweden",
+   "code": "Q.SE.0.0.0.1.6.0"
+  },
+  "SG": {
+   "name": "Singapore",
+   "compilation": [
+    "From Q1 1998 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "Urban Redevelopment Authority",
+   "code": "Q.SG.0.1.0.3.1.0"
+  },
+  "SI": {
+   "name": "Slovenia",
+   "compilation": [
+    "From Q1 2007 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "Statistical Office of the Republic of Slovenia",
+   "code": "Q.SI.0.1.0.1.6.0"
+  },
+  "SK": {
+   "name": "Slovakia",
+   "compilation": [
+    "From Q1 2006 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "Statistical Office of the Slovak Republic",
+   "code": "Q.SK.0.1.0.1.6.0"
+  },
+  "TH": {
+   "name": "Thailand",
+   "compilation": [
+    "From Q1 2011 onwards: residential property prices, all dwellings nationwide",
+    "From Q1 1991-Q4 2010: residential property prices, all detached houses in Greater Bangkok (historical data)"
+   ],
+   "sources": "Bank of Thailand",
+   "code": "M.TH.0.1.0.0.6.0"
+  },
+  "TR": {
+   "name": "Türkiye",
+   "compilation": [
+    "From Q1 2010 onwards: all types of new and existing dwellings nationwide"
+   ],
+   "sources": "Central Bank of the Republic of Türkiye",
+   "code": "M.TR.0.1.0.0.6.0"
+  },
+  "US": {
+   "name": "United States",
+   "compilation": [
+    "From Q4 1975 onwards: residential property prices, existing dwellings, per dwelling, SA",
+    "Q1 1970-Q3 1975: average sale price of existing single-family homes"
+   ],
+   "sources": "Federal Reserve, Based on CoreLogic data, National Association of Realtors",
+   "code": "Q.US.0.1.1.2.0.1"
+  },
+  "XM": {
+   "name": "Euro area",
+   "compilation": [
+    "From Q3 2021 onwards: ECB calculations extended with Eurostat’s House Price Index",
+    "Q1 1992-Q2 2021: all types of new and existing dwellings nationwide",
+    "Q1 1975-Q4 1991: BIS estimation"
+   ],
+   "sources": "ECB, Eurostat",
+   "code": "Q.XM.0.1.0.0.0.0"
+  },
+  "ZA": {
+   "name": "South Africa",
+   "compilation": [
+    "From Q1 1966-Q1 2000: residential property prices, all middle segment dwellings, per dwelling",
+    "From Q2 2000 onwards: residential property prices, all dwellings"
+   ],
+   "sources": "ABSA GROUP, First National Bank",
+   "code": "M.ZA.0.1.0.2.0.1"
+  }
+ }
+}

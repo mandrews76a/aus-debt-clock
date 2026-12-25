@@ -1,4 +1,4 @@
-name: Monthly data update (IMF and money supply)
+name: Monthly data update (IMF, money supply and housing)
 
 on:
   schedule:
@@ -33,6 +33,13 @@ jobs:
         continue-on-error: true
         run: node scripts/fetch-money.mjs
 
+      # House prices (BIS), consumer prices, wages and money (RBA). Each Australian line and each
+      # country keeps its last good figures if its download or checks fail; the step then fails.
+      - name: Download and validate housing data
+        id: housing
+        continue-on-error: true
+        run: node scripts/fetch-housing.mjs
+
       - name: Unit tests
         run: node --test tests/
 
@@ -41,9 +48,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMF_OUTCOME: ${{ steps.imf.outcome }}
           MONEY_OUTCOME: ${{ steps.money.outcome }}
+          HOUSING_OUTCOME: ${{ steps.housing.outcome }}
         run: |
-          if git diff --quiet -- data/imf.json data/money.json data/money-prices.json; then
-            echo "No change in IMF or money supply data."
+          if git diff --quiet -- data/imf.json data/money.json data/money-prices.json data/housing.json; then
+            echo "No change in IMF, money supply or housing data."
             exit 0
           fi
           release=$(node -e "console.log(require('./data/imf.json').release)")
@@ -52,13 +60,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add data/imf.json data/money.json data/money-prices.json
+          git add data/imf.json data/money.json data/money-prices.json data/housing.json
           git commit -m "Monthly data update ($month)"
           git push --force origin "$branch"
           body="Automated monthly download. Validation and unit tests passed for the files included.
 
           - IMF DataMapper ($release): step result $IMF_OUTCOME. If the IMF has published a new World Economic Outlook, update the check values in tests/imf.test.mjs.
           - Money supply: step result $MONEY_OUTCOME. If this is 'failure', some countries kept their last good figures; see the workflow log for which and why.
+          - Housing (BIS house prices; RBA consumer prices, wages and money): step result $HOUSING_OUTCOME. If this is 'failure', the affected series kept their last good figures.
 
           Please review the changes before merging."
           if gh pr view "$branch" >/dev/null 2>&1; then
@@ -68,7 +77,7 @@ jobs:
           fi
 
       - name: Fail the job if any download failed
-        if: steps.imf.outcome == 'failure' || steps.money.outcome == 'failure'
+        if: steps.imf.outcome == 'failure' || steps.money.outcome == 'failure' || steps.housing.outcome == 'failure'
         run: |
-          echo "IMF: ${{ steps.imf.outcome }}, money supply: ${{ steps.money.outcome }}. See the steps above."
+          echo "IMF: ${{ steps.imf.outcome }}, money supply: ${{ steps.money.outcome }}, housing: ${{ steps.housing.outcome }}. See the steps above."
           exit 1

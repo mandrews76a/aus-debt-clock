@@ -5,6 +5,7 @@ import { pct, audWords, int, ordinal } from './format.js';
 import { valueAt, sentenceName } from './compare.js';
 import { monthLabel } from './money.js';
 import { STRENGTHS } from './money-prices.js';
+import { LINE_WORDS, lineGrowth, quarterLabel, ranked, sentenceName as houseName } from './housing.js';
 
 const r1 = (v) => Math.round(v * 10) / 10;
 const lcFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
@@ -173,6 +174,75 @@ export function compareAllFinding(res) {
   const who = k === N ? `All ${N} countries` : `${k === 1 ? 'One' : k} of the ${N} countries`;
   const rest = top === 'strong' || k === N ? '' : '; none showed a stronger one';
   return { kind: top, text: `${who} showed a ${label} link between money growth and inflation${rest}` };
+}
+
+// ---------- Housing ----------
+/** A growth fraction as words: whole per cent from 10% up, one decimal place below. */
+export function growthWords(g) {
+  const p = r1(g * 100); // round first, so 9.99999 counts as 10
+  const whole = Math.abs(p) >= 10;
+  const v = whole ? Math.round(p) : p;
+  if (v === 0) return { kind: 'none', n: 0, text: '' };
+  const n = Math.abs(v);
+  const num = whole ? `${int(n)}%` : pct(n);
+  return v > 0 ? { kind: 'up', n, num } : { kind: 'down', n, num };
+}
+const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+
+/**
+ * Main chart: how far each line shown has moved since the start quarter.
+ * "Since the March quarter 2000, house prices have grown 415%, consumer prices 114% and wages 128%"
+ * If the lines move in different directions, each gets its own verb.
+ */
+export function housingFinding(au, startQ, shown) {
+  if (!shown.length) return { kind: 'empty', text: 'Turn on at least one line to see how it has changed' };
+  const parts = shown.map((k) => ({ k, g: lineGrowth(au, k, startQ) })).filter((x) => x.g);
+  if (!parts.length) return null;
+  const items = parts.map(({ k, g }) => ({ ...LINE_WORDS[k], w: growthWords(g.growth) }));
+  const since = `Since the ${quarterLabel(startQ)}`;
+  const allUp = items.every((x) => x.w.kind === 'up');
+  if (allUp) {
+    const xs = items.map((x, i) => (i === 0 ? `${x.name} ${x.plural ? 'have' : 'has'} grown ${x.w.num}` : `${x.name} ${x.w.num}`));
+    return { kind: 'up', text: `${since}, ${listJoin(xs)}` };
+  }
+  const verb = (x) => {
+    const h = x.plural ? 'have' : 'has';
+    if (x.w.kind === 'none') return `${x.name} ${h} not changed`;
+    return `${x.name} ${h} ${x.w.kind === 'up' ? 'grown' : 'fallen'} ${x.w.num}`;
+  };
+  const kind = items.every((x) => x.w.kind === 'down') ? 'down' : items.every((x) => x.w.kind === 'none') ? 'none' : 'mixed';
+  return { kind, text: `${since}, ${listJoin(items.map(verb))}` };
+}
+
+/**
+ * Country comparison: Australia's growth over the period, and how it compares.
+ * res = compareRows(...). One other country: named. More: Australia's rank among those shown.
+ */
+export function housingCompareFinding(data, res, measure, years) {
+  const au = res?.rows?.find((r) => r.isAustralia);
+  if (!au || au.total == null) return null;
+  const how = measure === 'real' ? 'after inflation' : 'before inflation';
+  const period = years === 1 ? 'year' : `${years} years`;
+  const w = growthWords(au.total);
+  const did = (x) => (x.kind === 'none' ? 'did not change' : `${x.kind === 'up' ? 'grew' : 'fell'} ${x.num}`);
+  const head = `Over the ${period} to the ${quarterLabel(res.end)}, house prices in Australia ${did(w)} ${how}`;
+  const others = res.rows.filter((r) => !r.isAustralia);
+  const withData = others.filter((r) => r.total != null);
+  if (!others.length) return { kind: 'alone', text: head };
+  if (!withData.length) {
+    const names = listJoin(others.map((r) => houseName(data, r.code))).replace(/ and ([^,]+)$/, ' or $1');
+    return { kind: 'nodata', text: `${head}; there is no figure for ${names} for that period` };
+  }
+  if (others.length === 1) {
+    const o = withData[0];
+    const ow = growthWords(o.total);
+    const in_ = houseName(data, o.code);
+    const tail = ow.kind === 'none' ? `compared with no change in ${in_}` : `compared with ${ow.kind === 'down' ? 'a fall' : 'a rise'} of ${ow.num} in ${in_}`;
+    return { kind: 'pair', text: `${head}, ${tail}` };
+  }
+  const r = ranked(res.rows);
+  const pos = r.rank === 1 ? 'the highest' : r.rank === r.of ? 'the lowest' : `the ${ordinal(r.rank)} highest`;
+  return { kind: 'rank', text: `${head}: ${pos} of the ${r.of} countries shown` };
 }
 
 export { capFirst };

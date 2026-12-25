@@ -4,7 +4,7 @@ Australia's debt and money, explained. A static site showing live estimates of A
 
 The site was called the Australian Debt Clock until December 2026. The repository and web address keep the old `aus-debt-clock` name so existing links still work.
 
-- `index.html` (Home), `debt.html`, `world.html`, `money.html`, `explained.html`, `css/`, `js/`, `fonts/`: the site (served by GitHub Pages as it is)
+- `index.html` (Home), `debt.html`, `world.html`, `money.html`, `housing.html`, `explained.html`, `css/`, `js/`, `fonts/`: the site (served by GitHub Pages as it is)
 - `partials/` and `scripts/build-pages.mjs`: the shared header, menu, footer and head tags. Edit the partials or the page list, then run `node scripts/build-pages.mjs`; a test fails if a page is out of step
 - `sources.html`: forwards old links to Explained > Sources and method
 - `data/`: every figure, with its source, definition and date checked

@@ -168,3 +168,24 @@ Steps
 - Page lengths (390 / 1440 screens): Housing 6.8 / 4.8; Money & prices unchanged at 8.1 / 5.6.
 - For the owner to check later: UPDATING.md, "Still to verify" → "Housing".
 
+
+---
+
+# "What moves with house prices?" (branch feature/house-links)
+
+## Plan (awaiting approval)
+Placement: the Housing page and six-tab menu already exist (PR #7, merged). The tool goes on housing.html below the country comparison; existing housing links and settings (hs, hl, hy, hm, hc) are untouched. New settings get their own keys.
+
+Shared code: correlation, strength labels, delay pairing, pandemic rule and quarter helpers move from js/money-prices.js to js/link.js; money-prices.js uses them. A snapshot of every money-and-prices result (all countries x periods x delays x switches) is taken before the move and must match exactly after it.
+
+Data checked 25 Dec 2026 (house price growth: BIS, 12-month growth from 1971-Q1 for Australia):
+| Measure | Australia | Other countries |
+|---|---|---|
+| Interest rates | Cash rate target, RBA F1.1 FIRMMCRT, monthly averages -> quarterly average, from 1990-Q4 (target began Aug 1990). Today's rate from RBA A2: 4.85% since 4 Nov 2026 (unchanged 8 Dec). Advertised home loan rate: RBA F5 FILRHLBVS, from 1959 | BIS WS_CBPOL daily -> quarterly average. 48 economies. US = midpoint of the target range (BIS). Euro members use the ECB rate from 1999 (national rates before; no change calculated across 1999). Missing: Bulgaria. Argentina ends Jun 2025, India Sep 2026 |
+| Inflation | ABS CPI (RBA G1), 12-month | BIS WS_LONG_CPI (already downloaded monthly); proposed: all economies, not only the 8 now stored |
+| Money supply | RBA D1 broad money growth, from 1977-Q3 | data/money-prices.json: US 1960, euro area 1981, UK 2010-Q2, Japan 1998, Canada 1969. Euro members share euro area M3. Missing: China, NZ and every other country (no source on the site) |
+| Government debt (stage 2) | Federal gross % GDP, data/history.json, 1970-71 to 2025-26 actual | IMF, all levels of government (see decision) |
+| Government spending (stage 2) | Federal payments % GDP, MYEFO 2026-27 Table E.1, 1970-71 to 2025-26 actual (estimates from 2026-27 excluded) | IMF Public Finances in Modern History "exp", to 2024 (Australia 38.9% in 2024, matches) |
+
+Stage 1: shared code; data/house-links.json via scripts/fetch-house-links.mjs (monthly Action; RBA A2 also checked so the cash rate updates after each meeting); measure picker (3 quarterly measures), two linked charts, finding, controls, More options, delays table, pandemic check, rate periods table, country comparison; explainers; tests. Stop and show.
+Stage 2: debt and spending (yearly), five-at-a-glance, links from other pages. Stop and show.

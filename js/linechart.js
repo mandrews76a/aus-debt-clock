@@ -35,6 +35,7 @@ function niceStep(raw) {
  *   height?: fixed height in pixels
  *   onHover?(x | null): called when the reader points at, taps or moves the keyboard to a date
  *   keyboard?: true makes the chart focusable; left and right arrows (Home, End) move along it
+ *   hoverGaps?: true lets the reader move to dates with no value (the tooltip shows "–")
  * }
  * Returns { highlight(x | null) } to show the same date from outside (for linked charts).
  */
@@ -52,6 +53,9 @@ export function renderLineChart(box, opts) {
   const xs = [...new Set(all.map((p) => p.x))].sort((a, b) => a - b);
   const x0 = opts.xDomain ? opts.xDomain[0] : xs[0];
   const x1 = opts.xDomain ? opts.xDomain[1] : xs.at(-1);
+  // Points the reader can move to. hoverGaps: also dates with no value (shown as "–"), so two linked charts
+  // with different coverage still show the same date.
+  const hx = opts.hoverGaps ? [...new Set(series.flatMap((s) => s.points).map((p) => p.x))].sort((a, b) => a - b) : xs;
   let y0 = Math.min(0, ...all.map((p) => p.value));
   let y1 = Math.max(...all.map((p) => p.value));
   const step = niceStep((y1 - y0) / 5);
@@ -119,7 +123,7 @@ export function renderLineChart(box, opts) {
   root.append(hit);
   const tip = el('div', { className: 'tooltip', hidden: true });
   const pointAt = (s, x) => s.points.find((q) => q.x === x);
-  const nearest = (x) => xs.reduce((best, v) => (Math.abs(v - x) < Math.abs(best - x) ? v : best), xs[0]);
+  const nearest = (x) => hx.reduce((best, v) => (Math.abs(v - x) < Math.abs(best - x) ? v : best), hx[0]);
   let current = null;
   const hide = () => {
     current = null;
@@ -153,7 +157,7 @@ export function renderLineChart(box, opts) {
   const fromPointer = (clientX) => {
     const r = root.getBoundingClientRect();
     const sx = ((clientX - r.left) / r.width) * W;
-    const x = xs.reduce((best, v) => (Math.abs(X(v) - sx) < Math.abs(X(best) - sx) ? v : best), xs[0]);
+    const x = hx.reduce((best, v) => (Math.abs(X(v) - sx) < Math.abs(X(best) - sx) ? v : best), hx[0]);
     showAt(x);
     opts.onHover?.(x);
   };
@@ -168,7 +172,7 @@ export function renderLineChart(box, opts) {
     root.setAttribute('tabindex', '0');
     root.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End');
     root.addEventListener('focus', () => {
-      const x = current ?? xs.at(-1);
+      const x = current ?? hx.at(-1);
       showAt(x);
       opts.onHover?.(x);
     });
@@ -177,11 +181,11 @@ export function renderLineChart(box, opts) {
       opts.onHover?.(null);
     });
     root.addEventListener('keydown', (e) => {
-      const i = xs.indexOf(current ?? xs.at(-1));
-      const j = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: xs.length - 1 }[e.key];
+      const i = hx.indexOf(current ?? hx.at(-1));
+      const j = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: hx.length - 1 }[e.key];
       if (j == null) return;
       e.preventDefault();
-      const x = xs[Math.max(0, Math.min(xs.length - 1, j))];
+      const x = hx[Math.max(0, Math.min(hx.length - 1, j))];
       showAt(x);
       opts.onHover?.(x);
     });

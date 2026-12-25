@@ -122,7 +122,7 @@ export const GLOSSARY = [
   { id: 'words-money', title: 'Money supply in Australia', keys: ['au-currency', 'au-base', 'au-m1', 'au-m3', 'au-broad'] },
   { id: 'words-money-world', title: 'Money in other countries', keys: ['m2', 'm3', 'us-m2', 'ea-m3', 'gb-m4ex', 'jp-m3', 'cn-m2', 'ca-m2pp', 'nz-broad'] },
   { id: 'words-prices', title: 'Money and prices', keys: ['mp-inflation', 'mp-correlation', 'mp-why-up', 'mp-why-not', 'mp-delay', 'mp-pandemic', 'mp-research'] },
-  { id: 'words-housing', title: 'Housing', keys: ['hp-index', 'hp-average', 'hp-real', 'hp-nominal', 'hp-wages', 'hp-cpi', 'hp-why-up', 'hp-money', 'hp-cpi-why', 'hl-growth', 'hl-cash', 'hl-policy', 'hl-homeloan', 'hl-rates-why', 'hl-rates-whynot', 'hl-rates-reverse', 'hl-inflation-why', 'hl-inflation-whynot', 'hl-inflation-reverse', 'hl-money-why', 'hl-money-whynot', 'hl-money-reverse', 'hl-delay', 'hl-changes', 'hl-research'] },
+  { id: 'words-housing', title: 'Housing', keys: ['hp-index', 'hp-average', 'hp-real', 'hp-nominal', 'hp-wages', 'hp-cpi', 'hp-why-up', 'hp-money', 'hp-cpi-why', 'hl-growth', 'hl-cash', 'hl-policy', 'hl-homeloan', 'hl-rates-why', 'hl-rates-whynot', 'hl-rates-reverse', 'hl-inflation-why', 'hl-inflation-whynot', 'hl-inflation-reverse', 'hl-money-why', 'hl-money-whynot', 'hl-money-reverse', 'hl-debt-why', 'hl-debt-whynot', 'hl-debt-reverse', 'hl-spending', 'hl-govdebt', 'hl-spending-why', 'hl-spending-whynot', 'hl-spending-reverse', 'hl-delay', 'hl-changes', 'hl-research'] },
 ];
 
 export function glossaryHtml(explainers) {

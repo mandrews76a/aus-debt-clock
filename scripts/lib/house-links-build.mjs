@@ -240,3 +240,67 @@ export function rateErrors(key, series, prev) {
   }
   return errs;
 }
+
+// ---------- yearly series (government debt and spending) ----------
+export const YEARLY_FROM = 1960;
+
+/**
+ * IMF DataMapper values for one indicator ({ ISO3: { "2024": 38.9, ... } }) -> { ISO2: { first, values } }
+ * for the economies wanted, from YEARLY_FROM. Every year between the first and last figure is kept
+ * (null = gap). The Public Finances in Modern History database holds actual figures only.
+ */
+export function imfYearly(values, iso3to2, codes, { from = YEARLY_FROM, lastYear = Infinity } = {}) {
+  const want = new Set(codes);
+  const out = {};
+  for (const [iso3, byYear] of Object.entries(values || {})) {
+    const code = iso3to2[iso3];
+    if (!code || !want.has(code)) continue;
+    const years = Object.keys(byYear).map(Number).filter((y) => y >= from && y <= lastYear && Number.isFinite(byYear[y])).sort((a, b) => a - b);
+    if (!years.length) continue;
+    const first = years[0];
+    const last = years.at(-1);
+    const vals = [];
+    for (let y = first; y <= last; y++) vals.push(Number.isFinite(byYear[y]) ? Math.round(byYear[y] * 100) / 100 : null);
+    out[code] = { first, values: vals };
+  }
+  return out;
+}
+
+/** Checks for a yearly % of GDP series: plausible range, enough years, no large revisions. */
+export function yearlyErrors(key, s, prev) {
+  const errs = [];
+  const n = s.values.filter((v) => v != null).length;
+  if (n < 10) errs.push(`${key}: fewer than 10 years`);
+  s.values.forEach((v, i) => { if (v != null && (v < 0 || v > 400)) errs.push(`${key}: ${s.first + i} value ${v} is outside 0..400`); });
+  if (prev?.first != null) {
+    prev.values.forEach((pv, i) => {
+      const v = s.values[prev.first + i - s.first];
+      if (pv != null && v != null && Math.abs(v - pv) > 5) errs.push(`${key} ${prev.first + i} revised from ${pv} to ${v}`);
+    });
+  }
+  return errs;
+}
+
+/**
+ * MYEFO / Budget Appendix E, Table E.1, as text (any PDF-to-text tool, one year per line):
+ * "2024-25  716,951  25.7  726,941  5.5  26.1  7,321  -9,990  -0.4". Payments as % of GDP is the
+ * fifth number. Lines marked "(e)" are estimates.
+ */
+export function parseTableE1(text) {
+  const rows = [];
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.match(/^\s*(\d{4})[–-](\d{2})\s*(\(e\))?\s+(.*)$/);
+    if (!m) continue;
+    const nums = m[4].trim().split(/\s+/);
+    if (nums.length < 8) continue;
+    const pct = Number(nums[4]);
+    if (!Number.isFinite(pct)) continue;
+    const y = Number(m[1]);
+    if ((y + 1) % 100 !== Number(m[2])) throw new Error(`Table E.1: odd year ${m[1]}-${m[2]}`);
+    rows.push({ year: `${m[1]}-${m[2]}`, estimate: Boolean(m[3]), paymentsPctGdp: pct });
+  }
+  for (let i = 1; i < rows.length; i++) {
+    if (Number(rows[i].year.slice(0, 4)) !== Number(rows[i - 1].year.slice(0, 4)) + 1) throw new Error(`Table E.1: years not consecutive at ${rows[i].year}`);
+  }
+  return rows;
+}

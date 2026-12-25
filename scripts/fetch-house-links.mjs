@@ -18,7 +18,7 @@ import { parseRba, unzipFirst, parseBisCpi, quarterlyAverage, yoyQuarterly } fro
 import { rbaQuarters } from './lib/housing-build.mjs';
 import {
   parseBisCbpolDaily, breakDates, dailyToQuarterly, monthlyToQuarterly, toSeries, euroSplice, euroFrom, quarterOf,
-  parseRbaA2, rateErrors, EURO_JOIN,
+  parseRbaA2, rateErrors, EURO_JOIN, imfYearly, yearlyErrors,
 } from './lib/house-links-build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,12 +40,15 @@ export const URLS = {
   rbaG1: `${RBA}/g1-data.csv`,
   bisCbpol: 'https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip',
   bisCpi: 'https://data.bis.org/static/bulk/WS_LONG_CPI_csv_flat.zip',
+  imfDebt: 'https://www.imf.org/external/datamapper/api/v1/d',
+  imfExp: 'https://www.imf.org/external/datamapper/api/v1/exp',
 };
 
 const SOURCES = {
   rba: { name: 'Reserve Bank of Australia statistical tables A2, F1.1, F5 and G1', url: 'https://www.rba.gov.au/statistics/tables/', terms: 'https://www.rba.gov.au/copyright/', credit: 'Source: RBA; ABS.' },
   bisCbpol: { name: 'BIS, Central bank policy rates (dataset WS_CBPOL)', url: 'https://data.bis.org/topics/CBPOL', terms: 'https://data.bis.org/help/legal', credit: 'Source: Bank for International Settlements (BIS), Central bank policy rates; national sources.' },
   bisCpi: { name: 'BIS, Consumer prices (dataset WS_LONG_CPI)', url: 'https://data.bis.org/topics/CPI', terms: 'https://data.bis.org/help/legal', credit: 'Sources: National sources; BIS long consumer prices database, www.bis.org/statistics/cp.htm.' },
+  imf: { name: 'IMF, Public Finances in Modern History Database (indicators d and exp)', url: 'https://www.imf.org/external/datamapper/datasets/FPP', terms: 'https://www.imf.org/en/About/copyright-and-terms', credit: 'Source: International Monetary Fund, Public Finances in Modern History Database.' },
   ecb: { name: 'European Central Bank, Joining the euro area', url: 'https://www.ecb.europa.eu/euro/intro/html/index.en.html' },
 };
 
@@ -147,6 +150,22 @@ async function buildBisCpi(codes) {
   return { inflation: out, missing };
 }
 
+async function buildImf(codes) {
+  const iso = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/lib/iso3-to-iso2.json'), 'utf8'));
+  const out = { debt: {}, spending: {}, missing: { debt: {}, spending: {} }, release: null };
+  for (const [key, ind, url] of [['debt', 'd', URLS.imfDebt], ['spending', 'exp', URLS.imfExp]]) {
+    const body = JSON.parse(await get(`imf-${ind}.json`, url));
+    const vals = body?.values?.[ind];
+    if (!vals?.AUS) throw new Error(`IMF ${ind}: no figures for Australia`);
+    out[key] = imfYearly(vals, iso, codes);
+    for (const c of codes) {
+      if (out[key][c]) continue;
+      out.missing[key][c] = c === 'XM' ? 'The IMF publishes no figure for the euro area as a whole; each member has its own.' : `The IMF Public Finances in Modern History database has no ${key === 'debt' ? 'government debt' : 'government spending'} figures for it.`;
+    }
+  }
+  return out;
+}
+
 /** Keep the new series if it passes the checks, otherwise the last good one (marked stale). */
 function choose(key, fresh, prev, check, problems) {
   if (!fresh) {
@@ -185,6 +204,8 @@ async function main() {
   try { bisRates = await buildBisRates(codes); } catch (e) { problems.push(`BIS policy rates: ${e.message}`); }
   let bisCpi = null;
   try { bisCpi = await buildBisCpi(codes); } catch (e) { problems.push(`BIS consumer prices: ${e.message}`); }
+  let imf = null;
+  try { imf = await buildImf(codes); } catch (e) { problems.push(`IMF debt and spending: ${e.message}`); }
 
   const P = prevFile?.australia;
   const australia = {
@@ -209,17 +230,30 @@ async function main() {
     const i = choose(`${code} inflation`, bisCpi?.inflation[code], prevFile?.inflation?.[code], inflationErrors, problems);
     if (i) inflation[code] = i;
   }
+  const debt = {};
+  const spending = {};
+  for (const code of codes) {
+    const d = choose(`${code} government debt`, imf?.debt[code], prevFile?.debt?.[code], yearlyErrors, problems);
+    if (d) debt[code] = d;
+    const e = choose(`${code} government spending`, imf?.spending[code], prevFile?.spending?.[code], yearlyErrors, problems);
+    if (e) spending[code] = e;
+  }
 
   const next = {
     schemaVersion: 1,
     generatedAt: today,
     note: 'Quarterly series: { first, values } with one value per quarter from "first" (null = gap). Rates are quarterly averages in per cent. Inflation is the 12-month change in the quarterly average consumer price index, in per cent.',
+    yearlyNote: 'Yearly series (debt, spending): { first: year, values } as % of GDP, all levels of government where the IMF has them, actual figures only.',
     australia,
     rates,
     inflation,
+    debt,
+    spending,
     missing: {
       rates: bisRates?.missing ?? prevFile?.missing?.rates ?? {},
       inflation: bisCpi?.missing ?? prevFile?.missing?.inflation ?? {},
+      debt: imf?.missing.debt ?? prevFile?.missing?.debt ?? {},
+      spending: imf?.missing.spending ?? prevFile?.missing?.spending ?? {},
     },
     euroJoin: EURO_JOIN,
     sources: SOURCES,
@@ -235,7 +269,7 @@ async function main() {
   }
   fs.writeFileSync(outFile + '.tmp', JSON.stringify(next) + '\n');
   fs.renameSync(outFile + '.tmp', outFile);
-  console.log(`Wrote ${path.relative(ROOT, outFile)}: cash rate to ${lastOf(australia.cash)} (today ${australia.today?.rate}% since ${australia.today?.since}); ${Object.keys(rates).length} policy rates; ${Object.keys(inflation).length} inflation series.`);
+  console.log(`Wrote ${path.relative(ROOT, outFile)}: cash rate to ${lastOf(australia.cash)} (today ${australia.today?.rate}% since ${australia.today?.since}); ${Object.keys(rates).length} policy rates; ${Object.keys(inflation).length} inflation series; IMF debt ${Object.keys(debt).length}, spending ${Object.keys(spending).length}.`);
   if (problems.length) fail(problems);
 }
 

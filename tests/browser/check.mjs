@@ -232,7 +232,7 @@ try {
   // Money supply section and explainers
   // Explainers on every page that has them: Debt 7; Money & prices 5 (the selected measure, plus
   // inflation, correlation, delay and the pandemic years); Explained 28 (every explainer once, open).
-  for (const [path, want] of [['debt.html', 7], ['explained.html', 53]]) {
+  for (const [path, want] of [['debt.html', 7], ['explained.html', 61]]) {
     const { ctx, page, errors } = await open(390, BASE + path);
     const r = await page.evaluate(() => ({
       hosts: document.querySelectorAll('.explainer').length,
@@ -424,6 +424,7 @@ try {
   // ----- Housing -----
   await housingChecks();
   await houseLinkChecks();
+  await houseLinkStage2Checks();
 
   // ----- Six pages: menu, headings, focus, data loaded, links -----
   const NEEDS = {
@@ -431,8 +432,8 @@ try {
     'debt.html': ['federal', 'population', 'states', 'history', 'spending', 'explainers'],
     'world.html': ['imf', 'fx', 'federal'],
     'money.html': ['money', 'money-prices', 'imf', 'population', 'explainers'],
-    'housing.html': ['housing', 'housing-coverage', 'house-links', 'money-prices', 'explainers'],
-    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links'],
+    'housing.html': ['housing', 'housing-coverage', 'house-links', 'money-prices', 'history', 'federal-payments', 'explainers'],
+    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links', 'federal-payments'],
   };
   const hrefs = new Set();
   for (const path of PAGES) {
@@ -774,3 +775,93 @@ async function houseLinkChecks() {
     await ctx.close();
   }
 }
+
+async function houseLinkStage2Checks() {
+  // Debt: yearly delays, federal label, estimates dashed, linked charts by keyboard show the same financial year.
+  {
+    const { ctx, page, errors } = await open(1440, `${HO}?ld=18`);
+    await page.click('#hl-measures button[data-k="debt"]');
+    const r = await page.evaluate(() => ({
+      delays: [...document.querySelectorAll('#hl-delay button')].map((b) => b.textContent).join('|'),
+      pressed: document.querySelector('#hl-delay [aria-pressed="true"]')?.textContent,
+      notice: document.getElementById('hl-notice').textContent,
+      title: document.getElementById('hl-bottom-title').textContent,
+      note: document.getElementById('hl-measure-note').textContent,
+      result: document.getElementById('hl-result').textContent,
+      dashed: document.querySelectorAll('#hl-chart-measure path[stroke-dasharray="6 5"]').length,
+      finding: document.getElementById('hl-finding').textContent,
+    }));
+    r.delays === 'Same year|1 year|2 years' && r.pressed === '1 year' && /delay is now 1 year/.test(r.notice) && /federal only/.test(r.title) && /economy shrinks/.test(r.note) && /years.*one unusual year/.test(r.result) && r.dashed === 1 && /federal debt/.test(r.finding)
+      ? pass(`links debt: yearly delays, delay change explained, federal label, estimates dashed: "${r.finding}"`) : fail(`debt: ${JSON.stringify(r)}`);
+    await page.focus('#hl-chart-measure svg');
+    await page.keyboard.press('End');
+    await page.keyboard.press('ArrowLeft');
+    const tips = await page.evaluate(() => ['hl-chart-house', 'hl-chart-measure'].map((id) => {
+      const t = document.querySelector(`#${id} .tooltip`);
+      return t && !t.hidden ? t.querySelector('strong').textContent : null;
+    }));
+    tips[1] && /^\d{4}-\d{2}/.test(tips[1]) && tips[0] && tips[1].startsWith(tips[0]) ? pass(`links debt: keyboard on the debt chart shows the same financial year on both (${tips[0]} | ${tips[1]})`) : fail(`debt keyboard: ${JSON.stringify(tips)}`);
+    // Since 2010: too little data, but the charts stay.
+    await page.click('#hl-periods button[data-k="since2010"]');
+    const t = await page.evaluate(() => ({ f: document.getElementById('hl-finding').textContent, svg: !!document.querySelector('#hl-chart-measure svg'), glance: document.getElementById('hl-glance-intro').textContent }));
+    /Too little data for a reliable answer: only \d+ years/.test(t.f) && t.svg && /small charts show the figures without a label/.test(t.glance) ? pass('links debt since 2010: "Too little data", charts still shown, overview without labels') : fail(`since 2010: ${JSON.stringify(t)}`);
+    // Back to a quarterly measure: 1 year becomes 12 months.
+    await page.click('#hl-measures button[data-k="rates"]');
+    const back = await page.evaluate(() => document.querySelector('#hl-delay [aria-pressed="true"]')?.textContent);
+    back === '12 months' ? pass('links: back to interest rates keeps the 12-month delay') : fail(`back: ${back}`);
+    if (errors.length) fail(`links stage 2 console errors: ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+  // Spending comparison: all levels of government for everyone, coverage note, years.
+  {
+    const { ctx, page } = await open(1440, `${HO}?lm=spending`);
+    const r = await page.evaluate(() => ({
+      gov: document.getElementById('hlw-gov-note').textContent,
+      hidden: document.getElementById('hlw-gov-note').hidden,
+      showing: document.getElementById('hlw-showing').textContent,
+      rows: document.querySelectorAll('#hlw-rows li').length,
+      rowText: document.querySelector('#hlw-rows li')?.textContent,
+      rates: document.getElementById('hlw-rates-note').hidden,
+      euro: document.getElementById('hlw-euro-note').hidden,
+    }));
+    !r.hidden && /All levels of government for every country, including Australia/.test(r.gov) && /ends in \d{4}/.test(r.showing) && r.rows === 8 && /years/.test(r.rowText) && r.rates && r.euro
+      ? pass('links spending comparison: all levels for every country, coverage note, yearly end date, no euro or rates note') : fail(`spending compare: ${JSON.stringify(r)}`);
+    // All five at a glance: fixed order, chance note.
+    const g = await page.evaluate(() => ({
+      rows: [...document.querySelectorAll('#hl-glance tbody th')].map((t) => t.textContent),
+      sparks: document.querySelectorAll('#hl-glance svg').length,
+      chance: [...document.querySelectorAll('#hl-glance-block .caution')].map((c) => c.textContent).join(''),
+    }));
+    g.rows.length === 5 && /^Interest rates/.test(g.rows[0]) && /^Government spending/.test(g.rows[4]) && g.sparks === 10 && /linked by chance/.test(g.chance)
+      ? pass('all five at a glance: fixed order, paired small charts, chance note') : fail(`glance: ${JSON.stringify(g)}`);
+    await ctx.close();
+  }
+  // Links from other pages open the tool with the right measure; the World link carries the countries.
+  for (const [path, id, measure] of [['money.html', 'money-house-link', 'money'], ['money.html', 'prices-house-link', 'inflation'], ['debt.html', 'history-house-link', 'debt'], ['debt.html', 'spending-house-link', 'spending']]) {
+    const { ctx, page } = await open(1440, BASE + path);
+    await page.click(`#${id}`);
+    await page.waitForFunction(READY['housing.html']);
+    const k = await page.evaluate(() => document.querySelector('#hl-measures [aria-pressed="true"]')?.dataset.k);
+    k === measure ? pass(`${path} "Compare with house prices" opens ${measure}`) : fail(`${path} ${id}: ${k}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(1440, `${BASE}world.html?m=debt&cmp=USA,GBR`);
+    const href = await page.getAttribute('#world-house-link', 'href');
+    await page.click('#world-house-link');
+    await page.waitForFunction(READY['housing.html']);
+    const r = await page.evaluate(() => ({ k: document.querySelector('#hl-measures [aria-pressed="true"]')?.dataset.k, rows: [...document.querySelectorAll('#hlw-rows li strong')].map((s) => s.textContent).join('|') }));
+    r.k === 'debt' && /United States/.test(r.rows) && /United Kingdom/.test(r.rows) ? pass(`World "Compare with house prices" opens debt for the same countries (${href})`) : fail(`world link: ${href} ${JSON.stringify(r)}`);
+    await ctx.close();
+  }
+  // Phone: tap government debt.
+  {
+    const { ctx, page } = await open(390, HO, { hasTouch: true, isMobile: true });
+    await page.locator('#hl-measures button[data-k="debt"]').scrollIntoViewIfNeeded();
+    await page.tap('#hl-measures button[data-k="debt"]');
+    const r = await page.evaluate(() => ({ k: document.querySelector('#hl-measures [aria-pressed="true"]')?.dataset.k, over: document.documentElement.scrollWidth - innerWidth }));
+    r.k === 'debt' && r.over <= 0 ? pass('links touch: government debt by tap, no sideways scrolling') : fail(`touch debt: ${JSON.stringify(r)}`);
+    await ctx.close();
+  }
+}
+

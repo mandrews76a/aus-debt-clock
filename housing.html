@@ -174,7 +174,7 @@
       <div class="hp-ex"><div id="hl-measure-ex"></div></div>
       <p class="note" id="hl-measure-note"></p>
       <div class="chart-box" id="hl-chart-measure"></div>
-      <p class="small-note">The two charts share one timeline. Point at, tap, or use the arrow keys on either chart to see the same quarter on both.</p>
+      <p class="small-note" id="hl-link-note">The two charts share one timeline. Point at, tap, or use the arrow keys on either chart to see the same quarter on both.</p>
       <p class="today" id="hl-today" hidden></p>
 
       <div class="controls-block">
@@ -210,6 +210,13 @@
         <div class="hp-ex" id="hl-research-box"><p class="ex-label">What does the research say about interest rates?</p><div data-explainer="hl-research"></div></div>
       </div>
 
+      <div id="hl-glance-block">
+        <h3 id="hl-glance-head">All five at a glance</h3>
+        <p class="summary" id="hl-glance-intro"></p>
+        <p class="caution">With this many comparisons, some will look linked by chance.</p>
+        <div class="table-wrap" id="hl-glance"></div>
+      </div>
+
       <div id="hl-cycles-block" hidden>
         <h3>Rising and falling interest rates since 1990</h3>
         <p class="small-note" id="hl-cycle-rule"></p>
@@ -224,11 +231,11 @@
         <p id="hl-pandemic"></p>
         <h3>How it is calculated</h3>
         <ul class="small-list" id="hl-methods"></ul>
-        <p>Only changes are compared, never totals. Gaps in a series stay gaps. A link needs at least 40 quarters; below that the charts are shown with "Too little data for a reliable answer". Strength labels go by the size of the correlation, not its sign: under 0.2 no clear link, 0.2 to 0.39 weak, 0.4 to 0.69 moderate, 0.7 or more strong. A negative correlation is a normal result: it means house prices tended to grow more slowly when the measure rose.</p>
+        <p>Only changes are compared, never totals. Gaps in a series stay gaps. A link needs at least 40 quarters for quarterly measures (interest rates, inflation, money supply) and at least 25 years for yearly ones (government debt and spending); below that the charts are shown with "Too little data for a reliable answer". With yearly figures, one unusual year can change a result. Strength labels go by the size of the correlation, not its sign: under 0.2 no clear link, 0.2 to 0.39 weak, 0.4 to 0.69 moderate, 0.7 or more strong. A negative correlation is a normal result: it means house prices tended to grow more slowly when the measure rose.</p>
         <p>Research mentioned: <a href="https://www.rba.gov.au/publications/rdp/2019/2019-01/full.html">RBA Research Discussion Paper 2019-01</a> (the authors' views, not necessarily the RBA's) and <a href="https://www.rba.gov.au/speeches/2022/sp-so-2022-09-19.html">"Interest Rates and the Property Market"</a>, a speech by Jonathan Kearns, 19 September 2022.</p>
         <h3>The charts as a table</h3>
         <div class="table-wrap" id="hl-table"></div>
-        <p id="hl-source">Sources: house prices, Bank for International Settlements (BIS), Selected residential property prices; national sources. Central bank rates: BIS, Central bank policy rates; national sources. Consumer prices: ABS, from RBA Table G1, and for other countries BIS consumer prices; national sources. Australian cash rate and home loan rate: RBA Tables A2, F1.1 and F5. Money supply: as on the <a href="money.html#money">Money &amp; prices page</a>. BIS figures may be reused if the BIS is credited; this site is not endorsed by the BIS (<a href="https://data.bis.org/help/legal">BIS terms of use</a>).</p>
+        <p id="hl-source">Sources: house prices, Bank for International Settlements (BIS), Selected residential property prices; national sources. Central bank rates: BIS, Central bank policy rates; national sources. Consumer prices: ABS, from RBA Table G1, and for other countries BIS consumer prices; national sources. Australian cash rate and home loan rate: RBA Tables A2, F1.1 and F5. Money supply: as on the <a href="money.html#money">Money &amp; prices page</a>. Federal debt: Australian Government Final Budget Outcomes and Budget Papers, as on the <a href="debt.html">Debt page</a>. Federal payments: MYEFO 2026-27, Appendix E, Table E.1. Government debt and spending for every country in the comparison: International Monetary Fund, Public Finances in Modern History Database. BIS figures may be reused if the BIS is credited; this site is not endorsed by the BIS (<a href="https://data.bis.org/help/legal">BIS terms of use</a>).</p>
       </details>
     </section>
 
@@ -240,6 +247,7 @@
       <p class="caution" id="hlw-rates-note">Home loans work differently in each country, so the same rate change can have a different effect.</p>
       <p class="summary" id="hlw-showing"></p>
       <p class="note" id="hlw-euro-note" hidden></p>
+      <p class="note" id="hlw-gov-note" hidden></p>
       <div id="hlw-group-note"></div>
       <div id="hlw-rows"></div>
 
@@ -264,8 +272,8 @@
         <summary>Details and sources</summary>
         <h3>Who is missing, and why</h3>
         <ul class="small-list" id="hlw-missing"></ul>
-        <p>Every country uses the same period, delay and end quarter, so the results line up. Each row says how many quarters its result rests on. Groups are never averaged: the G7, G20 and EU show their members side by side.</p>
-        <p>Central bank rates are averaged over each quarter and compared as the change over 12 months. No change is calculated across a switch to a different rate, or across a country joining the euro. Money supply figures exist on this site only for Australia, the United States, the euro area, the United Kingdom, Japan and Canada.</p>
+        <p>Every country uses the same period, delay and end quarter, so the results line up. Each row says how many quarters or years its result rests on. Groups are never averaged: the G7, G20 and EU show their members side by side.</p>
+        <p>Central bank rates are averaged over each quarter and compared as the change over 12 months. No change is calculated across a switch to a different rate, or across a country joining the euro. Money supply figures exist on this site only for Australia, the United States, the euro area, the United Kingdom, Japan and Canada. Government debt and spending come from the IMF for every country, Australia included, and cover all levels of government where the IMF has them, so Australia's figures here are higher than its federal-only figures above. The IMF has no euro area figure, because each member has its own.</p>
       </details>
     </section>
 

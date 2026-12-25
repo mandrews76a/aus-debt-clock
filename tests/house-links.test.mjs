@@ -6,11 +6,11 @@ import { addQuarters } from '../js/link.js';
 import { mergeQuery, HOUSING_KEYS, LINK_KEYS, HOUSING_PAGE_KEYS, ALL_KEYS } from '../js/url.js';
 import { parseHousingState, serializeHousingState } from '../js/housing.js';
 import {
-  breakDates, regimes, dailyToQuarterly, monthlyToQuarterly, parseRbaA2, euroSplice, toSeries, rateErrors,
+  breakDates, regimes, dailyToQuarterly, monthlyToQuarterly, parseRbaA2, euroSplice, toSeries, rateErrors, parseTableE1, imfYearly, yearlyErrors,
 } from '../scripts/lib/house-links-build.mjs';
 
 const load = (n) => JSON.parse(fs.readFileSync(`data/${n}.json`, 'utf8'));
-const real = { housing: load('housing'), links: load('house-links'), money: load('money-prices') };
+const real = { housing: load('housing'), links: load('house-links'), money: load('money-prices'), history: load('history'), payments: load('federal-payments') };
 const html = fs.readFileSync('housing.html', 'utf8');
 
 // ---------- made-up data with a known link ----------
@@ -128,7 +128,7 @@ test('real data: Australia, interest rates, defaults', () => {
 });
 
 test('every finding matches the measure, country, period and delay shown', () => {
-  for (const code of ['AU', 'US', 'GB', 'DE', 'NZ']) for (const measure of H.MEASURE_ORDER) for (const period of H.PERIOD_ORDER) for (const delay of H.DELAYS) {
+  for (const code of ['AU', 'US', 'GB', 'DE', 'NZ']) for (const measure of H.MEASURE_ORDER) for (const period of H.PERIOD_ORDER) for (const delay of H.delaysFor(measure)) {
     const o = { measure, period, delay };
     const res = H.analyse(real, code, o);
     const f = H.finding(real, res, o).text;
@@ -136,10 +136,14 @@ test('every finding matches the measure, country, period and delay shown', () =>
     if (!res.enough || res.flat) continue;
     const name = code === 'AU' ? 'Australia' : code === 'US' ? 'the United States' : code === 'GB' ? 'the United Kingdom' : code === 'DE' ? 'Germany' : 'New Zealand';
     assert.ok(f.includes(`in ${name} `), f);
-    assert.ok(f.startsWith(H.PERIODS[period].to ? `From ${res.first.slice(0, 4)} to ${res.last.slice(0, 4)}` : `Since ${res.first.slice(0, 4)}`), f);
+    const fy = res.yearKind === 'fy';
+    const a = fy ? `${Number(res.first.slice(0, 4)) - 1}-${res.first.slice(2, 4)}` : res.first.slice(0, 4);
+    const b = fy ? `${Number(res.last.slice(0, 4)) - 1}-${res.last.slice(2, 4)}` : res.last.slice(0, 4);
+    assert.ok(f.startsWith(H.PERIODS[period].to ? `From ${a} to ${b}` : `Since ${a}`), f);
     const w = H.words(measure, { code });
     assert.ok(f.includes(res.strength === 'none' ? w.noun : w.event), f);
-    assert.ok(f.includes(res.strength === 'none' ? H.delayAfterNoun(delay).trim() : H.delayBefore(delay)), f);
+    assert.ok(f.includes(res.strength === 'none' ? H.delayAfterNoun(delay, res.yearly).trim() : H.delayBefore(delay, res.yearly)), f);
+    if (H.isYearly(measure)) assert.match(H.resultLine(res), new RegExp(`from ${res.n} years.*one unusual year can change`), f);
     assert.ok(!/cause/i.test(f), f);
   }
 });
@@ -237,6 +241,7 @@ test('the page has the cautions, the explainers and no duplicate ids', () => {
   assert.equal(ex['hl-policy'].short, "The main interest rate each country's central bank sets.");
   assert.equal(ex['hl-homeloan'].short, 'The standard variable rate big banks advertise. Many borrowers pay less.');
   assert.equal(ex['hl-growth'].short, 'How much house prices have changed compared with a year earlier.');
+  assert.equal(ex['hl-spending'].short, 'What governments spend in a year, compared with the size of the whole economy.');
   assert.match(ex['hl-research'].body.join(' '), /not necessarily the Reserve Bank's/);
 });
 
@@ -279,4 +284,173 @@ test('rate checks: range from 2000, and revisions against the last good file', (
   assert.equal(rateErrors('X', { first: '2000-Q1', values: [500, ...Array(40).fill(3)] }).length, 1);
   const prev = { first: '2000-Q1', values: Array(10).fill(3) };
   assert.equal(rateErrors('X', { first: '2000-Q1', values: [4, ...Array(9).fill(3)] }, prev).length, 1);
+});
+
+// ---------- stage 2: yearly measures ----------
+const yearlyData = (debtRows, extra = {}) => ({
+  housing: {
+    countries: { AU: { name: 'Australia', nominal: extra.house } },
+    groups: {},
+  },
+  links: { australia: {}, euroJoin: {}, missing: {} },
+  money: {},
+  history: { rows: debtRows, source: 'test' },
+  payments: { rows: [], source: 'test' },
+});
+
+test('yearly: made-up series with a known link score exactly 1.0 and -1.0 at a 1-year delay, with the right words', () => {
+  // Debt changes over the financial year: alternating, so a 1-year delay is the only exact match.
+  const n = 40;
+  const change = Array.from({ length: n }, (_, i) => ((i * 7) % 5) - 2 + (i % 3) * 0.5);
+  let lvl = 30;
+  const rows = [{ year: '1970-71', estimate: false, grossPctGdp: lvl }];
+  for (let i = 0; i < n; i++) { lvl += change[i]; rows.push({ year: `${1971 + i}-${String(72 + i).slice(-2)}`, estimate: false, grossPctGdp: Math.round(lvl * 1000) / 1000 }); }
+  // An estimate row must never be used: make it wildly different.
+  rows.push({ year: `${1971 + n}-${String(72 + n).slice(-2)}`, estimate: true, grossPctGdp: 500 });
+  for (const sgn of [1, -1]) {
+    // House price index whose growth to the June quarter of year t+1 = 2 + sgn × debt change in year t.
+    const first = '1971-Q2';
+    const values = [];
+    let v = 100;
+    for (let q = 0; q < (n + 3) * 4; q++) {
+      const yearIdx = Math.floor(q / 4);
+      if (q > 0 && q % 4 === 0) {
+        const c = change[yearIdx - 2];
+        const g = c == null ? 3 : 2 + sgn * c;
+        v *= 1 + g / 100;
+      }
+      values.push(Math.round(v * 1e6) / 1e6);
+    }
+    const d = yearlyData(rows, { house: { first, values } });
+    const o = { measure: 'debt', period: 'all', delay: 12 };
+    const r = H.analyse(d, 'AU', o);
+    assert.equal(r.r, sgn, `r at 1 year = ${r.r}`);
+    assert.equal(r.unit, 'years');
+    assert.ok(r.n >= 25);
+    assert.equal(r.strength, 'strong');
+    assert.equal(r.direction, sgn > 0 ? 'same' : 'opposite');
+    const f = H.finding(d, r, o).text;
+    assert.match(f, new RegExp(`usually been ${sgn > 0 ? 'faster' : 'slower'} in the year after federal debt rose as a share of the economy`));
+    assert.match(H.resultLine(r), /one unusual year can change this result/);
+    for (const other of [0, 24]) assert.ok(Math.abs(H.analyse(d, 'AU', { ...o, delay: other }).r ?? 0) < 0.99, `delay ${other}`);
+    // The estimate (500% of GDP) never enters the result.
+    assert.ok(!r.pairs.some((p) => Math.abs(p.x) > 100));
+  }
+});
+
+test('yearly: financial years match house price growth to the June quarter; calendar years to December', () => {
+  assert.equal(H.fyKey('2001-02'), '2002-Q2');
+  assert.equal(H.calKey(2002), '2002-Q4');
+  assert.equal(H.pointLabel('2002-Q2', { yearly: true, yearKind: 'fy' }), '2001-02');
+  assert.equal(H.pointLabel('2002-Q4', { yearly: true, yearKind: 'cal' }), '2002');
+  // Hand-worked: debt 20 -> 22.5 -> 21 (% of GDP): changes +2.5 then -1.5 percentage points.
+  assert.deepEqual(H.change1y({ '2001-Q2': 20, '2002-Q2': 22.5, '2003-Q2': 21 }), { '2002-Q2': 2.5, '2003-Q2': -1.5 });
+  // A gap stays a gap: no change across a missing year.
+  assert.deepEqual(H.change1y({ '2001-Q4': 20, '2003-Q4': 25 }), {});
+  assert.equal(H.comparedText('debt', 2.5), '+2.5 percentage points');
+  assert.equal(H.comparedText('spending', -1), '−1.0 percentage point');
+  // Real data: Australia's federal debt in 2020-21 compared with house price growth to the June quarter 2022 (1-year delay).
+  const r = H.analyse(real, 'AU', { measure: 'debt', period: 'all', delay: 12 });
+  const p = r.pairs.find((x) => x.xp === '2021-Q2');
+  const hist = Object.fromEntries(real.history.rows.map((x) => [x.year, x.grossPctGdp]));
+  assert.equal(Math.round(p.x * 10) / 10, Math.round((hist['2020-21'] - hist['2019-20']) * 10) / 10);
+  assert.equal(p.yp, '2022-Q2');
+  const idx = H.toMap(real.housing.countries.AU.nominal);
+  assert.ok(Math.abs(p.y - (idx['2022-Q2'] / idx['2021-Q2'] - 1) * 100) < 1e-9);
+});
+
+test('yearly: no estimate or projection enters a result; 25 years needed; pandemic years by whole year', () => {
+  const est = new Set(real.payments.rows.filter((x) => x.estimate).map((x) => H.fyKey(x.year)));
+  const estD = new Set(real.history.rows.filter((x) => x.estimate).map((x) => H.fyKey(x.year)));
+  for (const [m, e] of [['spending', est], ['debt', estD]]) for (const delay of H.DELAYS_YEARLY) {
+    const r = H.analyse(real, 'AU', { measure: m, period: 'all', delay });
+    assert.ok(r.pairs.every((p) => !e.has(p.xp)), `${m} ${delay}`);
+  }
+  const t = H.analyse(real, 'AU', { measure: 'debt', period: 'since2010' });
+  assert.equal(t.enough, false);
+  assert.match(H.finding(real, t, { measure: 'debt' }).text, /Too little data for a reliable answer: only \d+ years .* at least 25/);
+  assert.equal(H.yearKeyInPandemic('2020-Q2'), true); // 2019-20 includes March and June 2020
+  assert.equal(H.yearKeyInPandemic('2024-Q2'), true); // 2023-24 includes the second half of 2023
+  assert.equal(H.yearKeyInPandemic('2024-Q4'), false);
+  assert.equal(H.yearKeyInPandemic('2019-Q4'), false);
+});
+
+test('yearly: delays are same year, 1 year and 2 years; switching measure says when the delay changed', () => {
+  assert.deepEqual(H.delaysFor('debt'), [0, 12, 24]);
+  assert.equal(H.delayShort(12, true), '1 year');
+  assert.equal(H.delayStatement(0, true), 'Delay: none. House price growth is compared with the measure in the same year.');
+  assert.deepEqual(H.delayFor('spending', 18).delay, 12);
+  assert.match(H.delayFor('spending', 18).notice, /1 year/);
+  assert.equal(H.delayFor('spending', 24).notice, null);
+  assert.equal(H.parseLinkState('?lm=debt&ld=6', real).delay, 12);
+  assert.equal(H.parseLinkState('?lm=debt&ld=24', real).delay, 24);
+});
+
+test('debt and spending: federal for Australia, all levels in the comparison, never mixed', () => {
+  assert.equal(H.measureSeries(real, 'AU', 'debt').coverage, 'federal');
+  assert.equal(H.measureSeries(real, 'AU', 'debt', { source: 'imf' }).coverage, 'all');
+  const c = H.compareRows(real, ['G7'], { measure: 'spending' });
+  for (const r of c.rows.filter((x) => x.available)) assert.equal(r.res.coverage, 'all', r.code);
+  assert.ok(c.rows.every((r) => !r.euro));
+  assert.match(H.measureNote('debt', H.measureSeries(real, 'AU', 'debt')), /^Federal only\..*economy shrinks/);
+  assert.match(H.measureNote('spending', H.measureSeries(real, 'US', 'spending')), /^All levels of government\..*economy shrinks/);
+  assert.match(H.measureSeries(real, 'SG', 'debt').reason, /Singapore/);
+});
+
+test('all five at a glance: fixed order, same years, 1-year delay, no ranking', () => {
+  const g = H.glance(real, 'AU', { period: 'since2000' });
+  assert.deepEqual(g.rows.map((r) => r.measure), H.MEASURE_ORDER);
+  const ok = g.rows.filter((r) => r.available);
+  for (const r of ok) assert.deepEqual(r.pairs.map((p) => p.xp), g.years);
+  for (const r of ok) for (const p of r.pairs) assert.equal(p.yp, addQuarters(p.xp, 4));
+  assert.ok(g.years.every((k) => k.endsWith('-Q2')));
+  assert.match(H.glanceIntro(real, g), /can differ from the quarterly results/);
+  const few = H.glance(real, 'AU', { period: 'since2010' });
+  assert.equal(few.enough, false);
+  assert.match(H.glanceIntro(real, few), /Too little data .* small charts show the figures without a label/);
+  for (const r of few.rows) assert.doesNotMatch(H.glanceText(r, few, 'AU'), /link/);
+  const nz = H.glance(real, 'NZ', {});
+  assert.equal(nz.rows.find((r) => r.measure === 'money').available, false);
+  assert.ok(nz.years.every((k) => k.endsWith('-Q4')));
+  const text = JSON.stringify(g) + H.glanceIntro(real, g);
+  assert.doesNotMatch(text, /explain|winner|best|strongest/i);
+});
+
+test('MYEFO Table E.1 text: payments as % of GDP, estimates marked', () => {
+  const t = `2024-25          716,951        25.7          726,941               5.5       26.1             7,321            -9,990        -0.4
+2025-26          764,358        26.0          786,612               4.3       26.8             7,408           -22,254        -0.8
+2026-27 (e)      806,889        26.1          831,951               1.8       26.9             8,184           -25,062        -0.8`;
+  assert.deepEqual(parseTableE1(t), [
+    { year: '2024-25', estimate: false, paymentsPctGdp: 26.1 },
+    { year: '2025-26', estimate: false, paymentsPctGdp: 26.8 },
+    { year: '2026-27', estimate: true, paymentsPctGdp: 26.9 },
+  ]);
+  const rows = real.payments.rows;
+  assert.equal(rows[0].year, '1970-71');
+  assert.equal(rows.find((r) => r.year === '2020-21').paymentsPctGdp, 31.2);
+  assert.equal(rows.find((r) => r.year === '1991-92').paymentsPctGdp, 25.5);
+  assert.equal(real.payments.estimatesFrom, '2026-27');
+});
+
+test('IMF yearly series: every year kept, gaps as null, only wanted economies', () => {
+  const out = imfYearly({ AUS: { 1999: 10, 2000: 11, 2002: 12.345 }, ZZZ: { 2000: 1 } }, { AUS: 'AU' }, ['AU'], { from: 1960 });
+  assert.deepEqual(out, { AU: { first: 1999, values: [10, 11, null, 12.35] } });
+  assert.deepEqual(yearlyErrors('x', { first: 2000, values: [500] }, null).length, 2);
+});
+
+test('"Compare with house prices" links open the tool with the right measure and say what differs', () => {
+  const page = (f) => fs.readFileSync(f, 'utf8');
+  const want = [
+    ['money.html', 'money-house-link', 'money', /same 12-month growth/],
+    ['money.html', 'prices-house-link', 'inflation', /same consumer price figures/],
+    ['debt.html', 'history-house-link', 'debt', /change each financial year, not the total/],
+    ['debt.html', 'spending-house-link', 'spending', /not interest alone/],
+    ['world.html', 'world-house-link', 'debt', /all levels of government/],
+  ];
+  for (const [file, id, measure, note] of want) {
+    const m = page(file).match(new RegExp(`<p class="house-link"><a class="compare-link" id="${id}" href="housing\\.html\\?lm=${measure}#hl-(main|world)">Compare with house prices</a> <span class="small-note">([^<]+)</span>`));
+    assert.ok(m, `${file} ${id}`);
+    assert.match(m[2], note, id);
+    assert.equal(H.parseLinkState(`?lm=${measure}`, real).measure, measure);
+  }
 });

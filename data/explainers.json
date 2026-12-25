@@ -606,6 +606,79 @@
         "text": "RBA Research Discussion Paper 2019-01, \"A Model of the Australian Housing Market\" (Trent Saunders and Peter Tulip, March 2019)",
         "url": "https://www.rba.gov.au/publications/rdp/2019/2019-01/full.html"
       }
+    },
+    "hl-spending": {
+      "title": "Government spending",
+      "short": "What governments spend in a year, compared with the size of the whole economy.",
+      "what": "Everything a government pays out in a year, such as pensions, hospitals, schools and defence, as a share of the economy (GDP).",
+      "contains": "Australia's own chart shows federal payments only, for financial years to 30 June. The country comparison shows all levels of government, from the International Monetary Fund.",
+      "goodFor": "Seeing whether government spending is growing faster or slower than the economy.",
+      "notTell": "What the money was spent on, or whether it was spent well.",
+      "risesFalls": "It rises when spending grows faster than the economy, or when the economy shrinks, as in a recession. It falls when the economy grows faster than spending.",
+      "official": {
+        "text": "Payments are equal to cash payments for operating activities, purchases of non-financial assets and principal payments of lease liabilities.",
+        "source": "Australian Government, Mid-Year Economic and Fiscal Outlook 2026-27, Appendix E, Table E.1, note (c) (federal payments)",
+        "url": "https://budget.gov.au/content/myefo/index.htm"
+      }
+    },
+    "hl-govdebt": {
+      "title": "Government debt (all levels)",
+      "short": "What national, state and local governments owe, compared with the size of the whole economy.",
+      "what": "The total that governments owe, shown as a share of the economy (GDP). Where the IMF has the figures, it covers every level of government.",
+      "contains": "One figure a year for each country, from the International Monetary Fund's Public Finances in Modern History database. For some countries and early years it covers the national government only.",
+      "goodFor": "Comparing countries on the same basis.",
+      "notTell": "What the money was borrowed for, or what governments own.",
+      "risesFalls": "It rises when governments borrow more than the economy grows, or when the economy shrinks. It falls when the economy grows faster than debt."
+    },
+    "hl-debt-why": {
+      "title": "Why might government debt affect house prices?",
+      "short": "Borrowing lets governments spend more now, which can add to incomes and to demand for homes.",
+      "body": [
+        "When a government borrows and spends, households and businesses can end up with more money, and some of it goes on housing.",
+        "Some borrowing pays for things that make places nicer to live in, such as roads and rail, which can lift prices nearby."
+      ]
+    },
+    "hl-debt-whynot": {
+      "title": "Why might it not?",
+      "short": "House prices depend mostly on loans, incomes and how many homes there are.",
+      "body": [
+        "A change in debt says little about what the money was spent on.",
+        "Heavy borrowing can push interest rates up, which can slow house prices instead.",
+        "Federal debt leaves out state governments, which run most planning and housing rules."
+      ]
+    },
+    "hl-debt-reverse": {
+      "title": "Could it work the other way round?",
+      "short": "Yes. A housing boom brings in more tax, so governments may need to borrow less.",
+      "body": [
+        "Rising house prices usually come with more buying, building and spending, which lifts tax revenue.",
+        "A housing slump can do the opposite: less tax comes in and debt can rise.",
+        "Stamp duty on home sales goes to state governments, not the federal government."
+      ]
+    },
+    "hl-spending-why": {
+      "title": "Why might government spending affect house prices?",
+      "short": "Spending adds to people's incomes, and some of it goes directly on housing.",
+      "body": [
+        "When governments spend more, jobs and incomes can grow, so people can afford to pay more for a home.",
+        "Some spending goes straight to housing, such as grants to first home buyers and help with rent."
+      ]
+    },
+    "hl-spending-whynot": {
+      "title": "Why might it not?",
+      "short": "Most spending goes on health, pensions and schools, which have little direct link with housing.",
+      "body": [
+        "Spending can rise as a share of the economy because the economy shrinks, as in a recession, when house prices often fall.",
+        "Spending that helps build more homes can slow price rises instead."
+      ]
+    },
+    "hl-spending-reverse": {
+      "title": "Could it work the other way round?",
+      "short": "Yes. When house prices fall and the economy slows, governments often spend more to support jobs.",
+      "body": [
+        "Payments such as unemployment benefits rise by themselves when people lose their jobs.",
+        "A housing boom lifts incomes and the economy, so the same spending becomes a smaller share of it."
+      ]
     }
   }
 }

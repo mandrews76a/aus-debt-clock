@@ -6,6 +6,13 @@
 // Correlations use growth rates only, never raw levels (both levels rise over time, so
 // they would look linked even if they were not).
 
+import {
+  MIN_QUARTERS, PANDEMIC, STRENGTHS, addQuarters, quarterX, inPandemic, pearson, strengthOf, score, fmtR,
+  pandemicSentence, pandemicResult,
+} from './link.js';
+
+export { MIN_QUARTERS, PANDEMIC, STRENGTHS, addQuarters, quarterX, pearson, strengthOf, fmtR, pandemicSentence };
+
 export const DELAYS = [0, 6, 12, 18, 24];
 export const DEFAULT_DELAY = 12;
 export const PERIODS = {
@@ -17,28 +24,8 @@ export const PERIODS = {
 export const DEFAULT_PERIOD = 'since2000';
 export const DEFAULT_COUNTRY = 'AU';
 export const ORDER = ['AU', 'US', 'EA', 'GB', 'JP', 'CA'];
-export const MIN_QUARTERS = 40;
-export const PANDEMIC = { from: '2020-Q1', to: '2023-Q4' };
-
-// Cut-offs for the strength labels (by the size of the correlation, ignoring its sign).
-// A convention, not a law.
-export const STRENGTHS = [
-  { key: 'strong', min: 0.7, label: 'Strong', phrase: 'strong link' },
-  { key: 'moderate', min: 0.4, label: 'Moderate', phrase: 'moderate link' },
-  { key: 'weak', min: 0.2, label: 'Weak', phrase: 'weak link' },
-  { key: 'none', min: 0, label: 'No clear link', phrase: 'no clear link' },
-];
 
 // ---------- quarters ----------
-export function addQuarters(q, n) {
-  const [y, s] = q.split('-Q').map(Number);
-  const t = y * 4 + (s - 1) + n;
-  return `${Math.floor(t / 4)}-Q${(t % 4) + 1}`;
-}
-export const quarterX = (q) => {
-  const [y, s] = q.split('-Q').map(Number);
-  return y + (s - 0.5) / 4;
-};
 const QNAME = { 1: 'Mar', 2: 'Jun', 3: 'Sep', 4: 'Dec' };
 /** "2026-Q3" -> "Sep quarter 2026" */
 export const quarterLabel = (q) => {
@@ -46,38 +33,6 @@ export const quarterLabel = (q) => {
   return `${QNAME[Number(s)]} quarter ${y}`;
 };
 const year = (q) => Number(q.slice(0, 4));
-const inPandemic = (q) => q >= PANDEMIC.from && q <= PANDEMIC.to;
-
-// ---------- statistics ----------
-/** Pearson correlation. Returns { r, n, flat }. r is null when n < 2 or a series does not vary. */
-export function pearson(xs, ys) {
-  const n = Math.min(xs.length, ys.length);
-  if (n < 2) return { r: null, n, flat: false };
-  let mx = 0;
-  let my = 0;
-  for (let i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
-  mx /= n;
-  my /= n;
-  let sxy = 0;
-  let sxx = 0;
-  let syy = 0;
-  for (let i = 0; i < n; i++) {
-    const dx = xs[i] - mx;
-    const dy = ys[i] - my;
-    sxy += dx * dy;
-    sxx += dx * dx;
-    syy += dy * dy;
-  }
-  if (sxx < 1e-12 || syy < 1e-12) return { r: null, n, flat: true };
-  const r = sxy / Math.sqrt(sxx * syy);
-  return { r: Math.max(-1, Math.min(1, r)), n, flat: false };
-}
-
-export function strengthOf(r) {
-  if (r == null) return STRENGTHS.at(-1);
-  const a = Math.abs(r);
-  return STRENGTHS.find((s) => a >= s.min);
-}
 
 // ---------- pairing ----------
 /** Money value for quarter index i: growth, or growth minus real GDP growth when adjusting. */
@@ -117,20 +72,9 @@ export function makePairs(c, { delay = DEFAULT_DELAY, period = DEFAULT_PERIOD, a
 /** The full result for one country and one set of choices. */
 export function analyse(c, opts = {}) {
   const pairs = makePairs(c, opts);
-  const { r, n, flat } = pearson(pairs.map((p) => p.money), pairs.map((p) => p.inflation));
-  const enough = n >= MIN_QUARTERS;
-  // Label from the rounded number that is shown, so the words always match the number.
-  const shown = r == null ? null : Math.round(r * 100) / 100;
-  const s = strengthOf(shown);
   return {
     pairs,
-    n,
-    r: shown,
-    flat,
-    enough,
-    strength: enough ? s.key : null,
-    label: enough ? s.label : 'Too little data',
-    direction: !enough || r == null || s.key === 'none' ? null : r > 0 ? 'same' : 'opposite',
+    ...score(pairs, 'money', 'inflation', MIN_QUARTERS),
     first: pairs[0]?.mq ?? null,
     last: pairs.at(-1)?.iq ?? null,
     delay: opts.delay ?? DEFAULT_DELAY,
@@ -148,7 +92,6 @@ export const delayShort = (d) => (d === 0 ? 'Same time' : `${d} months`);
 const nameFor = (adjust) => (adjust
   ? { noun: 'money growth above economic growth', faster: 'money grew faster than the economy' }
   : { noun: 'money growth', faster: 'money grew faster' });
-export const fmtR = (r) => (r == null ? '–' : `${r < 0 ? '−' : ''}${Math.abs(r).toFixed(2)}`);
 
 export function yearsText(res) {
   if (!res.first) return '';
@@ -196,36 +139,12 @@ export function directionText(res) {
   return 'No consistent direction.';
 }
 
-/**
- * Compare the correlation numbers, not the labels (0.23 to 0.18 can cross a label boundary
- * while hardly changing). Less than 0.1 apart: little difference. "Most of this link" only
- * when the link keeps its direction and at least halves. Otherwise: no clear link (under 0.2),
- * reversed, weaker or stronger.
- */
-export function pandemicSentence(withR, withoutR) {
-  const a = fmtR(withR);
-  const b = fmtR(withoutR);
-  const diff = Math.abs(Math.round((withR - withoutR) * 100)) / 100;
-  if (diff < 0.1) return `Leaving out 2020 to 2023 makes little difference: the correlation is ${b} without those years, against ${a} with them.`;
-  const sameSign = withR * withoutR > 0;
-  if (sameSign && Math.abs(withoutR) <= Math.abs(withR) / 2) return `Most of this link comes from the pandemic years. Without 2020 to 2023, the correlation falls from ${a} to ${b}.`;
-  // A flip of sign only counts as a reversal if the new link is big enough to have a label (0.2).
-  if (Math.abs(withoutR) < STRENGTHS.find((x) => x.key === 'weak').min) return `Without 2020 to 2023 there is no clear link: the correlation is ${b} instead of ${a}.`;
-  if (!sameSign && withR !== 0) return `Without 2020 to 2023 the link reverses: the correlation is ${b} instead of ${a}.`;
-  if (Math.abs(withoutR) < Math.abs(withR)) return `Without 2020 to 2023 the link is weaker: the correlation falls from ${a} to ${b}.`;
-  return `Without 2020 to 2023 the link is stronger: the correlation rises from ${a} to ${b}.`;
-}
-
 /** How the result changes when 2020 to 2023 is left out. Null when the period has no such years. */
 export function pandemicCheck(c, opts = {}) {
   const full = analyse(c, opts);
   if (!full.pairs.some((p) => inPandemic(p.mq) || inPandemic(p.iq))) return null;
   const without = analyse(c, { ...opts, excludePandemic: true });
-  let sentence;
-  if (!without.enough) sentence = `Without 2020 to 2023, only ${without.n} quarters are left, which is too little data to say.`;
-  else if (!full.enough) sentence = `Without 2020 to 2023 there are ${without.n} quarters, and the result is: ${without.strength === 'none' ? 'no clear link' : `${without.label.toLowerCase()} link`} (correlation ${fmtR(without.r)}).`;
-  else if (full.r == null || without.r == null) sentence = 'One of the two lines barely changed, so the effect of 2020 to 2023 cannot be measured.';
-  else sentence = pandemicSentence(full.r, without.r);
+  const sentence = pandemicResult(full, without, 'quarters');
   return { full, without, sentence };
 }
 

@@ -133,3 +133,38 @@ Stage 2 review
 - Checks: unit 113/113; browser suite (see final run); compare-main: every figure matches main; only the pandemic sentence differs, plus the money method note now sits in Details (same text).
 - Page lengths (390 / 1440 screens): Home 3.8/2.1, Debt 6.8/4.8, World 2.4/2.0, Money & prices 8.1/5.6 (was 13.6/8.0), Explained 32.1/16.3 (every explainer open by design).
 
+
+---
+
+# Housing: "Have house prices outrun everything else?" (branch feature/housing)
+
+## Plan (approved 25 Dec 2026: separate Housing page; average home price shows "Data unavailable"; OECD income and rent measures left out until confirmed)
+Placement: Money & prices is already 5.6 desktop screens with everything closed; this section adds about 3, so a separate Housing page (housing.html, sixth menu item).
+
+Data, checked 25 Dec 2026:
+| Series | Source / code | Real coverage | Quarterly conversion |
+|---|---|---|---|
+| House prices, before / after inflation | BIS WS_SPP Q.AU.N.628 / Q.AU.R.628 (index 2010=100; y/y is 771, not 368) | 1970-Q1 to 2026-Q3. Breaks: 1986-Q3, 2003-Q3, 2022-Q1. From 2022-Q1 all dwellings, whole country (not eight cities); 2003-Q3 to 2021-Q4 eight cities (ABS RPPI). Sources: CoreLogic, ABS, REIA | Already quarterly (BIS averages months) |
+| Consumer prices | ABS CPI via RBA G1 GCPIAG | 1922-Q2 to 2026-Q3 | Quarterly |
+| Wages | ABS Wage Price Index, total hourly rates excl. bonuses, SA (ABS index; fallback RBA H4 GWPIQP chained) | 1997-Q3 to 2026-Q3 | Quarterly |
+| Money supply | RBA D1 DGFABMM (official monthly broad money growth), chained into an index; avoids the July 2019 break in the totals | Aug 1976 to Nov 2026 | Last month of each quarter |
+| Average home price | ABS Total Value of Dwellings | Not verified: ABS site down 25 Dec 2026; reuse of CoreLogic-based figures unclear | Quarterly |
+| Price to income / price to rent | OECD Analytical house price indicators HPI_YDH / HPI_RPI | AUS income 1970-Q1 to 2026-Q3; rent 1972-Q3 to 2025-Q3. Ends vary by country (US rent 2024-Q4) | Quarterly |
+Earliest quarter all four main lines share: 1997-Q3 (wages start).
+Groups: no BIS or OECD figure for G7, G20 or EU, so members side by side with Australia's rank. BIS has all G7 and all 27 EU members; G20 lacks Argentina and Saudi Arabia.
+
+Steps
+- [x] scripts/fetch-housing.mjs (+ lib/housing-build.mjs) → data/housing.json; keep last good per series; record source, code, units, coverage, latest quarter, retrieved; add to monthly Action and UPDATING.md
+- [x] js/housing.js (pure: rebase, growth, compound growth, common end quarter, rank) + findings in js/findings.js
+- [x] Section: finding → main chart (four lines, toggles, direct labels, start-year choice, start date, cautions) → average price + states → country comparison → Details and sources
+- [x] Explainers (7 measures + 3 questions) in data/explainers.json, shown on Explained
+- [x] URL settings; tests (unit + browser); screenshots and review lists for approval
+
+## Review (housing)
+- Full review for approval: tasks/housing-review.md (findings per start year, G7 and New Zealand tables, every sentence and explainer, sources and terms, what could not be verified).
+- Reused: page builder and menu, line chart (new optional endLabel), info-button explainers, Details and sources, findings module, update downloader (moved to scripts/lib/download.mjs), monthly Action, UPDATING.md. The World page's country search moved to js/combo.js and is shared.
+- Phone menu: six tabs fit at 320px. Tablets (720 to 1023px) now show the short "Money" label, as phones do, so the bar does not scroll sideways at 768px.
+- Checks: unit 146/146 (33 new in tests/housing.test.mjs); browser 129/129 (housing: start year and toggles by keyboard, shared link, groups, search by keyboard, touch, no overflow at 320/390/768/1440/1920); every figure on the other pages matches main (tests/tools/compare-main.mjs, now works with the multi-page main); build --check passes.
+- Page lengths (390 / 1440 screens): Housing 6.8 / 4.8; Money & prices unchanged at 8.1 / 5.6.
+- For the owner to check later: UPDATING.md, "Still to verify" → "Housing".
+

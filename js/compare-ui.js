@@ -6,6 +6,7 @@ import {
 import { pct, dateLabel } from './format.js';
 import { compareFinding } from './findings.js';
 import { renderLineChart, onResize } from './linechart.js';
+import { initCombo } from './combo.js';
 
 const $ = (id) => document.getElementById(id);
 // Quick buttons: G7, G20, EU, USA, UK and New Zealand.
@@ -91,79 +92,11 @@ export function initCompare({ imf, fx, federal }) {
   }
 
   // ----- searchable picker (ARIA combobox) -----
-  const input = $('country-input');
-  const list = $('country-list');
   const countries = Object.entries(imf.entities)
     .filter(([c, e]) => e.type === 'country' && c !== 'AUS' && imf.series.debt[c]?.some((v) => v != null))
-    .map(([c, e]) => ({ code: c, name: e.name, flag: flag(e.iso2) }))
+    .map(([c, e]) => ({ code: c, label: `${flag(e.iso2)} ${e.name}`.trim(), name: e.name }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  let active = -1;
-  let matches = [];
-  const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const closeList = () => {
-    list.hidden = true;
-    input.setAttribute('aria-expanded', 'false');
-    input.removeAttribute('aria-activedescendant');
-    active = -1;
-  };
-  const openList = () => {
-    const q = norm(input.value.trim());
-    matches = countries.filter((c) => !q || norm(c.name).includes(q)).slice(0, 50);
-    list.replaceChildren(
-      ...(matches.length
-        ? matches.map((c, i) => {
-            const li = el('li', { id: `opt-${c.code}`, textContent: `${c.flag} ${c.name}`.trim() });
-            li.setAttribute('role', 'option');
-            li.setAttribute('aria-selected', String(i === active));
-            if (state.selected.includes(c.code)) li.append(' ✓');
-            li.addEventListener('mousedown', (e) => {
-              e.preventDefault();
-              choose(i);
-            });
-            return li;
-          })
-        : [el('li', { className: 'disabled', textContent: 'No matching country' })]),
-    );
-    list.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
-  };
-  const highlight = (i) => {
-    active = Math.max(0, Math.min(matches.length - 1, i));
-    [...list.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === active)));
-    const li = list.children[active];
-    if (li) {
-      input.setAttribute('aria-activedescendant', li.id);
-      li.scrollIntoView({ block: 'nearest' });
-    }
-  };
-  const choose = (i) => {
-    const c = matches[i];
-    if (!c) return;
-    select(c.code);
-    input.value = '';
-    closeList();
-  };
-  input.addEventListener('input', () => {
-    active = -1;
-    openList();
-  });
-  input.addEventListener('focus', openList);
-  input.addEventListener('blur', () => setTimeout(closeList, 100));
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (list.hidden) openList();
-      highlight(active + 1);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      highlight(active - 1);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      choose(active >= 0 ? active : 0);
-    } else if (e.key === 'Escape') {
-      closeList();
-    }
-  });
+  initCombo({ input: $('country-input'), list: $('country-list'), items: countries, isSelected: (c) => state.selected.includes(c), onChoose: select });
 
   // ----- render -----
   function render() {

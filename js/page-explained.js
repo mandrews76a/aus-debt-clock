@@ -6,7 +6,7 @@ import { setupExplainers } from './extras.js';
 import { renderSources } from './sources.js';
 import { sourcesList } from './sources-list.js';
 
-const d = await loadData(['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices']);
+const d = await loadData(['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing']);
 if (d.explainers) renderAllExplainers(document, d.explainers, { federal: d.federal, population: d.population, states: d.states });
 setupExplainers(d.federal, d.imf, d.fx);
 sourcesList(document.getElementById('source-list'), { ...d, prices: d['money-prices'] });

@@ -1,4 +1,4 @@
-// Compares every non-ticking figure on the old single page (a copy of main) with the new pages,
+// Compares every non-ticking figure on a copy of main (single page or multi-page) with this branch,
 // for the same data and settings. Usage: node tests/tools/compare-main.mjs <path-to-main-copy>
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -71,7 +71,8 @@ const STEPS = [
 ];
 const OLDW = { world: '', debt: '', money: '', home: '', explained: '', 'world?': '?cmp=G20,USA', moneyUS: '?pc=US&pp=pre2020&pd=24' };
 const NEWW = { world: 'world.html', debt: 'debt.html', money: 'money.html', home: '', explained: 'explained.html', 'world?': 'world.html?cmp=G20,USA', moneyUS: 'money.html?pc=US&pp=pre2020&pd=24' };
-const a = await grab(OLD, OLDW, STEPS);
+// Once main has the multi-page layout, both sides use the same page addresses.
+const a = await grab(OLD, fs.existsSync(path.join(oldRoot, 'world.html')) ? NEWW : OLDW, STEPS);
 const c = await grab(NEW, NEWW, STEPS);
 let bad = 0;
 for (const [name] of STEPS) {

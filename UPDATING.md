@@ -1,6 +1,6 @@
 # Updating the figures
 
-Every figure lives in `/data`. The page reads it at load time. Nothing in the pages (`index.html`, `debt.html`, `world.html`, `money.html`, `explained.html`) or `js/` holds a figure.
+Every figure lives in `/data`. The page reads it at load time. Nothing in the pages (`index.html`, `debt.html`, `world.html`, `money.html`, `housing.html`, `explained.html`) or `js/` holds a figure.
 After editing, run `npm test` (and `npm run test:browser` if you have Playwright), then check the page locally with `npm run serve`.
 
 Each figure needs: `value`, `unit`, `asAt` (and `asAtTime` with an explicit `+10:00`/`+11:00` offset for clock end points), `definition`, `source`, `sourceUrl`, `lastChecked`.
@@ -55,6 +55,26 @@ Series breaks shown on charts are listed in `BREAKS` in `scripts/fetch-money.mjs
 
 Credit: "Sources: National sources; BIS long consumer prices database, www.bis.org/statistics/cp.htm." (the BIS's requested citation; reuse is allowed if the BIS is cited, under https://data.bis.org/help/legal).
 
+## Automated: housing (`data/housing.json`)
+- The same monthly Action runs `node scripts/fetch-housing.mjs` and puts any change in the same pull request. The BIS usually refreshes house prices in the last week of each month, so the run on the 3rd picks them up; the ABS and RBA figures are quarterly.
+- Everything is quarterly. Each Australian line and each country is checked separately (implausible moves, revisions over 10% after rescaling, latest quarter more than a year old). One that fails **keeps its last good figures**, marked stale with the date, and the job goes red. Limits are in `scripts/lib/housing-build.mjs`.
+- Each Australian line records its source, series code, units, coverage, method, latest quarter and download date. Countries are stored from 1970 onwards.
+- The calculations (rebasing, growth, compound growth, common end quarter, rank) are in `js/housing.js`; the generated sentences are in `js/findings.js`.
+
+| Line | Source (series) | Coverage | How it is made quarterly |
+|---|---|---|---|
+| House prices, Australia | BIS WS_SPP Q:AU:N:628 (before inflation, 2010 = 100) | 1970 onwards. Breaks: 1986-Q3, 2003-Q3, 2022-Q1 (`AU_BREAKS` in the script). From 2022 the whole country; 2003 to 2021 the eight capital cities | Quarterly as published |
+| Consumer prices | ABS CPI, RBA Table G1 GCPIAG | 1922 onwards | Quarterly as published |
+| Wages | ABS Wage Price Index quarterly change, RBA Table H4 GWPIQP, linked into an index | September quarter 1997 onwards | Quarterly; linked from official % changes |
+| Money supply | RBA Table D1 DGFABMM (official monthly broad money growth), linked into an index | August 1976 onwards | Value in the last month of each quarter |
+| Other countries | BIS WS_SPP Q:XX:R:628 (after inflation) and Q:XX:N:628 (before inflation) | 57 economies plus the euro area | Quarterly as published |
+
+- BIS bulk file: `https://data.bis.org/static/bulk/WS_SPP_csv_flat.zip` (the BIS API was returning errors in December 2026). The 12-month change series end in 771, not 368; they are not used.
+- Groups (G7, G20, EU) take their members from the IMF groups in `data/imf.json`, the same lists the World page uses. Neither the BIS nor the OECD publishes a figure for these groups, so members are shown side by side. Never add a calculated average.
+- What each country's series covers is in `data/housing-coverage.json`, copied by hand from the BIS documentation (`https://www.bis.org/statistics/pp_selected_documentation.pdf`, last updated 31 July 2026). Re-check it when the BIS updates that document.
+- The average home price (`dwellings` in `data/housing.json`) is not filled in: see "Still to verify". When it is, set `status` to `ok` and add `quarter`, `mean`, `changeQuarter`, `changeYear`, `preliminary`, `states` (`[{ name, mean }]`), `source` and `sourceUrl`; the page then shows it.
+- Credit: "Source: Bank for International Settlements (BIS), Selected residential property prices; national sources." Reuse is allowed if the BIS is cited, the use does not imply endorsement, and the data adds no extra charge to users (https://data.bis.org/help/legal).
+
 ## Explainers (`data/explainers.json`)
 Every figure on the page has a one-sentence explainer and an expanded one (under 120 words). The money-and-prices questions (`mp-…`) use short paragraphs (`body`) instead of the fixed headings. The tests fail if one is missing or too long. Debt explainers take their official definition from the data files (`officialFrom`), so update the definition there, not here. Keep the wording at about a reading age of 12, with no predictions, advice or opinion.
 
@@ -83,5 +103,16 @@ No reliable machine-readable source is available. The AOFM website and the ACT a
 ### When the clock stops
 After a forecast's date passes, the clock holds at the forecast and shows "Data needs updating". To restart it, add the new latest actual and the next forecast.
 
-### Still to verify (as at 23 Dec 2026)
+### Still to verify
 - ACT and NT general government net debt for 30 June 2027 were supplied by the site owner from the budget papers on 23 Dec 2026 (`checkedBy` in `data/states.json`), because their Treasury sites block automated access. For NT, use the general government figure, not the non-financial public sector figure ($12.56b), which includes government-owned corporations.
+
+#### Housing (added 25 Dec 2026, for the site owner to check)
+1. **Average home price (ABS Total Value of Dwellings).** Read the ABS copyright notice and the CoreLogic notice on the release, and decide whether this site may republish the figures. Until then the page shows "Data unavailable". The figures to check if allowed (researched 24 Dec 2026, not yet verified): September quarter 2026 mean price $1,050,200, down $39,400 in the quarter; Northern Territory lowest at $610,200. The latest figures are preliminary and get revised.
+2. **OECD "Compared with incomes" and "Compared with rents".** Confirm the OECD's reuse licence and attribution wording for the Analytical house price indicators (dataflow `OECD.ECO.MPD,DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES`, measures HPI_YDH and HPI_RPI). The OECD website blocks automated access, so it could not be read. These two measures are left out until confirmed. Note that the last quarter varies by country (for example, the US price-to-rent series ends in 2024-Q4).
+
+Also not verifiable on 25 Dec 2026 because the ABS website was down:
+- The ABS's own explanation of why buying an existing home is not in the CPI, to link from the "Why aren't house prices fully counted in inflation?" explainer (it links to the ABS price indexes page for now).
+- Official ABS definitions for the wages index, consumer prices and average home price explainers (shown as "Not available" until added).
+- Whether to use the ABS Wage Price Index level directly instead of linking the RBA's quarterly changes (the linked index matches the official yearly changes to within 0.2 percentage points).
+- The exact citation text the BIS Data Portal shows when exporting the selected property prices.
+

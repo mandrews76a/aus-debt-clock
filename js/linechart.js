@@ -31,7 +31,12 @@ function niceStep(raw) {
  *   projectedNote?: text appended to projected labels in tooltip/table
  *   xHeading?: first column heading of the table view (default 'Year')
  *   x may be fractional (e.g. 2026.833 for November 2026); axis ticks stay on whole years.
+ *   xDomain?: [x0, x1] fixed timeline, so two charts stacked one above the other line up
+ *   height?: fixed height in pixels
+ *   onHover?(x | null): called when the reader points at, taps or moves the keyboard to a date
+ *   keyboard?: true makes the chart focusable; left and right arrows (Home, End) move along it
  * }
+ * Returns { highlight(x | null) } to show the same date from outside (for linked charts).
  */
 export function renderLineChart(box, opts) {
   const { series, formatY, formatValue, projectionFrom, markers = [], projectedNote = 'projection' } = opts;
@@ -39,14 +44,14 @@ export function renderLineChart(box, opts) {
   if (!all.length) {
     box.replaceChildren(el('p', { className: 'unavailable', textContent: 'Data unavailable.' }));
     opts.tableEl?.replaceChildren();
-    return;
+    return { highlight() {} };
   }
   const W = Math.max(280, Math.round(box.clientWidth || 720));
-  const H = Math.round(Math.max(240, Math.min(340, W * 0.55)));
+  const H = opts.height || Math.round(Math.max(240, Math.min(340, W * 0.55)));
   const m = { l: 48, r: W < 500 ? 84 : 110, t: markers.length ? 26 : 12, b: 28 };
   const xs = [...new Set(all.map((p) => p.x))].sort((a, b) => a - b);
-  const x0 = xs[0];
-  const x1 = xs.at(-1);
+  const x0 = opts.xDomain ? opts.xDomain[0] : xs[0];
+  const x1 = opts.xDomain ? opts.xDomain[1] : xs.at(-1);
   let y0 = Math.min(0, ...all.map((p) => p.value));
   let y1 = Math.max(...all.map((p) => p.value));
   const step = niceStep((y1 - y0) / 5);
@@ -114,10 +119,16 @@ export function renderLineChart(box, opts) {
   root.append(hit);
   const tip = el('div', { className: 'tooltip', hidden: true });
   const pointAt = (s, x) => s.points.find((q) => q.x === x);
-  const show = (clientX) => {
+  const nearest = (x) => xs.reduce((best, v) => (Math.abs(v - x) < Math.abs(best - x) ? v : best), xs[0]);
+  let current = null;
+  const hide = () => {
+    current = null;
+    tip.hidden = true;
+    cross.setAttribute('visibility', 'hidden');
+  };
+  const showAt = (x) => {
+    current = x;
     const r = root.getBoundingClientRect();
-    const sx = ((clientX - r.left) / r.width) * W;
-    const x = xs.reduce((best, v) => (Math.abs(X(v) - sx) < Math.abs(X(best) - sx) ? v : best), xs[0]);
     cross.setAttribute('x1', X(x));
     cross.setAttribute('x2', X(x));
     cross.setAttribute('visibility', 'visible');
@@ -139,11 +150,42 @@ export function renderLineChart(box, opts) {
     tip.style.left = `${Math.min(Math.max(0, px + 12), Math.max(0, r.width - tip.offsetWidth))}px`;
     tip.style.top = '8px';
   };
-  hit.addEventListener('pointermove', (e) => show(e.clientX));
-  hit.addEventListener('pointerleave', () => {
-    tip.hidden = true;
-    cross.setAttribute('visibility', 'hidden');
+  const fromPointer = (clientX) => {
+    const r = root.getBoundingClientRect();
+    const sx = ((clientX - r.left) / r.width) * W;
+    const x = xs.reduce((best, v) => (Math.abs(X(v) - sx) < Math.abs(X(best) - sx) ? v : best), xs[0]);
+    showAt(x);
+    opts.onHover?.(x);
+  };
+  hit.addEventListener('pointermove', (e) => fromPointer(e.clientX));
+  hit.addEventListener('pointerdown', (e) => fromPointer(e.clientX));
+  hit.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'touch') return; // a tap keeps its tooltip until the next tap
+    hide();
+    opts.onHover?.(null);
   });
+  if (opts.keyboard) {
+    root.setAttribute('tabindex', '0');
+    root.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End');
+    root.addEventListener('focus', () => {
+      const x = current ?? xs.at(-1);
+      showAt(x);
+      opts.onHover?.(x);
+    });
+    root.addEventListener('blur', () => {
+      hide();
+      opts.onHover?.(null);
+    });
+    root.addEventListener('keydown', (e) => {
+      const i = xs.indexOf(current ?? xs.at(-1));
+      const j = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: xs.length - 1 }[e.key];
+      if (j == null) return;
+      e.preventDefault();
+      const x = xs[Math.max(0, Math.min(xs.length - 1, j))];
+      showAt(x);
+      opts.onHover?.(x);
+    });
+  }
   box.replaceChildren(root, tip);
 
   if (opts.tableEl) {
@@ -162,6 +204,12 @@ export function renderLineChart(box, opts) {
     table.append(tb);
     opts.tableEl.replaceChildren(table);
   }
+  return {
+    highlight(x) {
+      if (x == null) hide();
+      else showAt(nearest(x));
+    },
+  };
 }
 
 /** Re-render on resize (debounced). Returns the render function for convenience. */

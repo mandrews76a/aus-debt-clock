@@ -31,7 +31,7 @@ const REQUIRED = [
 ];
 // Official definitions that could not be checked at the source yet (listed under "Still to verify" in UPDATING.md).
 // Their explainers say "Not available" for the official definition until one is added.
-export const PENDING_OFFICIAL = ['hp-wages', 'hp-cpi', 'hp-average'];
+export const PENDING_OFFICIAL = ['hp-wages', 'hp-cpi', 'hp-average', 'hl-homeloan'];
 
 test('every measure on the page has a one-sentence and an expanded explainer', () => {
   const onPage = [...html.matchAll(/data-explainer="([^"]+)"/g)].map((m) => m[1]);

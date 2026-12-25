@@ -75,6 +75,25 @@ Credit: "Sources: National sources; BIS long consumer prices database, www.bis.o
 - The average home price (`dwellings` in `data/housing.json`) is not filled in: see "Still to verify". When it is, set `status` to `ok` and add `quarter`, `mean`, `changeQuarter`, `changeYear`, `preliminary`, `states` (`[{ name, mean }]`), `source` and `sourceUrl`; the page then shows it.
 - Credit: "Source: Bank for International Settlements (BIS), Selected residential property prices; national sources." Reuse is allowed if the BIS is cited, the use does not imply endorsement, and the data adds no extra charge to users (https://data.bis.org/help/legal).
 
+## Automated: what moves with house prices (`data/house-links.json`)
+- `node scripts/fetch-house-links.mjs` runs in the monthly Action (after the housing step, because it reads the list of economies from `data/housing.json`) and also **every week** in `.github/workflows/cash-rate-weekly.yml`, so a new cash rate decision reaches a pull request within a week of each Reserve Bank meeting.
+- Each series is checked on its own: rates outside −2% to 150% from 2000 (Brazil, Croatia and Russia had genuine official rates far above that in the hyperinflation years, so earlier years are only checked against the last good file), revisions over 0.25 points, inflation revisions over 1 point. One that fails **keeps its last good figures**, marked stale, and the job goes red. Helpers are in `scripts/lib/house-links-build.mjs`; calculations and wording in `js/house-links.js`; shared correlation code in `js/link.js`.
+- House prices come from `data/housing.json` and money supply from `data/money-prices.json`; neither is downloaded again.
+
+| Series | Source | Coverage | How it is made quarterly |
+|---|---|---|---|
+| Cash rate target | RBA Table F1.1 FIRMMCRT | December quarter 1990 onwards (the target began in August 1990) | Average of the three monthly averages |
+| Today's cash rate and decisions | RBA Table A2 ARBAMPCNCRT | Every decision since January 1990; before August 1990 a target range, whose middle is used | Not averaged: shown on its own |
+| Advertised home loan rate | RBA Table F5 FILRHLBVS (banks, standard variable, owner-occupier) | 1959 onwards (stored from 1970) | Average of the three monthly figures. Never joined to Table F6 |
+| Consumer prices, Australia | ABS CPI, RBA Table G1 GCPIAG | 1970 onwards | 12-month change in the quarterly index (same as Money & prices) |
+| Central bank rates, other countries | BIS WS_CBPOL, daily (bulk file `https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip`, about 480 MB unzipped, read line by line) | 55 of the 57 other economies on the Housing page. Missing: Bulgaria (joined the euro in 2026; no BIS rate before), Singapore (no BIS policy rate) | Average over every calendar day; a rate holds until it changes; a gap over 7 days drops the quarter |
+| Consumer prices, other countries | BIS WS_LONG_CPI M.XX.628 | All 57 | 12-month change in the quarterly average (same as Money & prices) |
+
+- **Breaks in central bank rates.** The BIS compilation note lists when a series switches to a different rate. A switch is a break unless the description differs only in the level (Japan's note starts a new entry at every rate change). The euro area's 2000 and 2008 entries are not breaks: the ECB changed how it ran its main refinancing operations, and the main refinancing rate stayed the main rate (`NOT_BREAKS` in the build library). The 2024 switch to the deposit facility rate is a break. No change over 12 months is calculated across a break.
+- **Euro members** use their own central bank's BIS rate before joining and the ECB rate from 1 January of the year they joined (`EURO_JOIN`, from the ECB's "Joining the euro area" page); joining is a break. For money supply they use the euro area M3 from the year they joined.
+- **Rate periods table (Australia).** Written rule, applied to every case: a period is a run of cash rate moves in the same direction; a move the other way, or 12 months or more without a move, starts a new one. The latest period is "still under way" until 12 months pass without a move or the rate moves the other way. The rule is `RATE_PERIOD_RULE` in `js/house-links.js`.
+- Credit the BIS for central bank rates: "Source: Bank for International Settlements (BIS), Central bank policy rates; national sources." Same BIS terms as house prices.
+
 ## Explainers (`data/explainers.json`)
 Every figure on the page has a one-sentence explainer and an expanded one (under 120 words). The money-and-prices questions (`mp-…`) use short paragraphs (`body`) instead of the fixed headings. The tests fail if one is missing or too long. Debt explainers take their official definition from the data files (`officialFrom`), so update the definition there, not here. Keep the wording at about a reading age of 12, with no predictions, advice or opinion.
 
@@ -109,6 +128,8 @@ After a forecast's date passes, the clock holds at the forecast and shows "Data 
 #### Housing (added 25 Dec 2026, for the site owner to check)
 1. **Average home price (ABS Total Value of Dwellings).** Read the ABS copyright notice and the CoreLogic notice on the release, and decide whether this site may republish the figures. Until then the page shows "Data unavailable". The figures to check if allowed (researched 24 Dec 2026, not yet verified): September quarter 2026 mean price $1,050,200, down $39,400 in the quarter; Northern Territory lowest at $610,200. The latest figures are preliminary and get revised.
 2. **OECD "Compared with incomes" and "Compared with rents".** Confirm the OECD's reuse licence and attribution wording for the Analytical house price indicators (dataflow `OECD.ECO.MPD,DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES`, measures HPI_YDH and HPI_RPI). The OECD website blocks automated access, so it could not be read. These two measures are left out until confirmed. Note that the last quarter varies by country (for example, the US price-to-rent series ends in 2024-Q4).
+
+3. **Advertised home loan rate: official definition.** RBA Table F5 gives only the series title ("Lending rates; Housing loans; Banks; Variable; Standard; Owner-occupier"), so the explainer shows "Not available" for the official definition. Add one if the RBA publishes it.
 
 Also not verifiable on 25 Dec 2026 because the ABS website was down:
 - The ABS's own explanation of why buying an existing home is not in the CPI, to link from the "Why aren't house prices fully counted in inflation?" explainer (it links to the ABS price indexes page for now).

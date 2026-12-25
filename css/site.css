@@ -516,3 +516,31 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); }
 .hp-ex .explainer .ex-short { margin-top: .15rem; }
 .housing table caption { caption-side: top; text-align: left; color: var(--text-2); font-size: .85rem; padding: 0 0 .5rem; }
 .housing .caution + .explainer, .housing .caution + [data-explainer] { margin-top: .75rem; }
+/* What moves with house prices? */
+.hl-measures { margin: .25rem 0 1rem; }
+.seg button:disabled { color: var(--text-3); cursor: not-allowed; text-decoration: line-through; }
+.housing .today { margin: .5rem 0; color: var(--text-2); }
+.housing .today strong { color: var(--text); }
+#hl-chart-measure { margin-top: .25rem; }
+#hl-measure-ex .ex-short { margin-top: 0; }
+#hl-cycles th, #hl-cycles td { white-space: normal; vertical-align: top; }
+#hl-cycles th[scope="row"] { text-align: left; min-width: 9rem; }
+#hl-cycles .small-note { margin: 0; }
+@media (max-width: 639px) {
+  #hl-cycles thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #hl-cycles table, #hl-cycles caption, #hl-cycles tbody, #hl-cycles tr, #hl-cycles th, #hl-cycles td { display: block; width: auto; text-align: left; }
+  #hl-cycles tr { border-bottom: 1px solid var(--border); padding: .5rem 0; }
+  #hl-cycles th, #hl-cycles td { border: 0; padding: .1rem 0; }
+  #hl-cycles td::before { content: attr(data-label) ": "; color: var(--text-2); }
+}
+.hl-rows { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .75rem; }
+.hl-row { border: 1px solid var(--border); border-radius: 12px; padding: .75rem 1rem; background: var(--surface); }
+.hl-row.au { border-color: var(--accent); }
+.hl-row-head { margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; }
+.hl-row-head span { color: var(--text-2); font-size: .9rem; }
+.hl-sparks { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.hl-sparks > div { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.hl-spark-label { font-size: .8rem; color: var(--text-2); }
+.hl-spark { display: block; max-width: 100%; height: auto; }
+.hl-row .small-note { margin: .5rem 0 0; }
+.chart-box svg[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }

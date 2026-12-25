@@ -26,7 +26,7 @@ const READY = {
   'debt.html': () => document.querySelectorAll('#state-list li').length > 0 && document.getElementById('gross-clock').textContent.startsWith('$'),
   'world.html': () => document.getElementById('compare-summary').textContent.length > 0,
   'money.html': () => document.getElementById('pr-verdict-head').textContent.length > 0 && document.querySelectorAll('#mc-bars .bar').length > 0,
-  'housing.html': () => document.querySelector('#hp-chart svg') && document.querySelectorAll('#hw-bars .bar').length > 0,
+  'housing.html': () => document.querySelector('#hp-chart svg') && document.querySelectorAll('#hw-bars .bar').length > 0 && document.querySelector('#hl-chart-house svg') && document.querySelectorAll('#hlw-rows li').length > 0,
   'explained.html': () => document.querySelectorAll('#tables table').length >= 5,
 };
 const pageOf = (url) => (Object.keys(READY).find((k) => k && new URL(url).pathname.endsWith('/' + k)) ?? '');
@@ -232,7 +232,7 @@ try {
   // Money supply section and explainers
   // Explainers on every page that has them: Debt 7; Money & prices 5 (the selected measure, plus
   // inflation, correlation, delay and the pandemic years); Explained 28 (every explainer once, open).
-  for (const [path, want] of [['debt.html', 7], ['explained.html', 37]]) {
+  for (const [path, want] of [['debt.html', 7], ['explained.html', 53]]) {
     const { ctx, page, errors } = await open(390, BASE + path);
     const r = await page.evaluate(() => ({
       hosts: document.querySelectorAll('.explainer').length,
@@ -423,6 +423,7 @@ try {
 
   // ----- Housing -----
   await housingChecks();
+  await houseLinkChecks();
 
   // ----- Six pages: menu, headings, focus, data loaded, links -----
   const NEEDS = {
@@ -430,8 +431,8 @@ try {
     'debt.html': ['federal', 'population', 'states', 'history', 'spending', 'explainers'],
     'world.html': ['imf', 'fx', 'federal'],
     'money.html': ['money', 'money-prices', 'imf', 'population', 'explainers'],
-    'housing.html': ['housing', 'housing-coverage', 'explainers'],
-    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing'],
+    'housing.html': ['housing', 'housing-coverage', 'house-links', 'money-prices', 'explainers'],
+    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links'],
   };
   const hrefs = new Set();
   for (const path of PAGES) {
@@ -613,7 +614,7 @@ async function housingChecks() {
     const f3 = await page.textContent('#hp-finding');
     f3.startsWith('Since the September quarter 1997') ? pass('earliest shared start: September quarter 1997') : fail(`earliest: ${f3}`);
     // Every measure has a visible one-sentence explanation and a working info button.
-    const ex = await page.$$eval('#main [data-explainer]', (els) => els.map((e) => ({ k: e.dataset.explainer, short: e.querySelector('.ex-short')?.offsetParent !== null && e.querySelector('.ex-short')?.textContent.length > 10, btn: !!e.querySelector('.info-btn') })));
+    const ex = await page.$$eval('#main section:not([id^="hl-"]) [data-explainer]', (els) => els.map((e) => ({ k: e.dataset.explainer, short: e.querySelector('.ex-short')?.offsetParent !== null && e.querySelector('.ex-short')?.textContent.length > 10, btn: !!e.querySelector('.info-btn') })));
     ex.length === 10 && ex.every((x) => x.short && x.btn) ? pass(`housing: ${ex.length} visible one-sentence explainers, each with an info button`) : fail(`explainers: ${JSON.stringify(ex)}`);
     await page.click('[data-explainer="hp-index"] .info-btn');
     const opened = await page.isVisible('[data-explainer="hp-index"] .ex-body');
@@ -673,3 +674,103 @@ async function housingChecks() {
   }
 }
 
+async function houseLinkChecks() {
+  const hl = (q = '') => `${HO}${q}`;
+  // Defaults, the delay always stated, and the two linked charts by keyboard.
+  {
+    const { ctx, page, errors } = await open(1440, hl());
+    const f = await page.textContent('#hl-finding');
+    const delay = await page.textContent('#hl-delay-now');
+    const pressed = await page.getAttribute('#hl-measures button[data-k="rates"]', 'aria-pressed');
+    /^Since 2000, house price growth in Australia .*cash rate/.test(f) && /Delay: 12 months/.test(delay) && pressed === 'true'
+      ? pass(`links: default finding "${f}"`) : fail(`links default: ${f} | ${delay} | ${pressed}`);
+    await page.focus('#hl-chart-house svg');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    const tips = await page.evaluate(() => ['hl-chart-house', 'hl-chart-measure'].map((id) => {
+      const t = document.querySelector(`#${id} .tooltip`);
+      return t && !t.hidden ? t.querySelector('strong').textContent : null;
+    }));
+    tips[0] && tips[0] === tips[1] ? pass(`links: arrow keys on one chart show the same quarter on both (${tips[0]})`) : fail(`linked keyboard: ${JSON.stringify(tips)}`);
+    const ex = await page.$$eval('#hl-main .explainer', (els) => els.filter((e) => e.offsetParent !== null).map((e) => ({ short: e.querySelector('.ex-short')?.textContent.length > 10, btn: !!e.querySelector('.info-btn') })));
+    ex.length === 9 && ex.every((x) => x.short && x.btn) ? pass(`links: ${ex.length} visible explainers, each with an info button`) : fail(`links explainers: ${JSON.stringify(ex)}`);
+    const labels = await page.$$eval('#hl-main .hp-ex .ex-label', (l) => l.map((x) => x.textContent).filter(Boolean));
+    labels.includes('Why might interest rates affect house prices?') && labels.includes('Could it work the other way round?') ? pass('links: the three questions are shown as questions') : fail(`questions: ${labels}`);
+    await openAll(page);
+    const delays = await page.$$eval('#hl-delays tbody tr', (r) => r.length);
+    const cycles = await page.$$eval('#hl-cycles tbody tr', (r) => r.map((x) => x.textContent));
+    delays === 5 && cycles.length > 10 && /still under way/.test(cycles[0]) ? pass(`links: every delay in Details (5 rows); rate periods table with the latest still under way (${cycles.length} periods)`) : fail(`delays ${delays}; cycles ${cycles[0]}`);
+    // Inflation: "after inflation" is turned off with a reason; country and period are kept.
+    await page.click('#hl-periods button[data-k="since2010"]');
+    await page.click('#hl-basis button[data-k="real"]');
+    await page.click('#hl-measures button[data-k="inflation"]');
+    const r = await page.evaluate(() => ({
+      disabled: document.querySelector('#hl-basis button[data-k="real"]').disabled,
+      why: document.getElementById('hl-basis-why').textContent,
+      notice: document.getElementById('hl-notice').textContent,
+      period: document.querySelector('#hl-periods [aria-pressed="true"]').dataset.k,
+      f: document.getElementById('hl-finding').textContent,
+    }));
+    r.disabled && /arithmetic/.test(r.why) && /before inflation/.test(r.notice) && r.period === 'since2010' && /Australia/.test(r.f) && !page.url().includes('lb=')
+      ? pass('links: inflation turns off "after inflation", says why, keeps the period') : fail(`inflation: ${JSON.stringify(r)} ${page.url()}`);
+    if (errors.length) fail(`links console errors: ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+  // Shared links: inflation with "after inflation" in the address still uses before; money for NZ switches to Australia and says why.
+  {
+    const { ctx, page } = await open(1440, hl('?lm=inflation&lb=real&ld=24&lp=all'));
+    const r = await page.evaluate(() => ({
+      basis: document.querySelector('#hl-basis [aria-pressed="true"]')?.dataset.k,
+      delay: document.querySelector('#hl-delay [aria-pressed="true"]')?.dataset.k,
+      title: document.getElementById('hl-top-title').textContent,
+    }));
+    r.basis === 'nominal' && r.delay === '24' && /before inflation/.test(r.title) ? pass('links: a shared link cannot use "after inflation" with inflation') : fail(`shared inflation: ${JSON.stringify(r)}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(1440, hl('?lm=money&lc=NZ&hs=2010'));
+    const r = await page.evaluate(() => ({ country: document.getElementById('hl-country').value, notice: document.getElementById('hl-notice').textContent, start: document.querySelector('#hp-starts [aria-pressed="true"]')?.dataset.k }));
+    r.country === 'AU' && /New Zealand has no money supply figures/.test(r.notice) && r.start === '2010'
+      ? pass('links: money for New Zealand switches to Australia and says why; house price settings kept') : fail(`NZ money: ${JSON.stringify(r)}`);
+    // Changing the house price tool keeps the links settings, and the other way round.
+    await page.click('#hp-starts button[data-k="2020"]');
+    await page.click('#hl-periods button[data-k="all"]');
+    const u = new URL(page.url()).searchParams;
+    u.get('hs') === '2020' && u.get('lm') === 'money' && u.get('lp') === 'all' ? pass('links: both tools keep each other\'s settings in the address') : fail(`address: ${page.url()}`);
+    await ctx.close();
+  }
+  // Countries: G7 members side by side, the rates note, euro note, missing list.
+  {
+    const { ctx, page } = await open(1440, hl());
+    const r = await page.evaluate(() => ({
+      rows: document.querySelectorAll('#hlw-rows li').length,
+      note: !document.getElementById('hlw-rates-note').hidden,
+      euro: !document.getElementById('hlw-euro-note').hidden,
+      showing: document.getElementById('hlw-showing').textContent,
+    }));
+    r.rows === 8 && r.note && r.euro && /ends in the/.test(r.showing) ? pass('links: G7 shows 8 rows, the home loans note, the euro note and the shared end quarter') : fail(`links G7: ${JSON.stringify(r)}`);
+    await page.click('#hl-measures button[data-k="money"]');
+    await page.click('#hlw-quick button[data-code="G20"]');
+    await openAll(page);
+    const miss = await page.textContent('#hlw-missing');
+    /China/.test(miss) && /Argentina/.test(miss) ? pass('links: missing countries listed with reasons (China, Argentina)') : fail(`missing: ${miss}`);
+    await ctx.close();
+  }
+  // Touch: tap a measure and tap a chart; the other chart shows the same quarter.
+  {
+    const { ctx, page } = await open(390, hl(), { hasTouch: true, isMobile: true });
+    await page.locator('#hl-measures button[data-k="money"]').scrollIntoViewIfNeeded();
+    await page.tap('#hl-measures button[data-k="money"]');
+    const box = await page.locator('#hl-chart-measure svg').boundingBox();
+    await page.locator('#hl-chart-measure svg').scrollIntoViewIfNeeded();
+    const b2 = await page.locator('#hl-chart-measure svg').boundingBox();
+    await page.touchscreen.tap(b2.x + b2.width * 0.5, b2.y + b2.height * 0.5);
+    const tips = await page.evaluate(() => ['hl-chart-house', 'hl-chart-measure'].map((id) => {
+      const t = document.querySelector(`#${id} .tooltip`);
+      return t && !t.hidden ? t.querySelector('strong').textContent : null;
+    }));
+    const m = await page.getAttribute('#hl-measures button[data-k="money"]', 'aria-pressed');
+    m === 'true' && box && tips[1] && tips[0] === tips[1] ? pass(`links touch: measure by tap; tapping a chart shows ${tips[1]} on both`) : fail(`links touch: ${m} ${JSON.stringify(tips)}`);
+    await ctx.close();
+  }
+}

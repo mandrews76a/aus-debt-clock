@@ -5,14 +5,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Housing: have house prices outrun everything else? | The Public Purse</title>
-  <meta name="description" content="How Australian house prices have grown compared with consumer prices, wages and money supply, and how Australia compares with other countries. Official BIS and RBA figures.">
+  <meta name="description" content="How Australian house prices have grown compared with consumer prices, wages and money supply, how Australia compares with other countries, and what moves with house prices. Official BIS and RBA figures.">
   <meta name="theme-color" content="#020617">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://mandrews76a.github.io/aus-debt-clock/housing.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Public Purse">
   <meta property="og:title" content="Have house prices outrun everything else?">
-  <meta property="og:description" content="How Australian house prices have grown compared with consumer prices, wages and money supply, and how Australia compares with other countries. Official BIS and RBA figures.">
+  <meta property="og:description" content="How Australian house prices have grown compared with consumer prices, wages and money supply, how Australia compares with other countries, and what moves with house prices. Official BIS and RBA figures.">
   <meta property="og:url" content="https://mandrews76a.github.io/aus-debt-clock/housing.html">
   <meta property="og:image" content="https://mandrews76a.github.io/aus-debt-clock/og-housing.png">
   <meta property="og:image:width" content="1200">
@@ -52,6 +52,8 @@
         <li><a href="#hp-main">House prices, wages and prices</a></li>
         <li><a href="#hp-dollars">Average home price</a></li>
         <li><a href="#hp-world">Other countries</a></li>
+        <li><a href="#hl-main">What moves with house prices?</a></li>
+        <li><a href="#hl-world">What moves with them elsewhere?</a></li>
         <li><a href="#hp-questions">Questions</a></li>
       </ul>
     </nav>
@@ -152,6 +154,118 @@
         <p>Countries measure house prices differently: some cover the whole country, some only big cities; some cover all homes, others only houses or flats. What each series shown covers, from the BIS documentation:</p>
         <ul class="small-list" id="hw-coverage"></ul>
         <p id="hw-source"></p>
+      </details>
+    </section>
+
+    <!-- ===== What moves with house prices? ===== -->
+    <section class="sec housing" id="hl-main" aria-labelledby="hl-finding">
+      <p class="sec-label">What moves with house prices?</p>
+      <p class="ctl-label" id="hl-measure-label">Compare house prices with</p>
+      <div class="seg hl-measures" role="group" aria-labelledby="hl-measure-label" id="hl-measures"></div>
+      <p class="notice" id="hl-notice" role="status" hidden></p>
+      <h2 class="finding" id="hl-finding" aria-live="polite">What moves with house prices?</h2>
+      <p class="caution causation">Moving together doesn't prove that one causes the other.</p>
+      <p class="summary"><span id="hl-result"></span> <strong id="hl-delay-now"></strong></p>
+
+      <h3 class="chart-title" id="hl-top-title">House prices: 12-month growth</h3>
+      <div class="hp-ex"><p class="ex-label">12-month house price growth</p><div data-explainer="hl-growth"></div></div>
+      <div class="chart-box" id="hl-chart-house"></div>
+      <h3 class="chart-title" id="hl-bottom-title"></h3>
+      <div class="hp-ex"><div id="hl-measure-ex"></div></div>
+      <p class="note" id="hl-measure-note"></p>
+      <div class="chart-box" id="hl-chart-measure"></div>
+      <p class="small-note">The two charts share one timeline. Point at, tap, or use the arrow keys on either chart to see the same quarter on both.</p>
+      <p class="today" id="hl-today" hidden></p>
+
+      <div class="controls-block">
+        <label class="field" for="hl-country">Country
+          <select id="hl-country"></select>
+        </label>
+        <p class="ctl-label" id="hl-period-label">Time period</p>
+        <div class="seg" role="group" aria-labelledby="hl-period-label" id="hl-periods"></div>
+        <details class="more-opts" id="hl-more">
+          <summary>More options</summary>
+          <p class="ctl-label" id="hl-basis-label">House prices</p>
+          <div class="seg" role="group" aria-labelledby="hl-basis-label" id="hl-basis"></div>
+          <p class="small-note" id="hl-basis-why" hidden></p>
+          <p class="ctl-label" id="hl-delay-label">Delay: house prices how long after the measure</p>
+          <div class="seg" role="group" aria-labelledby="hl-delay-label" id="hl-delay"></div>
+          <div id="hl-rate-row">
+            <p class="ctl-label" id="hl-rate-label">Australian interest rate</p>
+            <div class="seg" role="group" aria-labelledby="hl-rate-label" id="hl-rate"></div>
+          </div>
+        </details>
+      </div>
+
+      <h3>Three questions</h3>
+      <div class="hp-explainers">
+        <div class="hp-ex"><p class="ex-label" id="hl-q1-label"></p><div id="hl-q1"></div></div>
+        <div class="hp-ex"><p class="ex-label" id="hl-q2-label"></p><div id="hl-q2"></div></div>
+        <div class="hp-ex"><p class="ex-label" id="hl-q3-label"></p><div id="hl-q3"></div></div>
+      </div>
+      <div class="hp-explainers">
+        <div class="hp-ex"><p class="ex-label">Why look at a delay?</p><div data-explainer="hl-delay"></div></div>
+        <div class="hp-ex"><p class="ex-label">Why do we compare changes, not totals?</p><div data-explainer="hl-changes"></div></div>
+        <div class="hp-ex"><p class="ex-label">What is a correlation?</p><div data-explainer="mp-correlation"></div></div>
+        <div class="hp-ex" id="hl-research-box"><p class="ex-label">What does the research say about interest rates?</p><div data-explainer="hl-research"></div></div>
+      </div>
+
+      <div id="hl-cycles-block" hidden>
+        <h3>Rising and falling interest rates since 1990</h3>
+        <p class="small-note" id="hl-cycle-rule"></p>
+        <div class="table-wrap" id="hl-cycles"></div>
+      </div>
+
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <h3>Every delay</h3>
+        <div class="table-wrap" id="hl-delays"></div>
+        <h3>Without 2020 to 2023</h3>
+        <p id="hl-pandemic"></p>
+        <h3>How it is calculated</h3>
+        <ul class="small-list" id="hl-methods"></ul>
+        <p>Only changes are compared, never totals. Gaps in a series stay gaps. A link needs at least 40 quarters; below that the charts are shown with "Too little data for a reliable answer". Strength labels go by the size of the correlation, not its sign: under 0.2 no clear link, 0.2 to 0.39 weak, 0.4 to 0.69 moderate, 0.7 or more strong. A negative correlation is a normal result: it means house prices tended to grow more slowly when the measure rose.</p>
+        <p>Research mentioned: <a href="https://www.rba.gov.au/publications/rdp/2019/2019-01/full.html">RBA Research Discussion Paper 2019-01</a> (the authors' views, not necessarily the RBA's) and <a href="https://www.rba.gov.au/speeches/2022/sp-so-2022-09-19.html">"Interest Rates and the Property Market"</a>, a speech by Jonathan Kearns, 19 September 2022.</p>
+        <h3>The charts as a table</h3>
+        <div class="table-wrap" id="hl-table"></div>
+        <p id="hl-source">Sources: house prices, Bank for International Settlements (BIS), Selected residential property prices; national sources. Central bank rates: BIS, Central bank policy rates; national sources. Consumer prices: ABS, from RBA Table G1, and for other countries BIS consumer prices; national sources. Australian cash rate and home loan rate: RBA Tables A2, F1.1 and F5. Money supply: as on the <a href="money.html#money">Money &amp; prices page</a>. BIS figures may be reused if the BIS is credited; this site is not endorsed by the BIS (<a href="https://data.bis.org/help/legal">BIS terms of use</a>).</p>
+      </details>
+    </section>
+
+    <!-- ===== What moves with house prices: other countries ===== -->
+    <section class="sec housing" id="hl-world" aria-labelledby="hlw-finding">
+      <p class="sec-label">What moves with house prices in other countries?</p>
+      <h2 class="finding" id="hlw-finding" aria-live="polite">How does it look in other countries?</h2>
+      <p class="caution causation">Moving together doesn't prove that one causes the other.</p>
+      <p class="caution" id="hlw-rates-note">Home loans work differently in each country, so the same rate change can have a different effect.</p>
+      <p class="summary" id="hlw-showing"></p>
+      <p class="note" id="hlw-euro-note" hidden></p>
+      <div id="hlw-group-note"></div>
+      <div id="hlw-rows"></div>
+
+      <div class="controls-block">
+        <p class="ctl-label" id="hlw-quick-label">Compare Australia with</p>
+        <div class="btn-row" role="group" aria-labelledby="hlw-quick-label" id="hlw-quick"></div>
+        <ul class="chips" id="hlw-chips" aria-label="Selected for comparison"></ul>
+        <p class="error-msg" id="hlw-error" role="alert"></p>
+        <p class="small-note">The measure, time period, delay and house price choice are the ones chosen above.</p>
+        <details class="more-opts" id="hlw-more">
+          <summary>More options</summary>
+          <div class="combo" id="hlw-combo">
+            <label class="field" for="hlw-input">Add any other country (up to 5 selections)
+              <input type="search" id="hlw-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hlw-list" autocomplete="off" placeholder="Type a country name">
+            </label>
+            <ul id="hlw-list" role="listbox" aria-label="Countries" hidden></ul>
+          </div>
+        </details>
+      </div>
+
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <h3>Who is missing, and why</h3>
+        <ul class="small-list" id="hlw-missing"></ul>
+        <p>Every country uses the same period, delay and end quarter, so the results line up. Each row says how many quarters its result rests on. Groups are never averaged: the G7, G20 and EU show their members side by side.</p>
+        <p>Central bank rates are averaged over each quarter and compared as the change over 12 months. No change is calculated across a switch to a different rate, or across a country joining the euro. Money supply figures exist on this site only for Australia, the United States, the euro area, the United Kingdom, Japan and Canada.</p>
       </details>
     </section>
 

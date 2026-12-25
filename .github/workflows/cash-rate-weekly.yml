@@ -1,0 +1,56 @@
+name: Weekly cash rate check (house price links)
+
+# The Reserve Bank meets eight times a year, so the cash rate is checked every week (Wednesday
+# morning in Australia, after a Tuesday decision) instead of waiting for the monthly update.
+# A pull request opens only if data/house-links.json changed.
+on:
+  schedule:
+    - cron: '0 22 * * 2'   # Tuesday 22:00 UTC = Wednesday morning in Australia
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Download and validate house price links data
+        id: links
+        continue-on-error: true
+        run: node scripts/fetch-house-links.mjs
+
+      - name: Unit tests
+        run: node --test tests/
+
+      - name: Open a pull request if the data changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LINKS_OUTCOME: ${{ steps.links.outcome }}
+        run: |
+          if git diff --quiet -- data/house-links.json; then
+            echo "No change in house price links data."
+            exit 0
+          fi
+          rate=$(node -e "const t=require('./data/house-links.json').australia.today; console.log(t.rate + '% since ' + t.since)")
+          day=$(date -u +%Y-%m-%d)
+          branch="data/cash-rate-$day"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/house-links.json
+          git commit -m "Cash rate and central bank rates ($day)"
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" --title "Cash rate and central bank rates ($day)" --body "Automated weekly check. Cash rate target: $rate. Step result: $LINKS_OUTCOME. Please review the changes before merging."
+
+      - name: Fail the job if the download failed
+        if: steps.links.outcome == 'failure'
+        run: |
+          echo "House price links: ${{ steps.links.outcome }}. See the step above."
+          exit 1

@@ -6,10 +6,10 @@ import { setupExplainers } from './extras.js';
 import { renderSources } from './sources.js';
 import { sourcesList } from './sources-list.js';
 
-const d = await loadData(['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing']);
+const d = await loadData(['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links']);
 if (d.explainers) renderAllExplainers(document, d.explainers, { federal: d.federal, population: d.population, states: d.states });
 setupExplainers(d.federal, d.imf, d.fx);
-sourcesList(document.getElementById('source-list'), { ...d, prices: d['money-prices'] });
+sourcesList(document.getElementById('source-list'), { ...d, prices: d['money-prices'], links: d['house-links'] });
 renderSources(document.getElementById('tables'), { ...d, pop: d.population, prices: d['money-prices'] });
 // The word list is filled in after load, so go to a linked entry once it is there.
 if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();

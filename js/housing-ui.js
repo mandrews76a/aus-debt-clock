@@ -2,12 +2,12 @@
 // the average home price, and the country comparison. Calculations live in housing.js.
 import {
   LINES, STARTS, PERIODS, MEASURES, QUICK, QUICK_LABELS, startQuarter, rebase, compareRows, ranked,
-  parseHousingState, serializeHousingState, toggle, quarterLabel, quarterX, expandSelection, nameOf,
+  parseHousingState, serializeHousingState, quarterLabel, quarterX, expandSelection, nameOf,
 } from './housing.js';
 import { housingFinding, housingCompareFinding, growthWords } from './findings.js';
 import { renderLineChart, onResize } from './linechart.js';
-import { initCombo } from './combo.js';
-import { flag } from './compare.js';
+import { initPicker } from './picker.js';
+import { mergeQuery, HOUSING_KEYS, HOUSING_PAGE_KEYS } from './url.js';
 import { pct, aud, dateLabel } from './format.js';
 
 const $ = (id) => document.getElementById(id);
@@ -63,7 +63,7 @@ export function initHousing({ housing, coverage }) {
   const state = parseHousingState(location.search, housing);
   const au = housing.australia;
   const save = () => {
-    const q = serializeHousingState(state);
+    const q = mergeQuery(location.search, HOUSING_PAGE_KEYS, HOUSING_KEYS, serializeHousingState(state));
     history.replaceState(null, '', `${location.pathname}${q ? `?${q}` : ''}${location.hash}`);
   };
 
@@ -157,14 +157,18 @@ export function initHousing({ housing, coverage }) {
   renderDwellings(housing.dwellings);
 
   // ===== other countries =====
-  const quick = $('hw-quick');
-  for (const code of QUICK) {
-    if (!housing.groups[code] && !housing.countries[code]) continue;
-    const b = el('button', { type: 'button', className: 'btn', textContent: QUICK_LABELS[code] });
-    b.dataset.code = code;
-    b.addEventListener('click', () => select(code));
-    quick.append(b);
-  }
+  const picker = initPicker({
+    housing,
+    quick: QUICK,
+    labels: QUICK_LABELS,
+    els: { quick: $('hw-quick'), chips: $('hw-chips'), input: $('hw-input'), list: $('hw-list'), error: $('hw-error'), more: $('hw-more') },
+    idPrefix: 'hw-opt',
+    get: () => state.selected,
+    set: (sel) => {
+      state.selected = sel;
+      renderWorld();
+    },
+  });
   const periods = $('hw-periods');
   for (const y of PERIODS) {
     const b = el('button', { type: 'button', textContent: y === 1 ? '1 year' : `${y} years` });
@@ -185,24 +189,10 @@ export function initHousing({ housing, coverage }) {
     });
     measures.append(b);
   }
-  const items = Object.entries(housing.countries)
-    .filter(([c]) => c !== 'AU' && !QUICK.includes(c))
-    .map(([c, x]) => ({ code: c, name: x.name, label: c === 'XM' ? 'Euro area (BIS figure; not the EU)' : `${flag(c)} ${x.name}`.trim() }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-  initCombo({ input: $('hw-input'), list: $('hw-list'), items, isSelected: (c) => state.selected.includes(c), onChoose: select, idPrefix: 'hw-opt' });
-  if (state.selected.some((c) => !QUICK.includes(c))) $('hw-more').open = true;
-
-  function select(code) {
-    const r = toggle(state.selected, code);
-    $('hw-error').textContent = r.error || '';
-    state.selected = r.selected;
-    renderWorld();
-  }
-
   function renderWorld() {
     save();
     const { selected, measure, years } = state;
-    for (const b of quick.children) b.setAttribute('aria-pressed', String(selected.includes(b.dataset.code)));
+    picker.render();
     for (const b of periods.children) b.setAttribute('aria-pressed', String(Number(b.dataset.y) === years));
     for (const b of measures.children) b.setAttribute('aria-pressed', String(b.dataset.m === measure));
 
@@ -214,21 +204,6 @@ export function initHousing({ housing, coverage }) {
       'Showing: ', el('strong', { textContent: `${how}, ${years === 1 ? '1 year' : `${years} years`}` }),
       res.end ? `, from the ${quarterLabel(res.start)} to the ${quarterLabel(res.end)}. Every country shown ends in the same quarter.` : '.',
     );
-
-    // Chips: Australia always, then each selection with a remove button.
-    const label = (c) => QUICK_LABELS[c] || (c === 'XM' ? 'Euro area' : nameOf(housing, c));
-    const chip = (c) => {
-      const li = el('li', { className: `chip${c === 'AU' ? ' au' : ''}` }, `${c === 'AU' ? `${flag('AU')} Australia` : label(c)}`);
-      if (c === 'AU') li.append(' (always shown)');
-      else {
-        const x = el('button', { type: 'button', textContent: '✕' });
-        x.setAttribute('aria-label', `Remove ${label(c)}`);
-        x.addEventListener('click', () => select(c));
-        li.append(x);
-      }
-      return li;
-    };
-    $('hw-chips').replaceChildren(chip('AU'), ...selected.map(chip));
 
     // Groups: no published figure, so members side by side.
     const notes = [];

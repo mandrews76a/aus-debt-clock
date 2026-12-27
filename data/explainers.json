@@ -494,11 +494,16 @@
     "hl-homeloan": {
       "title": "Advertised home loan rate",
       "short": "The standard variable rate big banks advertise. Many borrowers pay less.",
-      "what": "The standard variable interest rate that banks advertise for owner-occupier home loans, as recorded by the Reserve Bank.",
-      "contains": "One rate each month, back to 1959.",
+      "what": "The standard variable rate big banks advertise for owner-occupier home loans.",
+      "contains": "One rate a month since 1959.",
       "goodFor": "A long record of what home loans cost on paper.",
       "notTell": "What most borrowers actually pay. Many get a discount, and many have fixed rates.",
-      "risesFalls": "It usually moves with the cash rate, though banks can change it at other times."
+      "risesFalls": "It usually moves with the cash rate, though banks can change it at other times.",
+      "official": {
+        "text": "'Housing loan' rates are those quoted for loans to owner-occupiers and investors respectively. Rates for 'Banks' … are the average rates of large lenders in each group. 'Standard' rates apply to housing loans with facilities such as the option to redraw or make early repayments. … the rate applying to a loan equal to or greater than $250 000 is used.",
+        "source": "Reserve Bank of Australia, Table F5 notes",
+        "url": "https://www.rba.gov.au/statistics/tables/#interest-rates"
+      }
     },
     "hl-rates-why": {
       "title": "Why might interest rates affect house prices?",

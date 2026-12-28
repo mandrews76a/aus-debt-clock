@@ -34,7 +34,7 @@ export function sourcesList(ul, { federal, population: popData, states: statesDa
   if (links) {
     const A = links.australia;
     add(`What moves with house prices: cash rate target (${A.cash.series}) and decisions (RBA Table A2)`, 'https://www.rba.gov.au/statistics/cash-rate/', links.generatedAt);
-    add(`What moves with house prices: advertised standard variable home loan rate (${A.homeLoan.series})`, 'https://www.rba.gov.au/statistics/tables/#interest-rates', links.generatedAt);
+    add(`What moves with house prices: advertised standard variable home loan rate (${A.homeLoan.series}, derived by the RBA using Canstar data)`, 'https://www.rba.gov.au/statistics/tables/#interest-rates', links.generatedAt);
     add(`What moves with house prices: ${links.sources.bisCbpol.credit}`, links.sources.bisCbpol.url, links.generatedAt);
     add(`What moves with house prices, inflation in other countries: ${links.sources.bisCpi.credit}`, links.sources.bisCpi.url, links.generatedAt);
     add('Euro area joining dates: European Central Bank', links.sources.ecb.url, links.generatedAt);

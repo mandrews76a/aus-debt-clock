@@ -45,7 +45,7 @@ export const URLS = {
 };
 
 const SOURCES = {
-  rba: { name: 'Reserve Bank of Australia statistical tables A2, F1.1, F5 and G1', url: 'https://www.rba.gov.au/statistics/tables/', terms: 'https://www.rba.gov.au/copyright/', credit: 'Source: RBA; ABS.' },
+  rba: { name: 'Reserve Bank of Australia statistical tables A2, F1.1, F5 and G1', url: 'https://www.rba.gov.au/statistics/tables/', terms: 'https://www.rba.gov.au/copyright/', credit: 'Source: RBA (Table F5 uses Canstar data); ABS.' },
   bisCbpol: { name: 'BIS, Central bank policy rates (dataset WS_CBPOL)', url: 'https://data.bis.org/topics/CBPOL', terms: 'https://data.bis.org/help/legal', credit: 'Source: Bank for International Settlements (BIS), Central bank policy rates; national sources.' },
   bisCpi: { name: 'BIS, Consumer prices (dataset WS_LONG_CPI)', url: 'https://data.bis.org/topics/CPI', terms: 'https://data.bis.org/help/legal', credit: 'Sources: National sources; BIS long consumer prices database, www.bis.org/statistics/cp.htm.' },
   imf: { name: 'IMF, Public Finances in Modern History Database (indicators d and exp)', url: 'https://www.imf.org/external/datamapper/datasets/FPP', terms: 'https://www.imf.org/en/About/copyright-and-terms', credit: 'Source: International Monetary Fund, Public Finances in Modern History Database.' },

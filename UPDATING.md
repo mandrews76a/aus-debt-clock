@@ -10,7 +10,7 @@ Each figure needs: `value`, `unit`, `asAt` (and `asAtTime` with an explicit `+10
 - A GitHub Action (`.github/workflows/imf-monthly.yml`) runs `node scripts/fetch-imf.mjs` monthly and opens a pull request if the data changed.
 - It fails, and changes nothing, if data is missing or a value moves implausibly (limits are in `scripts/lib/imf-build.mjs`).
 - One-off setting: in GitHub, Settings → Actions → General, tick **"Allow GitHub Actions to create and approve pull requests"**.
-- When the IMF publishes a new World Economic Outlook (April and October), the exact check values in the tests are skipped automatically. Look over the new numbers before merging, then update `CHECKED_RELEASE` and the values in `tests/imf.test.mjs`.
+- When the IMF publishes a new World Economic Outlook (April and October), the exact check values in the tests are skipped automatically. Look over the new numbers before merging, then update `CHECKED_RELEASE` and the values in `tests/imf.test.mjs`. Also re-check the wording about which levels of government are covered (`world.html`, `js/compare-ui.js`, `explained.html`) against the full Excel file: columns `FISCAL_SECTOR_GENERAL_GOVERNMENT_COMPOSITION` and `METHODOLOGY_NOTES`. In October 2026, 100 of the 196 countries listed no state or local government. In the G20 that was Saudi Arabia and Mexico; the notes also say debt is central government only for Argentina and South Africa.
 
 ## Automated: money supply (`data/money.json`)
 - The same monthly Action runs `node scripts/fetch-money.mjs` and puts any change in the same pull request as the IMF data.

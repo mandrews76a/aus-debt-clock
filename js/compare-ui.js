@@ -41,9 +41,10 @@ export function initCompare({ imf, fx, federal }) {
   const au = valueAt(imf, fx, 'debt', 'AUS', PROJECTION_FROM);
   const fedPct = federal?.figures?.grossDebtForecast?.pctGdp ?? null;
   $('compare-basis').textContent =
-    `These comparisons use IMF "general government" figures, which add up federal, state and local government for every country. ` +
+    `These comparisons use IMF "general government" figures, which for Australia and the G7 add up federal, state and local government. ` +
     `That is why Australia shows ${au != null ? pct(au) : 'a higher figure'} of its economy here (IMF, ${PROJECTION_FROM}), ` +
-    `compared with ${fedPct != null ? pct(fedPct) : 'a lower figure'} for federal gross debt alone (MYEFO forecast for 30 June 2027).`;
+    `compared with ${fedPct != null ? pct(fedPct) : 'a lower figure'} for federal gross debt alone (MYEFO forecast for 30 June 2027). ` +
+    `For about half of all countries, the IMF's notes list no state or local government, in some cases because there is none (such as Singapore). In the G20, state and local governments are left out for Saudi Arabia and Mexico, and debt covers central government only for Argentina and South Africa.`;
 
   // ----- measure + year selects -----
   const measureSel = $('measure-select');

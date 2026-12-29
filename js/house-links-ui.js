@@ -70,17 +70,16 @@ function keysIn(from, to, m) {
   const qs = [];
   for (let q = from; q <= to; q = addQuarters(q, 1)) qs.push(q);
   if (!m?.yearly) return qs;
-  const endQ = m.yearKind === 'fy' ? '-Q2' : '-Q4';
-  return qs.filter((q) => q.endsWith(endQ));
+  return qs.filter((q) => q.endsWith(`-Q${m.endQ}`));
 }
 
-export function initHouseLinks({ housing, links, money, history: debtHistory, payments, explainers }) {
+export function initHouseLinks({ housing, links, money, history: debtHistory, payments, coverage, explainers }) {
   if (!housing?.countries || !links?.australia) {
     $('hl-finding').textContent = 'What moves with house prices? Data unavailable: the figures could not be loaded.';
     $('hlw-finding').textContent = 'Data unavailable.';
     return;
   }
-  const data = { housing, links, money, history: debtHistory, payments };
+  const data = { housing, links, money, history: debtHistory, payments, coverage };
   const state = H.parseLinkState(location.search, data);
   let notice = state.notice;
   const save = () => {
@@ -177,6 +176,9 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
     $('hl-delay-now').textContent = H.delayStatement(state.delay, res.yearly);
     const yearly = Boolean(m.yearly);
     const fy = m.yearKind === 'fy';
+    const periodFrom = H.PERIODS[state.period].from ?? null;
+    // Years covering central government only are marked where they sit beside years for all levels.
+    const central = (q) => m.coverage === 'mixed' && m.level?.[q] != null && H.isCentral(m, q);
     const unitWord = yearly ? 'year' : 'quarter';
     const lab = (q) => H.pointLabel(q, m);
     $('hl-link-note').textContent = `The two charts share one timeline. Point at, tap, or use the arrow keys on either chart to see the same ${unitWord} on both.`;
@@ -195,13 +197,13 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
       renderExplainer($(`hl-q${i + 1}`), k, explainers, {});
     });
     $('hl-research-box').hidden = state.measure !== 'rates';
-    $('hl-measure-note').textContent = H.measureNote(state.measure, m);
+    $('hl-measure-note').textContent = H.measureNote(state.measure, m, periodFrom);
 
     const basisWord = res.basis === 'real' ? 'after inflation' : 'before inflation';
     $('hl-top-title').textContent = yearly
-      ? `House prices in ${nameIn(housing, state.country)}: growth over each ${fy ? 'financial year (to the June quarter)' : 'year (to the December quarter)'}, ${basisWord}`
+      ? `House prices in ${nameIn(housing, state.country)}: growth over each ${fy ? 'financial year' : 'year'} (to the ${H.QUARTER_MONTH[m.endQ]} quarter), ${basisWord}`
       : `House prices in ${nameIn(housing, state.country)}: 12-month growth, ${basisWord}`;
-    const cov = H.coverageLabel(m);
+    const cov = H.coverageLabel(m, periodFrom);
     const where = `${nameIn(housing, state.country)}${cov ? ` (${cov.toLowerCase()})` : ''}`;
     $('hl-bottom-title').textContent = m.available ? `${w.title}, ${where}: ${w.compared.charAt(0).toLowerCase()}${w.compared.slice(1)}` : `${w.title}, ${where}`;
 
@@ -249,7 +251,7 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
           points: qs.map((q) => {
             const isProj = proj[q] != null && m.x[q] == null;
             const lv = isProj ? m.projected[q] : m.level?.[q];
-            const note = !levelName || lv == null ? '' : yearly ? `(${pct(lv, 1)} of GDP${isProj ? ', budget estimate' : ''})` : `(${levelName} ${pct(lv, 2)})`;
+            const note = !levelName || lv == null ? '' : yearly ? `(${pct(lv, 1)} of GDP${isProj ? ', budget estimate' : ''}${central(q) ? ', central government only' : ''})` : `(${levelName} ${pct(lv, 2)})`;
             return { x: quarterX(q), label: lab(q), value: isProj ? proj[q] : m.x[q] ?? null, projected: isProj, note };
           }),
         }],
@@ -275,7 +277,7 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
         const isProj = proj[q] != null && m.x[q] == null;
         const lv = isProj ? m.projected[q] : m.level?.[q];
         tb.append(el('tr', {},
-          el('th', { scope: 'row', textContent: `${lab(q)}${isProj ? ' (budget estimate)' : ''}` }),
+          el('th', { scope: 'row', textContent: `${lab(q)}${isProj ? ' (budget estimate)' : ''}${central(q) ? ' (central government only)' : ''}` }),
           el('td', { textContent: signedPct(y[q]) }),
           el('td', { textContent: H.comparedShort(state.measure, isProj ? proj[q] : m.x[q]) }),
           ...(levelName ? [el('td', { textContent: lv != null ? pct(lv, yearly ? 1 : 2) : '–' })] : [])));
@@ -317,7 +319,7 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
         ? `Federal gross debt as % of GDP at 30 June each year (${debtHistory?.source || 'data/history.json'}). Change over the year = this year's figure − last year's, in percentage points. Each financial year is matched with house price growth to the June quarter, when the financial year ends. Budget estimates are never used.`
         : `Federal payments as % of GDP, financial years to 30 June (${payments?.source}). Change over the year = this year's figure − last year's, in percentage points. Each financial year is matched with house price growth to the June quarter. Estimates (from ${payments?.estimatesFrom}) are never used.`);
     } else if (yearly && m.available) {
-      methods.push(`${state.measure === 'debt' ? 'Government debt' : 'Government spending'} as % of GDP: ${m.series}, all levels of government where the IMF has them. Change over the year in percentage points. Each year is matched with house price growth to the December quarter (calendar years). The IMF does not say on this database which countries report on financial years, so for some countries the match may be up to six months out.`);
+      methods.push(`${state.measure === 'debt' ? 'Government debt' : 'Government spending'} as % of GDP: ${m.series}. Coverage: ${H.coverageLabel(m).toLowerCase()} (${coverage.source}).${coverage[state.measure][state.country]?.note ? ` ${coverage[state.measure][state.country].note}` : ''}${m.breaks.length ? ` The file marks ${lab(m.breaks[0])} as the first year for all levels of government, so no change is calculated for that year.` : ''} Change over the year in percentage points. Each year is matched with house price growth to the ${H.QUARTER_MONTH[m.endQ]} quarter, when it ends${m.months ? `: this country's years run ${m.months}. ${m.yearNote}` : ' (calendar years).'} Reporting years: ${coverage.reportingSource}. Those notes describe recent figures; the IMF does not say whether earlier decades follow the same years.`);
     }
     methods.push(`Correlation: Pearson correlation of the pairs, rounded to two places; the label comes from the rounded number. At least ${res.min} ${res.unit} are needed for a label.`);
     $('hl-methods').replaceChildren(...methods.map((t2) => el('li', { textContent: t2 })));
@@ -335,7 +337,7 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
     t.append(el('thead', {}, el('tr', {}, ...['Measure', 'House prices (top) and the measure (bottom)', 'Link'].map((h) => el('th', { scope: 'col', textContent: h })))));
     const tb = el('tbody');
     for (const r of g.rows) {
-      const name = r.measure === 'debt' || r.measure === 'spending' ? `${H.MEASURES[r.measure].label} (${r.coverage === 'federal' ? 'federal only' : 'all levels'})` : H.MEASURES[r.measure].label;
+      const name = r.measure === 'debt' || r.measure === 'spending' ? `${H.MEASURES[r.measure].label}${r.available ? ` (${H.coverageShort(r.m, g.years[0])})` : ''}` : H.MEASURES[r.measure].label;
       const cell = el('td', { dataset: { label: 'Charts' } });
       if (r.available && g.years.length) {
         const yMap = Object.fromEntries(r.pairs.map((p) => [p.xp, p.y]));
@@ -411,11 +413,11 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
     const ok = rows.filter((r) => r.available);
     $('hlw-finding').textContent = H.compareFinding(rows, state.measure, state.delay);
     const yearly = H.isYearly(state.measure);
-    const endText = !end ? '' : yearly ? `ends in ${end.slice(0, 4)} (house prices to the December quarter)` : `ends in the ${quarterLabel(end)}`;
-    $('hlw-showing').replaceChildren('Showing: ', el('strong', { textContent: `${H.MEASURES[state.measure].label.toLowerCase()}${yearly ? ', all levels of government' : ''}, ${H.PERIODS[state.period].label.toLowerCase()}, ${state.delay ? `house prices ${H.delayShort(state.delay, yearly)} later` : 'no delay'}, house prices ${H.effectiveBasis(state.measure, state.basis) === 'real' ? 'after' : 'before'} inflation` }),
+    const endText = !end ? '' : yearly ? `ends in ${end.slice(0, 4)} (house prices to the December quarter${ok.some((r) => r.m.endQ !== 4) ? ", or to the end of a country's own reporting year" : ''})` : `ends in the ${quarterLabel(end)}`;
+    $('hlw-showing').replaceChildren('Showing: ', el('strong', { textContent: `${H.MEASURES[state.measure].label.toLowerCase()}${yearly ? ' (IMF figures)' : ''}, ${H.PERIODS[state.period].label.toLowerCase()}, ${state.delay ? `house prices ${H.delayShort(state.delay, yearly)} later` : 'no delay'}, house prices ${H.effectiveBasis(state.measure, state.basis) === 'real' ? 'after' : 'before'} inflation` }),
       end ? `. Every country uses the same period and delay, and ${endText}. Change these above.` : '.');
     $('hlw-gov-note').hidden = !yearly;
-    $('hlw-gov-note').textContent = yearly ? `${H.COVERAGE_NOTE} ${H.SHARE_OF_GDP}` : '';
+    $('hlw-gov-note').textContent = yearly ? `${H.coverageNote(data, rows, { period: state.period, end })} ${H.SHARE_OF_GDP}` : '';
     $('hlw-rates-note').hidden = state.measure !== 'rates';
     $('hlw-euro-note').hidden = !(state.measure !== 'inflation' && rows.some((r) => r.euro));
     $('hlw-euro-note').textContent = state.measure === 'rates'
@@ -428,23 +430,22 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
     for (const r of ok) {
       const res = r.res;
       const from = res.first ? [res.first, H.PERIODS[state.period].from || res.first].sort().at(-1) : null;
-      const { m, y } = H.makePairs(data, r.code, { ...o, end });
+      const { m, y } = r;
       const li = el('li', { className: `hl-row${r.isAustralia ? ' au' : ''}` });
       const head = el('p', { className: 'hl-row-head' }, el('strong', { textContent: `${r.isAustralia ? `${flag('AU')} ` : ''}${r.name}` }));
-      const label = !res.enough ? `Too little data for a reliable answer (${res.n} ${res.unit})` : res.flat ? 'No clear link' : `${STRENGTHS.find((s) => s.key === res.strength).key === 'none' ? 'No clear link' : `${res.label} link`} (${fmtR(res.r)}). ${H.directionShort(res, state.measure, { code: r.code, coverage: 'all' })}. ${res.n} ${res.unit}, ${res.first.slice(0, 4)} to ${res.last.slice(0, 4)}.`;
+      const label = !res.enough ? `Too little data for a reliable answer (${res.n} ${res.unit})` : res.flat ? 'No clear link' : `${STRENGTHS.find((s) => s.key === res.strength).key === 'none' ? 'No clear link' : `${res.label} link`} (${fmtR(res.r)}). ${H.directionShort(res, state.measure, { code: r.code, coverage: 'all' })}. ${res.n} ${res.unit}, ${H.spanText(res)}.`;
       head.append(el('span', { textContent: label }));
       li.append(head);
       if (from && end) {
         const lvl = r.latest.level;
         const step = yearly ? 4 : 1;
-        const sFrom = yearly ? `${from.slice(0, 4)}-Q4` : from;
-        const mLabel = r.euro ? `${H.MEASURES[state.measure].label} (euro area)` : yearly ? `${H.MEASURES[state.measure].label} (all levels)` : H.MEASURES[state.measure].label;
+        const mLabel = r.euro ? `${H.MEASURES[state.measure].label} (euro area)` : yearly ? `${H.MEASURES[state.measure].label} (${H.coverageShort(m, from)})` : H.MEASURES[state.measure].label;
         li.append(el('div', { className: 'hl-sparks' },
-          el('div', {}, el('span', { className: 'hl-spark-label', textContent: 'House prices' }), spark(y, sFrom, end, COLOR.house, `House prices, ${yearly ? 'growth over the year' : '12-month growth'}, ${r.name}`, step)),
-          el('div', {}, el('span', { className: 'hl-spark-label', textContent: mLabel }), spark(m.x, sFrom, end, COLOR[state.measure], `${w.compared}, ${r.name}`, step))));
-        const when = (q) => (yearly ? q.slice(0, 4) : quarterLabel(q));
+          el('div', {}, el('span', { className: 'hl-spark-label', textContent: 'House prices' }), spark(y, from, r.end, COLOR.house, `House prices, ${yearly ? 'growth over the year' : '12-month growth'}, ${r.name}`, step)),
+          el('div', {}, el('span', { className: 'hl-spark-label', textContent: mLabel }), spark(m.x, from, r.end, COLOR[state.measure], `${w.compared}, ${r.name}`, step))));
+        const when = (q) => H.pointLabel(q, m);
         const extra = !lvl ? '' : yearly ? `, ${pct(lvl.v, 1)} of GDP` : `, rate ${pct(lvl.v, 2)}`;
-        li.append(el('p', { className: 'small-note', textContent: `Latest: house prices ${signedPct(r.latest.house?.v)} over ${yearly ? 'the year' : '12 months'} (${when(end)}); ${H.MEASURES[state.measure].label.toLowerCase()} ${H.comparedText(state.measure, r.latest.x.v)}${H.inPoints(state.measure) ? ` over ${yearly ? 'the year' : '12 months'}` : ''}${extra} (${when(r.latest.x.q)}).` }));
+        li.append(el('p', { className: 'small-note', textContent: `Latest: house prices ${signedPct(r.latest.house?.v)} over ${yearly ? 'the year' : '12 months'} (${when(r.end)}); ${H.MEASURES[state.measure].label.toLowerCase()} ${H.comparedText(state.measure, r.latest.x.v)}${H.inPoints(state.measure) ? ` over ${yearly ? 'the year' : '12 months'}` : ''}${extra} (${when(r.latest.x.q)}).` }));
       }
       list.append(li);
     }

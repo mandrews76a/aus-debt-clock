@@ -1,7 +1,7 @@
 // The list of every source used on the site, with the date each was last checked (Explained page).
 import { dateLabel } from './format.js';
 
-export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing, links, payments }) {
+export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing, links, payments, coverage }) {
   const add = (text, url, checked) => {
     const li = document.createElement('li');
     const a = document.createElement('a');
@@ -39,5 +39,9 @@ export function sourcesList(ul, { federal, population: popData, states: statesDa
     add(`What moves with house prices, inflation in other countries: ${links.sources.bisCpi.credit}`, links.sources.bisCpi.url, links.generatedAt);
     add('Euro area joining dates: European Central Bank', links.sources.ecb.url, links.generatedAt);
     if (links.sources.imf) add(`What moves with house prices, government debt and spending in the country comparison: ${links.sources.imf.credit}`, links.sources.imf.url, links.generatedAt);
+    if (coverage) {
+      add(`What moves with house prices, which levels of government each country's figures cover: ${coverage.source}`, coverage.sourceUrl, coverage.lastChecked);
+      add(`What moves with house prices, countries whose years are not calendar years: ${coverage.reportingSource}`, coverage.reportingSourceUrl, coverage.lastChecked);
+    }
   }
 }

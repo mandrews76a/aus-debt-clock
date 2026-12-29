@@ -13,7 +13,8 @@
 // Yearly figures are kept on the same quarter keys as everything else, at the quarter each year ends:
 // an Australian financial year ending 30 June is the June quarter ("2001-02" -> "2002-Q2"), a calendar
 // year the December quarter ("2002" -> "2002-Q4"). 12-month house price growth in that quarter is then
-// exactly the growth over that year, so the two are matched year for year.
+// exactly the growth over that year, so the two are matched year for year. A few countries' IMF years
+// are not calendar years (data/imf-coverage.json): India's 2020 is April 2020 to March 2021 -> "2021-Q1".
 import { MIN_QUARTERS, MIN_YEARS, PANDEMIC, STRENGTHS, addQuarters, inPandemic, score, lagPairs, fmtR, pandemicResult } from './link.js';
 import { sentenceName, nameOf, expandSelection, quarterLabel } from './housing.js';
 
@@ -100,15 +101,13 @@ export function change12(levels, breaks = []) {
 export const fyKey = (fy) => `${Number(fy.slice(0, 4)) + 1}-Q2`;
 /** Calendar year 2002 -> "2002-Q4". */
 export const calKey = (y) => `${y}-Q4`;
-/** Change over the year in percentage points: year t minus year t - 1 (gaps stay gaps). */
-export function change1y(levels) {
-  const out = {};
-  for (const [k, v] of Object.entries(levels)) {
-    const p = levels[addQuarters(k, -4)];
-    if (p != null && v != null) out[k] = Math.round((v - p) * 1e6) / 1e6;
-  }
-  return out;
-}
+/** Change over the year in percentage points: a year is four quarter keys, so the rule (and breaks) are the same. */
+export const change1y = change12;
+/** The quarter an IMF reporting year ends in, and whether that is in the next calendar year. */
+const CALENDAR_YEAR = { endQ: 4, shift: 0 };
+export const reportingYear = (data, code) => data.coverage?.reportingYears?.[code] ?? CALENDAR_YEAR;
+export const imfKey = (y, { endQ, shift } = CALENDAR_YEAR) => `${y + shift}-Q${endQ}`;
+export const QUARTER_MONTH = { 1: 'March', 2: 'June', 3: 'September', 4: 'December' };
 /** Whether any quarter of the year ending in quarter k falls in 2020 to 2023. */
 export const yearKeyInPandemic = (k) => k >= PANDEMIC.from && addQuarters(k, -3) <= PANDEMIC.to;
 /** "June quarter 2026", "2025-26" or "2024", for chart tooltips and tables. */
@@ -117,7 +116,31 @@ export function pointLabel(k, m) {
   const y = Number(k.slice(0, 4));
   return m.yearKind === 'fy' ? `${y - 1}-${String(y).slice(2)}` : String(y);
 }
-export const coverageLabel = (m) => (m?.coverage === 'federal' ? 'Federal only' : m?.coverage === 'all' ? 'All levels of government' : '');
+/** Whether the figure for year k covers central government only. */
+export const isCentral = (m, k) => Boolean(m?.centralTo && k <= m.centralTo);
+/** Which levels of government the figures from year `from` onwards cover: 'federal', 'central', 'mixed' or 'all'. */
+export function coverageFrom(m, from = null) {
+  if (m?.coverage === 'mixed' && from && m.centralTo < from) return 'all';
+  return m?.coverage ?? null;
+}
+export function coverageLabel(m, from = null) {
+  switch (coverageFrom(m, from)) {
+    case 'federal': return 'Federal only';
+    case 'central': return 'Central government only';
+    case 'mixed': return `Central government only to ${pointLabel(m.centralTo, m)}, then all levels of government`;
+    case 'all': return 'All levels of government';
+    default: return '';
+  }
+}
+/** The same in brackets after a measure's name. */
+export function coverageShort(m, from = null) {
+  switch (coverageFrom(m, from)) {
+    case 'federal': return 'federal only';
+    case 'central': return 'central government only';
+    case 'mixed': return `central government only to ${pointLabel(m.centralTo, m)}`;
+    default: return 'all levels';
+  }
+}
 
 export function houseGrowth(data, code, basis) {
   return growth12(toMap(data.housing?.countries?.[code]?.[basis]));
@@ -170,7 +193,7 @@ export function measureSeries(data, code, measure, { rate = DEFAULT_RATE, source
   }
   if (measure === 'debt' || measure === 'spending') {
     // Australia's own view: federal figures, financial years. The country comparison passes
-    // source: 'imf' so that every country, Australia included, uses all levels of government.
+    // source: 'imf' so that every country, Australia included, uses the same IMF database.
     if (code === 'AU' && source !== 'imf') {
       const rows = measure === 'debt' ? data.history?.rows : data.payments?.rows;
       const field = measure === 'debt' ? 'grossPctGdp' : 'paymentsPctGdp';
@@ -182,7 +205,7 @@ export function measureSeries(data, code, measure, { rate = DEFAULT_RATE, source
         (r.estimate ? projected : level)[fyKey(r.year)] = r[field];
       }
       return {
-        available: true, x: change1y(level), level, projected, yearly: true, yearKind: 'fy', coverage: 'federal',
+        available: true, x: change1y(level), level, projected, yearly: true, yearKind: 'fy', endQ: 2, coverage: 'federal',
         series: measure === 'debt' ? 'Federal gross debt, % of GDP (data/history.json)' : `Federal payments, % of GDP (${data.payments.source})`,
         source: measure === 'debt' ? data.history.source : data.payments.source,
       };
@@ -192,10 +215,19 @@ export function measureSeries(data, code, measure, { rate = DEFAULT_RATE, source
       const why = L?.missing?.[measure]?.[code];
       return { available: false, reason: why ? why.replace(/for it\b/, `for ${name}`) : `There are no ${MEASURES[measure].noun} figures for ${name} on this site.` };
     }
+    // Never guess which levels of government a figure covers.
+    if (!data.coverage?.[measure]) return { available: false, reason: 'Data unavailable: the notes on which levels of government each figure covers could not be loaded.' };
+    const ry = reportingYear(data, code);
     const level = {};
-    s.values.forEach((v, i) => { if (v != null) level[calKey(s.first + i)] = v; });
+    s.values.forEach((v, i) => { if (v != null) level[imfKey(s.first + i, ry)] = v; });
+    const c = data.coverage[measure][code];
+    // A switch from central government to all levels is a jump in what is counted, not a real change.
+    const breaks = c?.switchYear ? [imfKey(c.switchYear, ry)] : [];
+    const centralTo = !c ? null : c.centralTo === 'latest' ? lastKey(level) : imfKey(c.centralTo, ry);
     return {
-      available: true, x: change1y(level), level, projected: {}, yearly: true, yearKind: 'cal', coverage: 'all',
+      available: true, x: change1y(level, breaks), level, projected: {}, yearly: true,
+      yearKind: ry.endQ === 4 ? 'cal' : 'fy', endQ: ry.endQ, months: ry.months ?? null, yearNote: ry.note ?? null,
+      coverage: !c ? 'all' : c.centralTo === 'latest' ? 'central' : 'mixed', centralTo, breaks,
       series: `IMF Public Finances in Modern History, ${measure === 'debt' ? 'd (gross public debt)' : 'exp (government expenditure)'}, % of GDP`, stale: s.stale,
     };
   }
@@ -252,6 +284,7 @@ export function analyse(data, code, opts = {}) {
     yearly,
     yearKind: m.yearKind ?? null,
     coverage: m.coverage ?? null,
+    centralTo: m.centralTo ?? null,
     unit: yearly ? 'years' : 'quarters',
     min: yearly ? MIN_YEARS : MIN_QUARTERS,
     first: pairs[0]?.xp ?? null,
@@ -474,22 +507,28 @@ export function pointsText(change) {
  * One row per country for the chosen measure, all with the same period, delay and end quarter:
  * the earliest latest quarter among the countries with figures. Australia always first.
  * Never a group average: groups expand to their members.
+ * Yearly measures end in the same IMF year: end is that year's December quarter, and each row's own
+ * end is the quarter its reporting year ends in (the March quarter after it for India, for example).
  */
 export function compareRows(data, selected, optsIn = {}) {
-  // Debt and spending: all levels of government for every country, Australia included.
-  const opts = isYearly(optsIn.measure) ? { ...optsIn, source: 'imf' } : optsIn;
+  // Debt and spending: the same IMF database for every country, Australia included.
+  const yearly = isYearly(optsIn.measure);
+  const opts = yearly ? { ...optsIn, source: 'imf' } : optsIn;
+  const common = (k, code) => (yearly ? calKey(yr(k) - reportingYear(data, code).shift) : k);
+  const own = (k, code) => (yearly ? imfKey(yr(k), reportingYear(data, code)) : k);
   const codes = expandSelection(data.housing, selected);
   const ends = [];
   const pre = codes.map((code) => {
     const { m, y, pairs } = makePairs(data, code, opts);
-    if (m.available && pairs.length) ends.push(pairs.at(-1).yp);
+    if (m.available && pairs.length) ends.push(common(pairs.at(-1).yp, code));
     return { code, m, y };
   });
   const end = ends.length ? ends.sort()[0] : null;
   const rows = pre.map(({ code, m, y }) => {
     const name = code === 'XM' ? 'Euro area' : nameOf(data.housing, code);
     if (!m.available) return { code, name, isAustralia: code === 'AU', available: false, reason: m.reason };
-    const res = analyse(data, code, { ...opts, end });
+    const rowEnd = end && own(end, code);
+    const res = analyse(data, code, { ...opts, end: rowEnd });
     const lastX = lastKey(m.x);
     return {
       code,
@@ -497,15 +536,18 @@ export function compareRows(data, selected, optsIn = {}) {
       isAustralia: code === 'AU',
       available: true,
       res,
+      m,
+      y,
+      end: rowEnd,
       euro: isEuro(data, code) && ['rates', 'money'].includes(opts.measure ?? DEFAULT_MEASURE),
       latest: {
-        house: y && end ? { q: end, v: y[end] ?? null } : null,
+        house: y && rowEnd ? { q: rowEnd, v: y[rowEnd] ?? null } : null,
         x: { q: lastX, v: m.x[lastX] },
         level: m.level ? { q: lastKey(m.level), v: m.level[lastKey(m.level)] } : null,
       },
     };
   });
-  return { end, rows, yearly: isYearly(opts.measure) };
+  return { end, rows, yearly };
 }
 
 // ---------- address settings ----------
@@ -577,9 +619,27 @@ export function comparedShort(measure, v) {
 }
 /** Shown beside every debt and spending chart. */
 export const SHARE_OF_GDP = 'A share of the economy can rise simply because the economy shrinks, even when debt or spending does not grow.';
-export const COVERAGE_NOTE = 'All levels of government for every country, including Australia: national, state and local governments where the IMF has them. The Australian chart above is federal only, so it shows lower figures: states, territories and councils also borrow and spend.';
-/** A note under the measure chart. */
-export function measureNote(measure, m) {
+/** Beside the comparison: which countries' figures are not for all levels, or not for calendar years, in the period shown. */
+export function coverageNote(data, rows, { period = DEFAULT_PERIOD, end = null } = {}) {
+  const from = PERIODS[period]?.from ?? null;
+  const ok = rows.filter((r) => r.available && r.m?.yearly);
+  const list = (rs, f = () => '') => rs.map((r) => `${r.name}${f(r)}`).join(', ');
+  const always = ok.filter((r) => coverageFrom(r.m, from) === 'central');
+  const early = ok.filter((r) => coverageFrom(r.m, from) === 'mixed');
+  const switched = ok.filter((r) => r.m.breaks.some((b) => (!from || b >= from) && (!r.end || b <= r.end)) && !early.includes(r));
+  const years = ok.filter((r) => r.m.endQ !== 4);
+  const out = [always.length || early.length
+    ? 'These IMF figures cover all levels of government (national, state and local) except where listed here.'
+    : 'These IMF figures cover all levels of government (national, state and local) for every country shown, including Australia.'];
+  if (always.length) out.push(`Central government only: ${list(always)}.`);
+  if (early.length) out.push(`Central government only in earlier years: ${list(early, (r) => ` to ${pointLabel(r.m.centralTo, r.m)}`)}. No change is calculated for the year their figures switch to all levels, because the jump is in what is counted.`);
+  if (switched.length) out.push(`One year is left out where the IMF's file marks a change in what is counted: ${list(switched, (r) => ` (${pointLabel(r.m.breaks[0], r.m)})`)}.`);
+  if (years.length) out.push(`Years that are not calendar years: ${list(years, (r) => ` (${r.m.months})`)}. House prices are matched to the quarter each of those years ends in.`);
+  out.push('The Australian chart above is federal only, so it shows lower figures: states, territories and councils also borrow and spend.');
+  return out.join(' ');
+}
+/** A note under the measure chart. from: the first quarter of the period shown. */
+export function measureNote(measure, m, from = null) {
   if (measure === 'rates') {
     return 'The chart shows how much the rate changed over 12 months, in percentage points, not the rate itself. A move from 4% to 5% is up 1 percentage point.'
       + (m?.breaks?.length ? ' No change is calculated across a switch to a different rate, so those quarters are left blank.' : '');
@@ -588,7 +648,10 @@ export function measureNote(measure, m) {
   if (measure === 'debt' || measure === 'spending') {
     const federal = m?.coverage === 'federal';
     const what = measure === 'debt' ? (federal ? 'federal gross debt' : 'government debt') : (federal ? 'federal payments' : 'government spending');
-    return `${coverageLabel(m)}. The chart shows how much ${what} changed over each ${federal ? 'financial year' : 'year'} as a share of the economy (GDP), in percentage points, not the total. ${SHARE_OF_GDP}`
+    const inView = (m?.breaks ?? []).filter((b) => !from || b >= from);
+    return `${coverageLabel(m, from)}. The chart shows how much ${what} changed over each ${federal ? 'financial year' : 'year'} as a share of the economy (GDP), in percentage points, not the total. ${SHARE_OF_GDP}`
+      + (inView.length ? ` The IMF's file marks a change in which levels of government are counted in ${pointLabel(inView[0], m)}, so no change is calculated for that year.` : '')
+      + (m?.months ? ` Each year here runs from ${m.months.replace(' to ', ' to the following ')}.` : '')
       + (federal ? ' Budget estimates are shown dashed and are never used in the result.' : '');
   }
   return 'Banks create money when they make home loans, so the influence can run both ways: more money can push house prices up, and higher house prices mean bigger loans and so more money.';
@@ -625,12 +688,12 @@ const glanceKeys = (m, endQ) => Object.keys(m).filter((k) => k.endsWith(`-Q${end
 /**
  * Every measure calculated the same way: yearly figures, the same years, house prices a year
  * later, before inflation. Australia uses financial years to June (federal debt and spending are
- * financial-year figures), other countries calendar years. Quarterly measures are taken at the
+ * financial-year figures), other countries the IMF's years: calendar years, with a few exceptions. Quarterly measures are taken at the
  * quarter each year ends, so each is the change over that year. Fixed order; never sorted.
  */
 export function glance(data, code, { period = DEFAULT_PERIOD } = {}) {
-  const fy = code === 'AU';
-  const endQ = fy ? 2 : 4;
+  const endQ = code === 'AU' ? 2 : reportingYear(data, code).endQ;
+  const fy = endQ !== 4;
   const y = houseGrowth(data, code, 'nominal');
   const p = PERIODS[period] || {};
   const inPeriod = (xp, yp) => (!p.from || xp >= p.from) && (!p.to || yp <= p.to);
@@ -639,7 +702,7 @@ export function glance(data, code, { period = DEFAULT_PERIOD } = {}) {
     if (!m.available) return { measure, available: false, reason: m.reason };
     const x = {};
     for (const k of glanceKeys(m.x, endQ)) x[k] = m.x[k];
-    return { measure, available: true, x, coverage: m.coverage ?? null };
+    return { measure, available: true, x, coverage: m.coverage ?? null, m };
   });
   const ok = rows.filter((r) => r.available);
   // Years every available measure shares (measure in year t, house prices in t + 1).
@@ -659,6 +722,7 @@ export function glance(data, code, { period = DEFAULT_PERIOD } = {}) {
     span: years.length ? `${pointLabel(years[0], m)} to ${pointLabel(years.at(-1), m)}` : '',
     houseSpan: years.length ? `${pointLabel(addQuarters(years[0], 4), m)} to ${pointLabel(addQuarters(years.at(-1), 4), m)}` : '',
     yearKind: m.yearKind,
+    endQ,
   };
 }
 
@@ -666,7 +730,7 @@ export function glance(data, code, { period = DEFAULT_PERIOD } = {}) {
 export function glanceIntro(data, g) {
   const name = sentenceName(data.housing, g.code);
   if (!g.n) return `All five at a glance, ${nameOf(data.housing, g.code)}: Data unavailable. There are no years with figures for every measure in this period.`;
-  const years = g.yearKind === 'fy' ? 'financial years to June' : 'calendar years';
+  const years = g.yearKind === 'fy' ? `financial years to ${QUARTER_MONTH[g.endQ]}` : 'calendar years';
   const base = `Every row uses the same ${g.n} ${years} (measure ${g.span}, house prices a year later, ${g.houseSpan}), house prices before inflation. These results can differ from the quarterly results above.`;
   if (!g.enough) return `Too little data for a reliable answer: the measures share only ${g.n} years for ${name} in this period, and at least ${MIN_YEARS} are needed. The small charts show the figures without a label. ${base}`;
   return base;

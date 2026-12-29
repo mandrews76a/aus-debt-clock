@@ -616,7 +616,7 @@
       "title": "Government spending",
       "short": "What governments spend in a year, compared with the size of the whole economy.",
       "what": "Everything a government pays out in a year, such as pensions, hospitals, schools and defence, as a share of the economy (GDP).",
-      "contains": "Australia's own chart shows federal payments only, for financial years to 30 June. The country comparison shows all levels of government, from the International Monetary Fund.",
+      "contains": "Australia's own chart shows federal payments only, for financial years to 30 June. The comparison uses IMF figures, which cover all levels of government for most countries.",
       "goodFor": "Seeing whether government spending is growing faster or slower than the economy.",
       "notTell": "What the money was spent on, or whether it was spent well.",
       "risesFalls": "It rises when spending grows faster than the economy, or when the economy shrinks, as in a recession. It falls when the economy grows faster than spending.",

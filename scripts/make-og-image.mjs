@@ -38,7 +38,7 @@ try {
   }
   const CARDS = {
     'og-debt.png': { page: 'Debt', question: 'Where is it, and is it growing?', covers: 'Federal gross and net debt, debt over time, interest compared with spending, per person, and every state and territory.' },
-    'og-world.png': { page: 'World', question: 'How do we compare?', covers: 'Australia against the G7, G20, EU and any country, using IMF figures for all levels of government.' },
+    'og-world.png': { page: 'World', question: 'How do we compare?', covers: 'Australia against the G7, G20, EU and any country, using IMF figures.' },
     'og-money.png': { page: 'Money & prices', question: 'Is more money pushing up prices?', covers: 'How fast money is growing in Australia and other countries, and whether faster money growth has gone with higher inflation.' },
     'og-housing.png': { page: 'Housing', question: 'Have house prices outrun everything else?', covers: 'Australian house prices against consumer prices, wages and money supply, and how fast prices have grown in other countries.' },
     'og-explained.png': { page: 'Explained', question: 'What do these words mean?', covers: 'Gross debt, net debt, money supply and inflation in plain English, with every source and method.' },

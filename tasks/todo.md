@@ -223,3 +223,13 @@ Stage 2: debt and spending (yearly), five-at-a-glance, links from other pages. S
 - The full IMF file's figures match the site's for every country and year.
 - 277 of 1,272 results change; every one is listed in `tasks/imf-coverage-review.md`. Colombia, Peru, Thailand and South Africa now show "Too little data" since 2000 with a 1-year delay (24 usable years, 25 needed).
 - Not changed: the World page also says its figures cover all levels of government "for every country". The World Economic Outlook notes say Hong Kong, Morocco and South Africa's debt are central government only.
+
+# World page coverage wording (30 Dec 2026, branch docs/world-coverage-wording)
+
+- [x] Check every country's coverage in the IMF's October 2026 file
+- [x] Correct the World page (note, basis text, house-link note, page description), its share image and the Explained page
+- [x] UPDATING.md: re-check with each new World Economic Outlook
+
+## Review
+- The earlier note above named only Hong Kong, Morocco and South Africa. The full check found 100 of 196 countries with no state or local government listed. Australia and all G7 countries are fully covered.
+- Wording only: no figure changes.

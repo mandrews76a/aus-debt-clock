@@ -34,7 +34,7 @@ export const PAGES = [
   {
     file: 'world.html', key: 'world', nav: 'World', href: 'world.html', icon: 'world',
     title: 'World: how does Australia compare? | The Public Purse',
-    description: 'Compare Australia\'s government debt, deficit and interest with the G7, G20, EU and any country, using IMF figures that cover all levels of government for everyone.',
+    description: 'Compare Australia\'s government debt, deficit and interest with the G7, G20, EU and any country, using IMF figures.',
     ogTitle: 'How does Australia\'s debt compare with other countries?',
     ogImage: 'og-world.png', ogAlt: 'The Public Purse: how does Australia compare?',
     script: 'js/page-world.js',

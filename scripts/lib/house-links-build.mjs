@@ -304,3 +304,39 @@ export function parseTableE1(text) {
   }
   return rows;
 }
+
+// ---------- which levels of government each IMF figure covers ----------
+/**
+ * The full Public Finances in Modern History file saved as CSV -> for debt and spending, the
+ * economies with any central-government-only years: { debt: { ISO2: { centralTo, switchYear } } }.
+ * GG_debt and GG_budg are 1 for general government (all levels) and 0 for central government only.
+ * centralTo is the last central-only year with a figure, or 'latest' if there is no later figure for
+ * all levels; switchYear is the first year with a figure for all levels (null if none).
+ */
+export function parseImfCoverage(text, iso3to2, codes, { from = YEARLY_FROM } = {}) {
+  const [head, ...rows] = parseCsv(text.replace(/^\uFEFF/, '')).filter((r) => r.length > 1);
+  const col = (n) => { const i = head.indexOf(n); if (i < 0) throw new Error(`IMF file: no column "${n}"`); return i; };
+  const want = new Set(codes);
+  const [iso, year] = [col('isocode'), col('year')];
+  const out = {};
+  for (const [key, value, flag] of [['debt', col('d'), col('GG_debt')], ['spending', col('exp'), col('GG_budg')]]) {
+    const by = {};
+    for (const r of rows) {
+      const code = iso3to2[r[iso]];
+      const y = Number(r[year]);
+      if (!want.has(code) || y < from || r[value] === '' || !Number.isFinite(Number(r[value]))) continue;
+      if (!['0', '1'].includes(r[flag])) throw new Error(`IMF file: ${key} ${code} ${y} has flag "${r[flag]}"`);
+      (by[code] ||= []).push([y, r[flag] === '0']);
+    }
+    out[key] = {};
+    for (const code of Object.keys(by).sort()) {
+      const ys = by[code].sort((a, b) => a[0] - b[0]);
+      const central = ys.filter((v) => v[1]).map((v) => v[0]);
+      if (!central.length) continue;
+      const all = ys.filter((v) => !v[1]).map((v) => v[0]);
+      if (all.length && all[0] < central.at(-1)) throw new Error(`IMF file: ${key} ${code} switches more than once; the format needs extending`);
+      out[key][code] = { centralTo: all.length ? central.at(-1) : 'latest', switchYear: all[0] ?? null };
+    }
+  }
+  return out;
+}

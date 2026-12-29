@@ -208,3 +208,18 @@ Stage 2: debt and spending (yearly), five-at-a-glance, links from other pages. S
 - [x] Explainers (8 new), Explained page, sources, UPDATING.md
 - [x] Tests: 179 unit, 153 browser checks; every figure on other pages matches main
 - Review: tasks/house-links-review-stage2.md
+
+# IMF coverage and reporting years (29 Dec 2026, branch feature/imf-coverage)
+
+- [x] `data/imf-coverage.json` from the full IMF file (`scripts/update-imf-coverage.mjs`), with reporting years from the World Economic Outlook notes
+- [x] Label central-government-only figures; replace the note that said "all levels of government for every country"
+- [x] No yearly change calculated across a switch from central government to all levels
+- [x] India and Hong Kong matched to the March quarter, Thailand to the September quarter
+- [x] Fix: Australia's small charts in the debt and spending comparison were drawn from the federal figures, not the IMF ones
+- [x] UPDATING.md: point 4 answered, manual update steps, remaining assumptions
+- [x] Browser checks can run in parts (`--part=`)
+
+## Review
+- The full IMF file's figures match the site's for every country and year.
+- 277 of 1,272 results change; every one is listed in `tasks/imf-coverage-review.md`. Colombia, Peru, Thailand and South Africa now show "Too little data" since 2000 with a 1-year delay (24 usable years, 25 needed).
+- Not changed: the World page also says its figures cover all levels of government "for every country". The World Economic Outlook notes say Hong Kong, Morocco and South Africa's debt are central government only.

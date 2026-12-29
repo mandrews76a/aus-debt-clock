@@ -6,11 +6,11 @@ import { addQuarters } from '../js/link.js';
 import { mergeQuery, HOUSING_KEYS, LINK_KEYS, HOUSING_PAGE_KEYS, ALL_KEYS } from '../js/url.js';
 import { parseHousingState, serializeHousingState } from '../js/housing.js';
 import {
-  breakDates, regimes, dailyToQuarterly, monthlyToQuarterly, parseRbaA2, euroSplice, toSeries, rateErrors, parseTableE1, imfYearly, yearlyErrors,
+  breakDates, regimes, dailyToQuarterly, monthlyToQuarterly, parseRbaA2, euroSplice, toSeries, rateErrors, parseTableE1, imfYearly, yearlyErrors, parseImfCoverage,
 } from '../scripts/lib/house-links-build.mjs';
 
 const load = (n) => JSON.parse(fs.readFileSync(`data/${n}.json`, 'utf8'));
-const real = { housing: load('housing'), links: load('house-links'), money: load('money-prices'), history: load('history'), payments: load('federal-payments') };
+const real = { housing: load('housing'), links: load('house-links'), money: load('money-prices'), history: load('history'), payments: load('federal-payments'), coverage: load('imf-coverage') };
 const html = fs.readFileSync('housing.html', 'utf8');
 
 // ---------- made-up data with a known link ----------
@@ -386,11 +386,11 @@ test('yearly: delays are same year, 1 year and 2 years; switching measure says w
   assert.equal(H.parseLinkState('?lm=debt&ld=24', real).delay, 24);
 });
 
-test('debt and spending: federal for Australia, all levels in the comparison, never mixed', () => {
+test('debt and spending: federal for Australia, all levels for the G7 comparison, never mixed', () => {
   assert.equal(H.measureSeries(real, 'AU', 'debt').coverage, 'federal');
-  assert.equal(H.measureSeries(real, 'AU', 'debt', { source: 'imf' }).coverage, 'all');
+  assert.equal(H.measureSeries(real, 'AU', 'debt', { source: 'imf' }).coverage, 'mixed');
   const c = H.compareRows(real, ['G7'], { measure: 'spending' });
-  for (const r of c.rows.filter((x) => x.available)) assert.equal(r.res.coverage, 'all', r.code);
+  for (const r of c.rows.filter((x) => x.available)) assert.equal(H.coverageFrom(r.m, '2000-Q1'), 'all', r.code);
   assert.ok(c.rows.every((r) => !r.euro));
   assert.match(H.measureNote('debt', H.measureSeries(real, 'AU', 'debt')), /^Federal only\..*economy shrinks/);
   assert.match(H.measureNote('spending', H.measureSeries(real, 'US', 'spending')), /^All levels of government\..*economy shrinks/);
@@ -453,4 +453,79 @@ test('"Compare with house prices" links open the tool with the right measure and
     assert.match(m[2], note, id);
     assert.equal(H.parseLinkState(`?lm=${measure}`, real).measure, measure);
   }
+});
+
+// ---------- which levels of government, and which year ----------
+test('IMF coverage file: last central-only year, switch year, no figures ignored, one switch only', () => {
+  const head = 'country,isocode,ifscode,year,GG_budg,GG_debt,rev,exp,ie,prim_exp,pb,d,rltir,rgc';
+  const row = (iso, y, b, d, exp, debt) => `"Test, ${iso}",${iso},1,${y},${b},${d},,${exp},,,,${debt},,`;
+  const csv = [head, row('AAA', 1959, 0, 0, 1, 1), row('AAA', 1990, 1, 0, 20, 30), row('AAA', 1991, 1, 0, 20, ''), row('AAA', 1992, 1, 1, 21, 40),
+    row('BBB', 1990, 0, 0, 10, 10), row('BBB', 1991, 0, 0, 10, 10)].join('\n');
+  assert.deepEqual(parseImfCoverage(csv, { AAA: 'AA', BBB: 'BB' }, ['AA', 'BB']), {
+    debt: { AA: { centralTo: 1990, switchYear: 1992 }, BB: { centralTo: 'latest', switchYear: null } },
+    spending: { BB: { centralTo: 'latest', switchYear: null } },
+  });
+  assert.throws(() => parseImfCoverage(`${csv}\n${row('AAA', 1993, 1, 0, 1, 1)}`, { AAA: 'AA' }, ['AA']), /more than once/);
+  assert.throws(() => parseImfCoverage('a,b\n1,2', {}, []), /no column/);
+});
+
+test('coverage: no change is calculated across a switch from central government to all levels', () => {
+  const m = H.measureSeries(real, 'AU', 'debt', { source: 'imf' });
+  assert.equal(m.coverage, 'mixed');
+  assert.ok(m.level['1988-Q4'] != null && m.level['1989-Q4'] != null);
+  assert.equal(m.x['1989-Q4'], undefined);
+  assert.ok(m.x['1988-Q4'] != null && m.x['1990-Q4'] != null);
+  // Every switch in the file, both measures.
+  for (const k of ['debt', 'spending']) for (const [c, v] of Object.entries(real.coverage[k])) {
+    if (!v.switchYear) continue;
+    const s = H.measureSeries(real, c, k, { source: 'imf' });
+    if (s.available) assert.equal(s.x[H.imfKey(v.switchYear, H.reportingYear(real, c))], undefined, `${k} ${c}`);
+  }
+});
+
+test('coverage labels: only what the period shows, never "all levels" for central government figures', () => {
+  const s = (c, k = 'debt') => H.measureSeries(real, c, k, { source: 'imf' });
+  assert.equal(H.coverageLabel(s('AU')), 'Central government only to 1988, then all levels of government');
+  assert.equal(H.coverageLabel(s('AU'), '2000-Q1'), 'All levels of government');
+  for (const [c, k] of [['KR', 'debt'], ['KR', 'spending'], ['MA', 'debt'], ['HK', 'spending'], ['ZA', 'debt']]) assert.equal(H.coverageLabel(s(c, k), '2000-Q1'), 'Central government only', `${c} ${k}`);
+  assert.equal(H.coverageLabel(s('US')), 'All levels of government');
+  const note = (sel, o) => { const c = H.compareRows(real, sel, { measure: 'debt', ...o }); return H.coverageNote(real, c.rows, { period: o?.period, end: c.end }); };
+  assert.match(note(['G7']), /for every country shown, including Australia\./);
+  const g20 = note(['G20']);
+  assert.match(g20, /except where listed here\. Central government only: [^.]*Korea[^.]*South Africa/);
+  assert.match(g20, /change in what is counted: [^.]*Brazil \(2000\)/);
+  assert.match(g20, /India \(April to March\)/);
+  assert.match(note(['G7'], { period: 'all' }), /earlier years: Australia to 1988/);
+  // Without the coverage file nothing is guessed.
+  const none = H.measureSeries({ ...real, coverage: null }, 'US', 'debt');
+  assert.equal(none.available, false);
+  assert.match(none.reason, /Data unavailable/);
+  assert.equal(H.measureSeries({ ...real, coverage: null }, 'AU', 'debt').available, true);
+});
+
+test('reporting years: house prices are matched to the quarter each country\'s year ends in', () => {
+  const lvl = (c) => H.measureSeries(real, c, 'debt', { source: 'imf' });
+  const at = (c, y) => { const s = real.links.debt[c]; return s.values[y - s.first]; };
+  assert.equal(lvl('IN').level['2021-Q1'], at('IN', 2020)); // April 2020 to March 2021
+  assert.equal(lvl('HK').level['2021-Q1'], at('HK', 2020));
+  assert.equal(lvl('TH').level['2020-Q3'], at('TH', 2020)); // October 2019 to September 2020
+  assert.equal(lvl('US').level['2020-Q4'], at('US', 2020));
+  assert.equal(H.pointLabel('2021-Q1', lvl('IN')), '2020-21');
+  assert.equal(H.pointLabel('2020-Q3', lvl('TH')), '2019-20');
+  const r = H.analyse(real, 'IN', { measure: 'debt', period: 'all', delay: 12 });
+  assert.ok(r.n > 0 && r.pairs.every((p) => p.xp.endsWith('-Q1') && p.yp === addQuarters(p.xp, 4)));
+  // Compared side by side: the same IMF year for everyone, and nobody loses a year to another's calendar.
+  const c = H.compareRows(real, ['IN', 'TH', 'US'], { measure: 'debt', period: 'since2000', delay: 12 });
+  const last = Object.fromEntries(c.rows.map((x) => [x.code, x.res.last]));
+  assert.deepEqual(last, { AU: '2025-Q4', IN: '2026-Q1', TH: '2025-Q3', US: '2025-Q4' });
+  assert.equal(c.end, '2025-Q4');
+  const g = H.glance(real, 'IN', { period: 'all' });
+  assert.ok(g.years.length && g.years.every((k) => k.endsWith('-Q1')));
+  assert.match(H.glanceIntro(real, g), /financial years to March/);
+});
+
+test('comparison rows carry the IMF series they describe, Australia included', () => {
+  const au = H.compareRows(real, ['G7'], { measure: 'debt' }).rows[0];
+  assert.equal(au.code, 'AU');
+  assert.ok(Object.keys(au.m.x).every((k) => k.endsWith('-Q4')));
 });

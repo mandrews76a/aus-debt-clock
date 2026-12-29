@@ -1,0 +1,330 @@
+{
+ "schemaVersion": 1,
+ "lastChecked": "2026-12-29",
+ "note": "Countries not listed under debt or spending have figures for all levels of government in every year from 1960. centralTo: last year that covers central government only (\"latest\" = every year). switchYear: first year the file marks as all levels; no change is calculated into that year. Countries not listed under reportingYears report calendar years.",
+ "source": "IMF, Public Finances in Modern History Database, full file, December 2025 (columns GG_debt and GG_budg)",
+ "sourceUrl": "https://www.imf.org/external/datamapper/datasets/FPP",
+ "reportingSource": "IMF, World Economic Outlook Database, October 2026, country notes",
+ "reportingSourceUrl": "https://www.imf.org/en/Publications/SPROLLS/world-economic-outlook-databases",
+ "debt": {
+  "AT": {
+   "centralTo": 1969,
+   "switchYear": 1970
+  },
+  "AU": {
+   "centralTo": 1988,
+   "switchYear": 1989
+  },
+  "BE": {
+   "centralTo": 1969,
+   "switchYear": 1970
+  },
+  "BG": {
+   "centralTo": 1997,
+   "switchYear": 1998
+  },
+  "BR": {
+   "centralTo": 1999,
+   "switchYear": 2000
+  },
+  "CA": {
+   "centralTo": 1960,
+   "switchYear": 1961
+  },
+  "CH": {
+   "centralTo": 1969,
+   "switchYear": 1970
+  },
+  "CL": {
+   "centralTo": 1995,
+   "switchYear": 1996
+  },
+  "CN": {
+   "centralTo": 1988,
+   "switchYear": 1995
+  },
+  "CO": {
+   "centralTo": 1999,
+   "switchYear": 2000
+  },
+  "DE": {
+   "centralTo": 1969,
+   "switchYear": 1970
+  },
+  "DK": {
+   "centralTo": 1970,
+   "switchYear": 1971
+  },
+  "ES": {
+   "centralTo": 1994,
+   "switchYear": 1995
+  },
+  "FI": {
+   "centralTo": 1974,
+   "switchYear": 1975
+  },
+  "FR": {
+   "centralTo": 1977,
+   "switchYear": 1978
+  },
+  "GB": {
+   "centralTo": 1969,
+   "switchYear": 1970
+  },
+  "GR": {
+   "centralTo": 1978,
+   "switchYear": 1979
+  },
+  "HK": {
+   "centralTo": "latest",
+   "switchYear": null
+  },
+  "ID": {
+   "centralTo": 1999,
+   "switchYear": 2000
+  },
+  "IE": {
+   "centralTo": 1978,
+   "switchYear": 1979
+  },
+  "IL": {
+   "centralTo": 1994,
+   "switchYear": 1995
+  },
+  "IN": {
+   "centralTo": 1990,
+   "switchYear": 1991
+  },
+  "IS": {
+   "centralTo": 1979,
+   "switchYear": 1980
+  },
+  "IT": {
+   "centralTo": 1967,
+   "switchYear": 1968
+  },
+  "KR": {
+   "centralTo": "latest",
+   "switchYear": null
+  },
+  "MA": {
+   "centralTo": "latest",
+   "switchYear": null
+  },
+  "MX": {
+   "centralTo": 1995,
+   "switchYear": 1996
+  },
+  "NL": {
+   "centralTo": 1968,
+   "switchYear": 1969
+  },
+  "NO": {
+   "centralTo": 1969,
+   "switchYear": 1970
+  },
+  "NZ": {
+   "centralTo": 1984,
+   "switchYear": 1985
+  },
+  "PE": {
+   "centralTo": 1999,
+   "switchYear": 2000
+  },
+  "PH": {
+   "centralTo": 1988,
+   "switchYear": 1989
+  },
+  "PT": {
+   "centralTo": 1977,
+   "switchYear": 1978
+  },
+  "RU": {
+   "centralTo": 1997,
+   "switchYear": 1998
+  },
+  "SE": {
+   "centralTo": 1992,
+   "switchYear": 1993
+  },
+  "TH": {
+   "centralTo": 1999,
+   "switchYear": 2000
+  },
+  "TR": {
+   "centralTo": 1999,
+   "switchYear": 2000
+  },
+  "ZA": {
+   "switchYear": 2000,
+   "centralTo": "latest",
+   "note": "IMF: \"Gross debt does not include other accounts payable and refers to Central Government debt only.\""
+  }
+ },
+ "spending": {
+  "BE": {
+   "centralTo": 1969,
+   "switchYear": 1970
+  },
+  "BG": {
+   "centralTo": 1997,
+   "switchYear": 1998
+  },
+  "BR": {
+   "centralTo": 1986,
+   "switchYear": 1996
+  },
+  "CA": {
+   "centralTo": 1960,
+   "switchYear": 1961
+  },
+  "CH": {
+   "centralTo": 1969,
+   "switchYear": 1970
+  },
+  "CL": {
+   "centralTo": 1995,
+   "switchYear": 1996
+  },
+  "CN": {
+   "centralTo": 1988,
+   "switchYear": 1989
+  },
+  "CO": {
+   "centralTo": 1999,
+   "switchYear": 2000
+  },
+  "DE": {
+   "centralTo": 1969,
+   "switchYear": 1970
+  },
+  "DK": {
+   "centralTo": 1970,
+   "switchYear": 1971
+  },
+  "ES": {
+   "centralTo": 1994,
+   "switchYear": 1995
+  },
+  "FI": {
+   "centralTo": 1974,
+   "switchYear": 1975
+  },
+  "FR": {
+   "centralTo": 1977,
+   "switchYear": 1978
+  },
+  "GB": {
+   "centralTo": 1969,
+   "switchYear": 1970
+  },
+  "GR": {
+   "centralTo": 1978,
+   "switchYear": 1979
+  },
+  "HK": {
+   "centralTo": "latest",
+   "switchYear": null
+  },
+  "ID": {
+   "centralTo": 1992,
+   "switchYear": 1993
+  },
+  "IL": {
+   "centralTo": 1994,
+   "switchYear": 1995
+  },
+  "IN": {
+   "centralTo": 1987,
+   "switchYear": 1988
+  },
+  "IS": {
+   "centralTo": 1979,
+   "switchYear": 1980
+  },
+  "IT": {
+   "centralTo": 1967,
+   "switchYear": 1968
+  },
+  "KR": {
+   "centralTo": "latest",
+   "switchYear": null
+  },
+  "MA": {
+   "centralTo": "latest",
+   "switchYear": null
+  },
+  "MX": {
+   "centralTo": 1995,
+   "switchYear": 1996
+  },
+  "NL": {
+   "centralTo": 1968,
+   "switchYear": 1969
+  },
+  "NO": {
+   "centralTo": 1961,
+   "switchYear": 1962
+  },
+  "NZ": {
+   "centralTo": 1984,
+   "switchYear": 1985
+  },
+  "PE": {
+   "centralTo": 1999,
+   "switchYear": 2000
+  },
+  "PH": {
+   "centralTo": 1988,
+   "switchYear": 1989
+  },
+  "PL": {
+   "centralTo": 1979,
+   "switchYear": 1995
+  },
+  "PT": {
+   "centralTo": 1977,
+   "switchYear": 1978
+  },
+  "RO": {
+   "centralTo": 1989,
+   "switchYear": 1991
+  },
+  "SE": {
+   "centralTo": 1992,
+   "switchYear": 1993
+  },
+  "TH": {
+   "centralTo": 1999,
+   "switchYear": 2000
+  },
+  "TR": {
+   "centralTo": 1999,
+   "switchYear": 2000
+  },
+  "ZA": {
+   "centralTo": 1999,
+   "switchYear": 2000
+  }
+ },
+ "reportingYears": {
+  "HK": {
+   "months": "April to March",
+   "endQ": 1,
+   "shift": 1,
+   "note": "The IMF gives the reporting year as April/March but not which year names it. Assumed to be the year it starts, as for India: the pandemic spending peak is in the IMF's 2020."
+  },
+  "IN": {
+   "months": "April to March",
+   "endQ": 1,
+   "shift": 1,
+   "note": "IMF: \"Fiscal data are mapped to calendar year as follows: FY(t/t+1) = CY(t).\""
+  },
+  "TH": {
+   "months": "October to September",
+   "endQ": 3,
+   "shift": 0,
+   "note": "The IMF gives the reporting year as October/September but not which year names it. Assumed to be the year it ends."
+  }
+ }
+}

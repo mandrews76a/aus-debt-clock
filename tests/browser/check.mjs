@@ -1,13 +1,22 @@
 // Browser checks across the six pages: console errors, layout overflow, menu, old links,
 // state toggle, comparison, money and prices, keyboard and touch use.
 // Usage: node tests/browser/check.mjs [--shots]   (screenshots go to ./screenshots/)
+// The parts do not depend on each other, so they can run at the same time, each as its own command:
+//   node tests/browser/check.mjs --part=layout     (also: general, housing, links, links2, pages)
+// Two at a time is enough for a computer with 4 GB of memory.
+// With no --part, everything runs.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { serve } from '../../scripts/serve.mjs';
 
 const shots = process.argv.includes('--shots');
-const server = await serve(8765);
-const BASE = 'http://127.0.0.1:8765/';
+const PARTS = ['layout', 'general', 'housing', 'links', 'links2', 'pages'];
+const only = process.argv.find((a) => a.startsWith('--part='))?.slice(7);
+if (only && !PARTS.includes(only)) throw new Error(`Unknown part "${only}": use ${PARTS.join(', ')}`);
+const runs = (part) => !only || only === part;
+const PORT = 8765 + PARTS.indexOf(only) + 1;
+const server = await serve(PORT);
+const BASE = `http://127.0.0.1:${PORT}/`;
 const W = BASE + 'world.html';
 const M = BASE + 'money.html';
 const browser = await chromium.launch();
@@ -47,7 +56,7 @@ async function open(width, url = BASE, opts = {}) {
 
 try {
   if (shots) fs.mkdirSync('screenshots', { recursive: true });
-  for (const path of PAGES) for (const width of [320, 390, 768, 1440, 1920]) {
+  if (runs('layout')) for (const path of PAGES) for (const width of [320, 390, 768, 1440, 1920]) {
     const { ctx, page, errors } = await open(width, BASE + path);
     const where = `${path || 'home'} ${width}px`;
     if (errors.length) fail(`${where} console errors: ${errors.join(' | ')}`);
@@ -65,6 +74,178 @@ try {
     await ctx.close();
   }
 
+  if (runs('general')) await generalChecks();
+  if (runs('housing')) await housingChecks();
+  if (runs('links')) await houseLinkChecks();
+  if (runs('links2')) await houseLinkStage2Checks();
+
+  if (runs('pages')) await pageChecks();
+} finally {
+  await browser.close();
+  server.close();
+}
+if (failures.length) {
+  console.error(`\n${failures.length} browser check(s) failed`);
+  process.exit(1);
+}
+console.log('\nAll browser checks passed');
+
+async function pageChecks() {
+  // ----- Six pages: menu, headings, focus, data loaded, links -----
+  const NEEDS = {
+    '': ['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices'],
+    'debt.html': ['federal', 'population', 'states', 'history', 'spending', 'explainers'],
+    'world.html': ['imf', 'fx', 'federal'],
+    'money.html': ['money', 'money-prices', 'imf', 'population', 'explainers'],
+    'housing.html': ['housing', 'housing-coverage', 'house-links', 'money-prices', 'history', 'federal-payments', 'imf-coverage', 'explainers'],
+    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links', 'federal-payments', 'imf-coverage'],
+  };
+  const hrefs = new Set();
+  for (const path of PAGES) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const loaded = [];
+    page.on('request', (r) => { const m = r.url().match(/\/data\/([\w-]+)\.json/); if (m) loaded.push(m[1]); });
+    await page.goto(BASE + path);
+    await page.waitForFunction(READY[path]);
+    const r = await page.evaluate(() => {
+      const nav = document.querySelector('.main-nav');
+      const box = nav.getBoundingClientRect();
+      const links = [...nav.querySelectorAll('a')].map((a) => a.getBoundingClientRect());
+      return {
+        h1: document.querySelectorAll('h1').length,
+        current: document.querySelector('.main-nav [aria-current="page"]')?.getAttribute('href'),
+        bottom: Math.round(innerHeight - box.bottom),
+        tabs: links.length,
+        small: links.filter((l) => l.width < 44 || l.height < 44).length,
+        names: [...nav.querySelectorAll('a')].map((a) => a.getAttribute('aria-label') || a.textContent.trim()),
+        hrefs: [...document.querySelectorAll('a[href]')].map((a) => a.href),
+      };
+    });
+    r.hrefs.forEach((h) => hrefs.add(h));
+    const want = path || './';
+    const okMenu = r.h1 === 1 && r.current === want && r.bottom === 0 && r.tabs === 6 && !r.small && r.names.join('|') === 'Home|Debt|World|Money & prices|Housing|Explained';
+    okMenu ? pass(`${path || 'home'}: one h1, phone menu fixed to the bottom with 6 tabs (44px+), current page marked`) : fail(`${path || 'home'} menu: ${JSON.stringify({ ...r, hrefs: undefined })}`);
+    // Menu stays on screen after scrolling to the end
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const still = await page.evaluate(() => { const b = document.querySelector('.main-nav').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; });
+    still ? pass(`${path || 'home'}: menu still visible after scrolling`) : fail(`${path || 'home'}: menu scrolled away`);
+    const extra = [...new Set(loaded)].sort().join(',');
+    extra === NEEDS[path].slice().sort().join(',') ? pass(`${path || 'home'} loads only its data: ${extra}`) : fail(`${path || 'home'} loaded ${extra}`);
+    await ctx.close();
+  }
+  {
+    // Desktop: the menu bar stays at the top while scrolling; keyboard focus is visible.
+    const { ctx, page } = await open(1440, BASE + 'money.html');
+    await page.evaluate(() => window.scrollTo(0, 3000));
+    const top = await page.evaluate(() => Math.round(document.querySelector('.site-bar').getBoundingClientRect().top));
+    top === 0 ? pass('desktop: menu bar stays at the top while scrolling') : fail(`desktop menu bar top ${top}`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    const focus = await page.evaluate(() => { const e = document.activeElement; const cs = getComputedStyle(e); return { text: e.textContent.trim(), outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2 }; });
+    focus.outline ? pass(`keyboard focus is visible (on "${focus.text}")`) : fail(`focus not visible: ${JSON.stringify(focus)}`);
+    await ctx.close();
+  }
+  {
+    // No broken links: every same-site link on every page answers 200, and its #section exists.
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const bad = [];
+    for (const h of hrefs) {
+      if (!h.startsWith(BASE)) continue;
+      const u = new URL(h);
+      const res = await page.request.get(u.origin + u.pathname);
+      if (res.status() !== 200) { bad.push(`${h} ${res.status()}`); continue; }
+      if (u.hash && u.pathname.endsWith('.html') || (u.hash && u.pathname.endsWith('/'))) {
+        await page.goto(h);
+        const p = pageOf(h);
+        if (READY[p]) await page.waitForFunction(READY[p]);
+        if (!(await page.evaluate((id) => !!document.getElementById(id), decodeURIComponent(u.hash.slice(1))))) bad.push(`${h} (no section)`);
+      }
+    }
+    bad.length ? fail(`broken links: ${bad.join(', ')}`) : pass(`no broken links (${[...hrefs].filter((h) => h.startsWith(BASE)).length} checked)`);
+    await ctx.close();
+  }
+
+  // ----- Old single-page links -----
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const go = async (q) => {
+      await page.goto(BASE + q);
+      await page.waitForFunction(() => !document.documentElement.classList.contains('legacy') || location.pathname !== '/', null, { timeout: 8000 });
+      await page.waitForLoadState('load');
+      const p = pageOf(page.url());
+      if (READY[p]) await page.waitForFunction(READY[p]);
+      return page.url().replace(BASE, '');
+    };
+    const cases = [
+      ['', ''],
+      ['#me', '#me'],
+      ['?m=debt&cmp=MAE&y=2026&pc=AU&pp=since2000&pd=12', 'world.html?m=debt&cmp=MAE&y=2026'],
+      ['#compare', 'world.html?m=debt&cmp=MAE&y=2026#compare'],
+      ['?m=debt&cmp=MAE&y=2026&pc=US&pp=pre2020&pd=24', 'money.html?pc=US&pp=pre2020&pd=24#prices'],
+      ['?mau=m1', 'money.html?mau=m1#money'],
+      ['?m=net&cmp=USA&y=2026', 'world.html?m=net&cmp=USA&y=2026'],
+      ['?cmp=USA&pc=US', 'world.html?m=debt&cmp=USA&y=2026'],
+    ];
+    for (const [from, want] of cases) {
+      const got = await go(from);
+      // The page's own settings are written back in full; compare the page and the settings that matter.
+      const ok = got.split('#')[0].split('?')[0] === want.split('#')[0].split('?')[0] && (got.split('#')[1] || '') === (want.split('#')[1] || '')
+        && [...new URLSearchParams(want.split('#')[0].split('?')[1] || '')].every(([k, v]) => new URLSearchParams(got.split('#')[0].split('?')[1] || '').get(k) === v);
+      ok ? pass(`old link "/${from}" opens "/${got}"`) : fail(`old link "/${from}" opened "/${got}", expected "/${want}"`);
+    }
+    // Settings carried across: the inflation tool shows the US before 2020 with a 24-month delay.
+    await go('?m=debt&cmp=MAE&y=2026&pc=US&pp=pre2020&pd=24');
+    const v = await page.evaluate(() => ({ head: document.getElementById('pr-verdict-head').textContent, delay: document.getElementById('pr-delay').value }));
+    v.head.startsWith('United States, ') && v.head.includes('to 2019') && v.delay === '24' ? pass('old link carries the inflation tool settings across') : fail(`carried: ${JSON.stringify(v)}`);
+    // Both tools set: World opens, with a link to the inflation tool's settings.
+    await go('?cmp=USA&pc=US&pd=24');
+    const other = await page.evaluate(() => { const p = document.getElementById('other-tool'); return { shown: !p.hidden, href: p.querySelector('a')?.getAttribute('href') }; });
+    other.shown && other.href === 'money.html?pc=US&pd=24#prices' ? pass('both tools set: World opens with a link to the other settings') : fail(`other tool: ${JSON.stringify(other)}`);
+    // Back is not trapped: Home -> old link -> Back returns to Home and stays there.
+    await page.goto(BASE);
+    await page.waitForFunction(READY['']);
+    await go('?pc=US');
+    await page.goBack();
+    await page.waitForTimeout(1500);
+    const back = page.url();
+    back === BASE ? pass('Back after an old link returns to Home and stays') : fail(`Back went to ${back}`);
+    // Each page writes only its own settings.
+    await page.goto(BASE + 'money.html?m=net&cmp=USA&pc=US');
+    await page.waitForFunction(READY['money.html']);
+    const q = new URLSearchParams(new URL(page.url()).search);
+    !q.has('m') && !q.has('cmp') && q.get('pc') === 'US' ? pass('Money & prices writes only its own settings') : fail(`money URL ${page.url()}`);
+    await page.goto(BASE + 'world.html?m=net&pc=US');
+    await page.waitForFunction(READY['world.html']);
+    const q2 = new URLSearchParams(new URL(page.url()).search);
+    !q2.has('pc') && q2.get('m') === 'net' ? pass('World writes only its own settings') : fail(`world URL ${page.url()}`);
+    // sources.html keeps its old sections
+    await page.goto(BASE + 'sources.html#money-prices');
+    await page.waitForURL(/explained\.html#sources-money-prices$/);
+    pass('sources.html#money-prices opens Explained at the same section');
+    if (errors.length) fail(`old link errors: ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+
+  // Reduced motion: the clock does not tick ten times a second
+  {
+    const { ctx, page } = await open(1440, BASE, { reducedMotion: 'reduce' });
+    const a = await page.textContent('#gross-clock');
+    await page.waitForTimeout(1500);
+    const b = await page.textContent('#gross-clock');
+    a === b ? pass('reduced motion: clock does not animate') : fail('reduced motion: clock still ticking');
+    const live = await page.$$eval('[aria-live]', (els) => els.map((e) => e.id));
+    !live.some((id) => /clock/.test(id)) ? pass('no live region on ticking numbers') : fail(`live regions: ${live}`);
+    await ctx.close();
+  }
+}
+
+async function generalChecks() {
   // Headline fits at its widest plausible value
   {
     const { ctx, page } = await open(320);
@@ -422,171 +603,7 @@ try {
   }
 
   // ----- Housing -----
-  await housingChecks();
-  await houseLinkChecks();
-  await houseLinkStage2Checks();
-
-  // ----- Six pages: menu, headings, focus, data loaded, links -----
-  const NEEDS = {
-    '': ['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices'],
-    'debt.html': ['federal', 'population', 'states', 'history', 'spending', 'explainers'],
-    'world.html': ['imf', 'fx', 'federal'],
-    'money.html': ['money', 'money-prices', 'imf', 'population', 'explainers'],
-    'housing.html': ['housing', 'housing-coverage', 'house-links', 'money-prices', 'history', 'federal-payments', 'explainers'],
-    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links', 'federal-payments'],
-  };
-  const hrefs = new Set();
-  for (const path of PAGES) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const page = await ctx.newPage();
-    const loaded = [];
-    page.on('request', (r) => { const m = r.url().match(/\/data\/([\w-]+)\.json/); if (m) loaded.push(m[1]); });
-    await page.goto(BASE + path);
-    await page.waitForFunction(READY[path]);
-    const r = await page.evaluate(() => {
-      const nav = document.querySelector('.main-nav');
-      const box = nav.getBoundingClientRect();
-      const links = [...nav.querySelectorAll('a')].map((a) => a.getBoundingClientRect());
-      return {
-        h1: document.querySelectorAll('h1').length,
-        current: document.querySelector('.main-nav [aria-current="page"]')?.getAttribute('href'),
-        bottom: Math.round(innerHeight - box.bottom),
-        tabs: links.length,
-        small: links.filter((l) => l.width < 44 || l.height < 44).length,
-        names: [...nav.querySelectorAll('a')].map((a) => a.getAttribute('aria-label') || a.textContent.trim()),
-        hrefs: [...document.querySelectorAll('a[href]')].map((a) => a.href),
-      };
-    });
-    r.hrefs.forEach((h) => hrefs.add(h));
-    const want = path || './';
-    const okMenu = r.h1 === 1 && r.current === want && r.bottom === 0 && r.tabs === 6 && !r.small && r.names.join('|') === 'Home|Debt|World|Money & prices|Housing|Explained';
-    okMenu ? pass(`${path || 'home'}: one h1, phone menu fixed to the bottom with 6 tabs (44px+), current page marked`) : fail(`${path || 'home'} menu: ${JSON.stringify({ ...r, hrefs: undefined })}`);
-    // Menu stays on screen after scrolling to the end
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const still = await page.evaluate(() => { const b = document.querySelector('.main-nav').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; });
-    still ? pass(`${path || 'home'}: menu still visible after scrolling`) : fail(`${path || 'home'}: menu scrolled away`);
-    const extra = [...new Set(loaded)].sort().join(',');
-    extra === NEEDS[path].slice().sort().join(',') ? pass(`${path || 'home'} loads only its data: ${extra}`) : fail(`${path || 'home'} loaded ${extra}`);
-    await ctx.close();
-  }
-  {
-    // Desktop: the menu bar stays at the top while scrolling; keyboard focus is visible.
-    const { ctx, page } = await open(1440, BASE + 'money.html');
-    await page.evaluate(() => window.scrollTo(0, 3000));
-    const top = await page.evaluate(() => Math.round(document.querySelector('.site-bar').getBoundingClientRect().top));
-    top === 0 ? pass('desktop: menu bar stays at the top while scrolling') : fail(`desktop menu bar top ${top}`);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    const focus = await page.evaluate(() => { const e = document.activeElement; const cs = getComputedStyle(e); return { text: e.textContent.trim(), outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2 }; });
-    focus.outline ? pass(`keyboard focus is visible (on "${focus.text}")`) : fail(`focus not visible: ${JSON.stringify(focus)}`);
-    await ctx.close();
-  }
-  {
-    // No broken links: every same-site link on every page answers 200, and its #section exists.
-    const ctx = await browser.newContext();
-    const page = await ctx.newPage();
-    const bad = [];
-    for (const h of hrefs) {
-      if (!h.startsWith(BASE)) continue;
-      const u = new URL(h);
-      const res = await page.request.get(u.origin + u.pathname);
-      if (res.status() !== 200) { bad.push(`${h} ${res.status()}`); continue; }
-      if (u.hash && u.pathname.endsWith('.html') || (u.hash && u.pathname.endsWith('/'))) {
-        await page.goto(h);
-        const p = pageOf(h);
-        if (READY[p]) await page.waitForFunction(READY[p]);
-        if (!(await page.evaluate((id) => !!document.getElementById(id), decodeURIComponent(u.hash.slice(1))))) bad.push(`${h} (no section)`);
-      }
-    }
-    bad.length ? fail(`broken links: ${bad.join(', ')}`) : pass(`no broken links (${[...hrefs].filter((h) => h.startsWith(BASE)).length} checked)`);
-    await ctx.close();
-  }
-
-  // ----- Old single-page links -----
-  {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    const page = await ctx.newPage();
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    const go = async (q) => {
-      await page.goto(BASE + q);
-      await page.waitForFunction(() => !document.documentElement.classList.contains('legacy') || location.pathname !== '/', null, { timeout: 8000 });
-      await page.waitForLoadState('load');
-      const p = pageOf(page.url());
-      if (READY[p]) await page.waitForFunction(READY[p]);
-      return page.url().replace(BASE, '');
-    };
-    const cases = [
-      ['', ''],
-      ['#me', '#me'],
-      ['?m=debt&cmp=MAE&y=2026&pc=AU&pp=since2000&pd=12', 'world.html?m=debt&cmp=MAE&y=2026'],
-      ['#compare', 'world.html?m=debt&cmp=MAE&y=2026#compare'],
-      ['?m=debt&cmp=MAE&y=2026&pc=US&pp=pre2020&pd=24', 'money.html?pc=US&pp=pre2020&pd=24#prices'],
-      ['?mau=m1', 'money.html?mau=m1#money'],
-      ['?m=net&cmp=USA&y=2026', 'world.html?m=net&cmp=USA&y=2026'],
-      ['?cmp=USA&pc=US', 'world.html?m=debt&cmp=USA&y=2026'],
-    ];
-    for (const [from, want] of cases) {
-      const got = await go(from);
-      // The page's own settings are written back in full; compare the page and the settings that matter.
-      const ok = got.split('#')[0].split('?')[0] === want.split('#')[0].split('?')[0] && (got.split('#')[1] || '') === (want.split('#')[1] || '')
-        && [...new URLSearchParams(want.split('#')[0].split('?')[1] || '')].every(([k, v]) => new URLSearchParams(got.split('#')[0].split('?')[1] || '').get(k) === v);
-      ok ? pass(`old link "/${from}" opens "/${got}"`) : fail(`old link "/${from}" opened "/${got}", expected "/${want}"`);
-    }
-    // Settings carried across: the inflation tool shows the US before 2020 with a 24-month delay.
-    await go('?m=debt&cmp=MAE&y=2026&pc=US&pp=pre2020&pd=24');
-    const v = await page.evaluate(() => ({ head: document.getElementById('pr-verdict-head').textContent, delay: document.getElementById('pr-delay').value }));
-    v.head.startsWith('United States, ') && v.head.includes('to 2019') && v.delay === '24' ? pass('old link carries the inflation tool settings across') : fail(`carried: ${JSON.stringify(v)}`);
-    // Both tools set: World opens, with a link to the inflation tool's settings.
-    await go('?cmp=USA&pc=US&pd=24');
-    const other = await page.evaluate(() => { const p = document.getElementById('other-tool'); return { shown: !p.hidden, href: p.querySelector('a')?.getAttribute('href') }; });
-    other.shown && other.href === 'money.html?pc=US&pd=24#prices' ? pass('both tools set: World opens with a link to the other settings') : fail(`other tool: ${JSON.stringify(other)}`);
-    // Back is not trapped: Home -> old link -> Back returns to Home and stays there.
-    await page.goto(BASE);
-    await page.waitForFunction(READY['']);
-    await go('?pc=US');
-    await page.goBack();
-    await page.waitForTimeout(1500);
-    const back = page.url();
-    back === BASE ? pass('Back after an old link returns to Home and stays') : fail(`Back went to ${back}`);
-    // Each page writes only its own settings.
-    await page.goto(BASE + 'money.html?m=net&cmp=USA&pc=US');
-    await page.waitForFunction(READY['money.html']);
-    const q = new URLSearchParams(new URL(page.url()).search);
-    !q.has('m') && !q.has('cmp') && q.get('pc') === 'US' ? pass('Money & prices writes only its own settings') : fail(`money URL ${page.url()}`);
-    await page.goto(BASE + 'world.html?m=net&pc=US');
-    await page.waitForFunction(READY['world.html']);
-    const q2 = new URLSearchParams(new URL(page.url()).search);
-    !q2.has('pc') && q2.get('m') === 'net' ? pass('World writes only its own settings') : fail(`world URL ${page.url()}`);
-    // sources.html keeps its old sections
-    await page.goto(BASE + 'sources.html#money-prices');
-    await page.waitForURL(/explained\.html#sources-money-prices$/);
-    pass('sources.html#money-prices opens Explained at the same section');
-    if (errors.length) fail(`old link errors: ${errors.join(' | ')}`);
-    await ctx.close();
-  }
-
-  // Reduced motion: the clock does not tick ten times a second
-  {
-    const { ctx, page } = await open(1440, BASE, { reducedMotion: 'reduce' });
-    const a = await page.textContent('#gross-clock');
-    await page.waitForTimeout(1500);
-    const b = await page.textContent('#gross-clock');
-    a === b ? pass('reduced motion: clock does not animate') : fail('reduced motion: clock still ticking');
-    const live = await page.$$eval('[aria-live]', (els) => els.map((e) => e.id));
-    !live.some((id) => /clock/.test(id)) ? pass('no live region on ticking numbers') : fail(`live regions: ${live}`);
-    await ctx.close();
-  }
-} finally {
-  await browser.close();
-  server.close();
 }
-if (failures.length) {
-  console.error(`\n${failures.length} browser check(s) failed`);
-  process.exit(1);
-}
-console.log('\nAll browser checks passed');
 
 async function housingChecks() {
   // Main chart: every line starts at 100; start year, toggles and finding follow the controls, by keyboard.
@@ -824,7 +841,7 @@ async function houseLinkStage2Checks() {
       rates: document.getElementById('hlw-rates-note').hidden,
       euro: document.getElementById('hlw-euro-note').hidden,
     }));
-    !r.hidden && /All levels of government for every country, including Australia/.test(r.gov) && /ends in \d{4}/.test(r.showing) && r.rows === 8 && /years/.test(r.rowText) && r.rates && r.euro
+    !r.hidden && /cover all levels of government \(national, state and local\) for every country shown, including Australia/.test(r.gov) && /ends in \d{4}/.test(r.showing) && r.rows === 8 && /years/.test(r.rowText) && r.rates && r.euro
       ? pass('links spending comparison: all levels for every country, coverage note, yearly end date, no euro or rates note') : fail(`spending compare: ${JSON.stringify(r)}`);
     // All five at a glance: fixed order, chance note.
     const g = await page.evaluate(() => ({
@@ -834,6 +851,28 @@ async function houseLinkStage2Checks() {
     }));
     g.rows.length === 5 && /^Interest rates/.test(g.rows[0]) && /^Government spending/.test(g.rows[4]) && g.sparks === 10 && /linked by chance/.test(g.chance)
       ? pass('all five at a glance: fixed order, paired small charts, chance note') : fail(`glance: ${JSON.stringify(g)}`);
+    await ctx.close();
+  }
+  // Coverage and reporting years: central government only, a switch inside the period, years to March.
+  {
+    const { ctx, page, errors } = await open(390, `${HO}?lm=debt&lc=KR&lx=KR,IN,TH,BR`);
+    const read = () => page.evaluate(() => ({
+      title: document.getElementById('hl-bottom-title').textContent, top: document.getElementById('hl-top-title').textContent,
+      note: document.getElementById('hl-measure-note').textContent, gov: document.getElementById('hlw-gov-note').textContent,
+      showing: document.getElementById('hlw-showing').textContent, glance: document.getElementById('hl-glance').textContent,
+      table: document.getElementById('hl-table').textContent, rows: [...document.querySelectorAll('#hlw-rows li')].map((l) => l.textContent),
+      blank: [...document.querySelectorAll('#hlw-rows svg path')].filter((x) => !x.getAttribute('d')).length,
+      over: document.documentElement.scrollWidth - innerWidth,
+    }));
+    const kr = await read();
+    /central government only/.test(kr.title) && /Government debt \(central government only\)/.test(kr.glance) && /Central government only: Korea/.test(kr.gov) && /India \(April to March\)/.test(kr.gov) && /own reporting year/.test(kr.showing) && kr.rows.length === 5 && kr.blank === 0 && kr.over <= 0
+      ? pass('links coverage: Korea labelled central government only; India and Thailand years explained; every small chart drawn') : fail(`coverage KR: ${JSON.stringify(kr)}`);
+    await page.selectOption('#hl-country', 'IN');
+    await page.click('#hl-periods button[data-k="all"]');
+    const ind = await read();
+    /to the March quarter/.test(ind.top) && /only to 1990-91, then all levels/i.test(ind.title) && /in 1991-92, so no change is calculated/.test(ind.note) && /1990-91 \(central government only\)/.test(ind.table) && !/1991-92 \(central/.test(ind.table) && ind.over <= 0
+      ? pass('links coverage: India uses years to March, marks its central-only years and the switch') : fail(`coverage IN: ${JSON.stringify({ ...ind, rows: 0 })}`);
+    if (errors.length) fail(`links coverage console errors: ${errors.join(' | ')}`);
     await ctx.close();
   }
   // Links from other pages open the tool with the right measure; the World link carries the countries.

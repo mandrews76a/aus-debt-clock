@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="fonts/jetbrains-mono.css">
   <link rel="stylesheet" href="css/site.css">
   <script type="module" src="js/page-explained.js"></script>
+  <script type="module" src="js/menu.js"></script>
 <!-- /build:head -->
 </head>
 <body class="page-explained">
@@ -35,9 +36,16 @@
         <li><a href="./"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg><span class="nav-label" data-text="Home">Home</span></a></li>
         <li><a href="debt.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 17V11"/><path d="M11 17V6"/><path d="M16 17v-8"/><path d="M21 17V4"/></svg><span class="nav-label" data-text="Debt">Debt</span></a></li>
         <li><a href="world.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="nav-label" data-text="World">World</span></a></li>
-        <li><a href="money.html" aria-label="Money &amp; prices"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="6.5" rx="6.5" ry="3"/><path d="M3.5 6.5v4.5c0 1.7 2.9 3 6.5 3s6.5-1.3 6.5-3V6.5"/><path d="M3.5 11v4.5c0 1.7 2.9 3 6.5 3 1 0 2-.1 2.8-.3"/><circle cx="17" cy="16.5" r="4.5"/></svg><span class="nav-label" aria-hidden="true"><span class="nav-full" data-text="Money &amp; prices">Money &amp; prices</span><span class="nav-short" data-text="Money">Money</span></span></a></li>
         <li><a href="housing.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span class="nav-label" data-text="Housing">Housing</span></a></li>
-        <li><a href="explained.html" aria-current="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/></svg><span class="nav-label" data-text="Explained">Explained</span></a></li>
+        <li class="nav-group"><details><summary class="nav-more is-here-phone"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="nav-label nav-wide" data-text="Economy">Economy</span><span class="nav-label nav-phone" data-text="More">More</span></summary>
+          <ul>
+            <li><a href="money.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="6.5" rx="6.5" ry="3"/><path d="M3.5 6.5v4.5c0 1.7 2.9 3 6.5 3s6.5-1.3 6.5-3V6.5"/><path d="M3.5 11v4.5c0 1.7 2.9 3 6.5 3 1 0 2-.1 2.8-.3"/><circle cx="17" cy="16.5" r="4.5"/></svg><span class="nav-label" data-text="Money &amp; prices">Money &amp; prices</span></a></li>
+            <li><a href="jobs.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5v2"/><path d="M3 12.5h18"/></svg><span class="nav-label" data-text="Jobs">Jobs</span></a></li>
+            <li><a href="productivity.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span class="nav-label" data-text="Productivity">Productivity</span></a></li>
+            <li><a href="rates.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg><span class="nav-label" data-text="Interest rates">Interest rates</span></a></li>
+            <li class="nav-phone"><a href="explained.html" aria-current="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/></svg><span class="nav-label" data-text="Explained">Explained</span></a></li>
+          </ul></details></li>
+        <li class="nav-wide"><a href="explained.html" aria-current="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/></svg><span class="nav-label" data-text="Explained">Explained</span></a></li>
       </ul>
     </nav>
   </div>
@@ -107,6 +115,35 @@
           <article class="word" id="term-mp-delay"><h4>Why look at a delay?</h4><div data-explainer="mp-delay" data-mode="full"></div></article>
           <article class="word" id="term-mp-pandemic"><h4>What about 2020 to 2022?</h4><div data-explainer="mp-pandemic" data-mode="full"></div></article>
           <article class="word" id="term-mp-research"><h4>What does the research say?</h4><div data-explainer="mp-research" data-mode="full"></div></article>
+        </div>
+      </section>
+      <section class="words" id="words-jobs" aria-labelledby="words-jobs-h">
+        <h3 id="words-jobs-h">Jobs</h3>
+        <div class="word-list">
+          <article class="word" id="term-jb-unemployment"><h4>Unemployment rate</h4><div data-explainer="jb-unemployment" data-mode="full"></div></article>
+          <article class="word" id="term-jb-participation"><h4>Participation rate</h4><div data-explainer="jb-participation" data-mode="full"></div></article>
+          <article class="word" id="term-jb-vacancies"><h4>Unemployed people for every vacancy</h4><div data-explainer="jb-vacancies" data-mode="full"></div></article>
+          <article class="word" id="term-jb-notcounted"><h4>Who isn't counted as unemployed?</h4><div data-explainer="jb-notcounted" data-mode="full"></div></article>
+          <article class="word" id="term-jb-why"><h4>What moves unemployment?</h4><div data-explainer="jb-why" data-mode="full"></div></article>
+        </div>
+      </section>
+      <section class="words" id="words-productivity" aria-labelledby="words-productivity-h">
+        <h3 id="words-productivity-h">Productivity</h3>
+        <div class="word-list">
+          <article class="word" id="term-pd-output"><h4>Output per hour worked</h4><div data-explainer="pd-output" data-mode="full"></div></article>
+          <article class="word" id="term-pd-unitcost"><h4>Labour cost of each unit of output</h4><div data-explainer="pd-unitcost" data-mode="full"></div></article>
+          <article class="word" id="term-pd-ppp"><h4>US dollars adjusted for prices</h4><div data-explainer="pd-ppp" data-mode="full"></div></article>
+          <article class="word" id="term-pd-why"><h4>Why does productivity matter?</h4><div data-explainer="pd-why" data-mode="full"></div></article>
+          <article class="word" id="term-pd-slow"><h4>Why does productivity growth change?</h4><div data-explainer="pd-slow" data-mode="full"></div></article>
+        </div>
+      </section>
+      <section class="words" id="words-rates" aria-labelledby="words-rates-h">
+        <h3 id="words-rates-h">Interest rates</h3>
+        <div class="word-list">
+          <article class="word" id="term-rt-bond"><h4>Government bond yield</h4><div data-explainer="rt-bond" data-mode="full"></div></article>
+          <article class="word" id="term-rt-real"><h4>Cash rate after inflation</h4><div data-explainer="rt-real" data-mode="full"></div></article>
+          <article class="word" id="term-rt-why"><h4>Why does the Reserve Bank change the cash rate?</h4><div data-explainer="rt-why" data-mode="full"></div></article>
+          <article class="word" id="term-rt-spread"><h4>Why don't home loan rates match the cash rate?</h4><div data-explainer="rt-spread" data-mode="full"></div></article>
         </div>
       </section>
       <section class="words" id="words-housing" aria-labelledby="words-housing-h">
@@ -234,6 +271,9 @@
       <h4>What moves with house prices?</h4>
       <p id="sources-house-links">House prices are compared as 12-month growth of the BIS index. Each measure is compared as a change too, never as a total: interest rates as the change over 12 months in percentage points (quarterly averages), inflation as the 12-month rise in consumer prices, and money supply as 12-month growth. A delay of 12 months compares the measure in one quarter with house price growth four quarters later. Australia's cash rate target comes from RBA Table F1.1 and the decisions from Table A2; the advertised standard variable home loan rate from Table F5 (never joined to Table F6, which shows rates actually paid). Other countries' rates come from the BIS central bank policy rates: each quarter is the average over every calendar day, and no change is calculated across a switch to a different rate or across a country joining the euro. Strength labels use the same rules as the money and prices tool: at least 40 quarters, labels by size not sign, and the result without 2020 to 2023 compared by number, not label. Groups are never averaged.</p>
       <p id="sources-house-links-yearly">Government debt and spending are yearly. Each is compared as the change over the year in its share of the economy (GDP), in percentage points, and needs at least 25 years for a label. Australia's own view is federal only: gross debt at 30 June (as on the Debt page) and federal payments from MYEFO 2026-27, Appendix E, Table E.1, both for financial years, each matched with house price growth to the June quarter. Budget estimates are shown dashed and never used. The country comparison uses the IMF's Public Finances in Modern History database for every country, Australia included (indicators "d" and "exp", actual figures only). It covers all levels of government for most countries. The IMF's file marks the years that cover central government only; these are labelled, and no change is calculated for the year a country switches to all levels. South Africa's debt is labelled central government only throughout, because the IMF's country notes say so. Years are matched with house price growth to the December quarter, except India and Hong Kong (years from April to March, matched to the March quarter) and Thailand (October to September, matched to the September quarter). For Hong Kong and Thailand the IMF does not say which calendar year names the reporting year, so this site assumes the starting year for Hong Kong and the ending year for Thailand. "All five at a glance" puts every measure on the same yearly footing: the same years, house prices a year later, before inflation; quarterly measures are taken at the quarter each year ends.</p>
+      <h4>Jobs, productivity and interest rates</h4>
+      <p id="sources-economy">Australian jobs, productivity and pay figures come from the Australian Bureau of Statistics, republished by the Reserve Bank (Tables H4 and H5), and are seasonally adjusted. Two figures are calculated by this site: unemployed people for every vacancy (one count divided by the other) and the cash rate after inflation (the average cash rate for the quarter minus the rise in consumer prices over the year). Growth by decade is compounded, from March quarter to March quarter.</p>
+      <p>Country comparisons use the OECD's figures for unemployment, output per hour worked and long-term government bonds, and the BIS's for central bank rates. Every country shown has the same period: the latest that they have in common. Output per hour is in US dollars at purchasing power parity, which allows for price differences between countries; growth in it uses figures with inflation removed. Group figures are shown only where the source publishes one.</p>
       <h4>What does this mean for me?</h4>
       <p>The illustration shares federal interest, federal net debt and state net debt in proportion to taxable income, using the latest ATO totals. It runs in the browser and stores nothing.</p>
       <h3 class="sub-title">Every source</h3>

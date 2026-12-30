@@ -246,9 +246,9 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 - Review: 29,788 stored figures compared with the raw downloads by a separate script, no differences. No page uses the file yet, so nothing visible changes.
 
 ## Stage 2: pages
-- [ ] Jobs, Productivity and Interest rates pages
-- [ ] New menu (phone: five items with More; wide: Economy group)
-- [ ] Explainers, sources, Home cards, share images
+- [x] Jobs, Productivity and Interest rates pages
+- [x] New menu (phone: five items with More; wide: Economy group). World keeps its phone tab until the Links page exists in stage 3
+- [x] Explainers, sources, Home cards, share images
 
 ## Stage 3: "What moves together?"
 - [ ] Pair view for Australia and other countries, on the shared maths in `js/link.js`

@@ -12,11 +12,11 @@ const el = (tag, props = {}, ...kids) => {
 };
 
 /**
- * housing: data/housing.json. els: { quick, chips, input, list, error, more }.
+ * housing: data/housing.json, or anything with the same { countries, groups }. els: { quick, chips, input, list, error, more }.
  * get() returns the current selection; set(selection) stores it and re-renders the tool,
  * which then calls render(). Returns { render, label }.
  */
-export function initPicker({ housing, quick, labels, els, idPrefix, get, set }) {
+export function initPicker({ housing, quick, labels, els, idPrefix, get, set, euroNote = 'BIS figure; not the EU' }) {
   const label = (c) => labels[c] || (c === 'XM' ? 'Euro area' : nameOf(housing, c));
   for (const code of quick) {
     if (!housing.groups[code] && !housing.countries[code]) continue;
@@ -27,7 +27,7 @@ export function initPicker({ housing, quick, labels, els, idPrefix, get, set }) 
   }
   const items = Object.entries(housing.countries)
     .filter(([c]) => c !== 'AU' && !quick.includes(c))
-    .map(([c, x]) => ({ code: c, name: x.name, label: c === 'XM' ? 'Euro area (BIS figure; not the EU)' : `${flag(c)} ${x.name}`.trim() }))
+    .map(([c, x]) => ({ code: c, name: x.name, label: c === 'XM' ? `Euro area (${euroNote})` : `${flag(c)} ${x.name}`.trim() }))
     .sort((a, b) => a.name.localeCompare(b.name));
   initCombo({ input: els.input, list: els.list, items, isSelected: (c) => get().includes(c), onChoose: choose, idPrefix });
   if (get().some((c) => !quick.includes(c))) els.more.open = true;

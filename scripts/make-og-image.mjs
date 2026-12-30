@@ -41,6 +41,9 @@ try {
     'og-world.png': { page: 'World', question: 'How do we compare?', covers: 'Australia against the G7, G20, EU and any country, using IMF figures.' },
     'og-money.png': { page: 'Money & prices', question: 'Is more money pushing up prices?', covers: 'How fast money is growing in Australia and other countries, and whether faster money growth has gone with higher inflation.' },
     'og-housing.png': { page: 'Housing', question: 'Have house prices outrun everything else?', covers: 'Australian house prices against consumer prices, wages and money supply, and how fast prices have grown in other countries.' },
+    'og-jobs.png': { page: 'Jobs', question: 'How many people are out of work?', covers: 'Unemployment since 1978, unemployed people for every job vacancy, who is in the workforce, and other countries.' },
+    'og-productivity.png': { page: 'Productivity', question: 'Are we producing more for each hour worked?', covers: 'How fast output per hour has grown, whether pay has kept up, and how Australia compares with other countries.' },
+    'og-rates.png': { page: 'Interest rates', question: "What's happening to interest rates?", covers: 'The cash rate, home loan rate and government bond yields, what is left after inflation, and other countries.' },
     'og-explained.png': { page: 'Explained', question: 'What do these words mean?', covers: 'Gross debt, net debt, money supply and inflation in plain English, with every source and method.' },
   };
   for (const [file, card] of Object.entries(CARDS)) {

@@ -1,8 +1,8 @@
-// Browser checks across the six pages: console errors, layout overflow, menu, old links,
+// Browser checks across every page: console errors, layout overflow, menu, old links,
 // state toggle, comparison, money and prices, keyboard and touch use.
 // Usage: node tests/browser/check.mjs [--shots]   (screenshots go to ./screenshots/)
 // The parts do not depend on each other, so they can run at the same time, each as its own command:
-//   node tests/browser/check.mjs --part=layout     (also: general, housing, links, links2, pages)
+//   node tests/browser/check.mjs --part=layout     (also: general, housing, links, links2, economy, pages)
 // Two at a time is enough for a computer with 4 GB of memory.
 // With no --part, everything runs.
 import { chromium } from 'playwright';
@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { serve } from '../../scripts/serve.mjs';
 
 const shots = process.argv.includes('--shots');
-const PARTS = ['layout', 'general', 'housing', 'links', 'links2', 'pages'];
+const PARTS = ['layout', 'general', 'housing', 'links', 'links2', 'economy', 'pages'];
 const only = process.argv.find((a) => a.startsWith('--part='))?.slice(7);
 if (only && !PARTS.includes(only)) throw new Error(`Unknown part "${only}": use ${PARTS.join(', ')}`);
 const runs = (part) => !only || only === part;
@@ -27,15 +27,18 @@ const fail = (m) => {
 };
 const pass = (m) => console.log('ok   ' + m);
 
-const PAGES = ['', 'debt.html', 'world.html', 'money.html', 'housing.html', 'explained.html'];
+const PAGES = ['', 'debt.html', 'world.html', 'money.html', 'housing.html', 'jobs.html', 'productivity.html', 'rates.html', 'explained.html'];
 const HO = BASE + 'housing.html';
 // What each page fills in once its data has loaded.
 const READY = {
-  '': () => document.getElementById('gross-clock')?.textContent.startsWith('$') && document.getElementById('find-prices')?.textContent.length > 0,
+  '': () => document.getElementById('gross-clock')?.textContent.startsWith('$') && document.getElementById('find-prices')?.textContent.length > 0 && document.getElementById('find-rates-detail')?.textContent.length > 0,
   'debt.html': () => document.querySelectorAll('#state-list li').length > 0 && document.getElementById('gross-clock').textContent.startsWith('$'),
   'world.html': () => document.getElementById('compare-summary').textContent.length > 0,
   'money.html': () => document.getElementById('pr-verdict-head').textContent.length > 0 && document.querySelectorAll('#mc-bars .bar').length > 0,
   'housing.html': () => document.querySelector('#hp-chart svg') && document.querySelectorAll('#hw-bars .bar').length > 0 && document.querySelector('#hl-chart-house svg') && document.querySelectorAll('#hlw-rows li').length > 0,
+  'jobs.html': () => document.querySelectorAll('.chart-box svg').length === 3 && document.querySelectorAll('#w-bars .bar').length > 0,
+  'productivity.html': () => document.querySelectorAll('.chart-box svg').length === 2 && document.querySelectorAll('#w-bars .bar').length > 0,
+  'rates.html': () => document.querySelectorAll('.chart-box svg').length === 2 && document.querySelectorAll('#w-bars .bar').length > 0,
   'explained.html': () => document.querySelectorAll('#tables table').length >= 5,
 };
 const pageOf = (url) => (Object.keys(READY).find((k) => k && new URL(url).pathname.endsWith('/' + k)) ?? '');
@@ -62,10 +65,14 @@ try {
     if (errors.length) fail(`${where} console errors: ${errors.join(' | ')}`);
     const o = await page.evaluate(() => {
       const doc = document.documentElement;
+      // The menu's list can only be measured while it is open.
+      document.querySelector('.nav-group details').open = true;
       const clipped = [...document.querySelectorAll('.clock, .big, .stat-small, .bar, .state-row, .me-row, .money-big, .tile-num, .main-nav a, h1, h2')].filter((e) => !e.classList.contains('visually-hidden'))
         .filter((e) => e.scrollWidth > e.clientWidth + 1)
         .map((e) => e.id || e.className);
-      return { page: doc.scrollWidth - window.innerWidth, clipped };
+      const width = doc.scrollWidth - window.innerWidth;
+      document.querySelector('.nav-group details').open = false;
+      return { page: Math.max(width, doc.scrollWidth - window.innerWidth), clipped };
     });
     if (o.page > 0) fail(`${where} page scrolls sideways by ${o.page}px`);
     else if (o.clipped.length) fail(`${where} clipped: ${o.clipped.join(', ')}`);
@@ -79,6 +86,8 @@ try {
   if (runs('links')) await houseLinkChecks();
   if (runs('links2')) await houseLinkStage2Checks();
 
+  if (runs('economy')) await economyChecks();
+
   if (runs('pages')) await pageChecks();
 } finally {
   await browser.close();
@@ -91,14 +100,17 @@ if (failures.length) {
 console.log('\nAll browser checks passed');
 
 async function pageChecks() {
-  // ----- Six pages: menu, headings, focus, data loaded, links -----
+  // ----- Every page: menu, headings, focus, data loaded, links -----
   const NEEDS = {
-    '': ['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices'],
+    '': ['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices', 'economy', 'house-links'],
     'debt.html': ['federal', 'population', 'states', 'history', 'spending', 'explainers'],
     'world.html': ['imf', 'fx', 'federal'],
     'money.html': ['money', 'money-prices', 'imf', 'population', 'explainers'],
     'housing.html': ['housing', 'housing-coverage', 'house-links', 'money-prices', 'history', 'federal-payments', 'imf-coverage', 'explainers'],
-    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links', 'federal-payments', 'imf-coverage'],
+    'jobs.html': ['economy', 'explainers'],
+    'productivity.html': ['economy', 'explainers'],
+    'rates.html': ['economy', 'house-links', 'explainers'],
+    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links', 'federal-payments', 'imf-coverage', 'economy'],
   };
   const hrefs = new Set();
   for (const path of PAGES) {
@@ -111,21 +123,30 @@ async function pageChecks() {
     const r = await page.evaluate(() => {
       const nav = document.querySelector('.main-nav');
       const box = nav.getBoundingClientRect();
-      const links = [...nav.querySelectorAll('a')].map((a) => a.getBoundingClientRect());
+      const more = nav.querySelector('details');
+      const seen = () => [...nav.querySelectorAll('a, summary')].filter((a) => a.checkVisibility()).map((a) => a.innerText.trim());
+      const tabs = seen();
+      more.open = true;
+      const all = seen();
+      const links = [...nav.querySelectorAll('a, summary')].filter((a) => a.checkVisibility()).map((a) => a.getBoundingClientRect());
+      const current = [...nav.querySelectorAll('[aria-current="page"]')].filter((a) => a.checkVisibility()).map((a) => a.getAttribute('href')).join();
+      const list = nav.querySelector('details > ul').getBoundingClientRect();
+      const listFits = list.top >= 0 && list.left >= 0 && list.right <= innerWidth && Math.round(list.bottom) <= Math.round(box.top) + 1;
+      more.open = false;
       return {
         h1: document.querySelectorAll('h1').length,
-        current: document.querySelector('.main-nav [aria-current="page"]')?.getAttribute('href'),
+        current, all: all.join('|'), listFits,
         bottom: Math.round(innerHeight - box.bottom),
         tabs: links.length,
         small: links.filter((l) => l.width < 44 || l.height < 44).length,
-        names: [...nav.querySelectorAll('a')].map((a) => a.getAttribute('aria-label') || a.textContent.trim()),
+        names: tabs,
         hrefs: [...document.querySelectorAll('a[href]')].map((a) => a.href),
       };
     });
     r.hrefs.forEach((h) => hrefs.add(h));
     const want = path || './';
-    const okMenu = r.h1 === 1 && r.current === want && r.bottom === 0 && r.tabs === 6 && !r.small && r.names.join('|') === 'Home|Debt|World|Money & prices|Housing|Explained';
-    okMenu ? pass(`${path || 'home'}: one h1, phone menu fixed to the bottom with 6 tabs (44px+), current page marked`) : fail(`${path || 'home'} menu: ${JSON.stringify({ ...r, hrefs: undefined })}`);
+    const okMenu = r.h1 === 1 && r.current === want && r.bottom === 0 && r.names.join('|') === 'Home|Debt|World|Housing|More' && !r.small && r.listFits && r.all === 'Home|Debt|World|Housing|More|Money & prices|Jobs|Productivity|Interest rates|Explained';
+    okMenu ? pass(`${path || 'home'}: one h1, phone menu fixed to the bottom with five tabs, the rest under More (44px+), current page marked`) : fail(`${path || 'home'} menu: ${JSON.stringify({ ...r, hrefs: undefined })}`);
     // Menu stays on screen after scrolling to the end
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const still = await page.evaluate(() => { const b = document.querySelector('.main-nav').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; });
@@ -413,7 +434,7 @@ async function generalChecks() {
   // Money supply section and explainers
   // Explainers on every page that has them: Debt 7; Money & prices 5 (the selected measure, plus
   // inflation, correlation, delay and the pandemic years); Explained 28 (every explainer once, open).
-  for (const [path, want] of [['debt.html', 7], ['explained.html', 61]]) {
+  for (const [path, want] of [['debt.html', 7], ['explained.html', 75]]) {
     const { ctx, page, errors } = await open(390, BASE + path);
     const r = await page.evaluate(() => ({
       hosts: document.querySelectorAll('.explainer').length,
@@ -904,3 +925,88 @@ async function houseLinkStage2Checks() {
   }
 }
 
+
+// ----- Jobs, Productivity and Interest rates, and the menu's Economy list -----
+async function economyChecks() {
+  const EC = JSON.parse(fs.readFileSync(new URL('../../data/economy.json', import.meta.url)));
+  {
+    const { ctx, page, errors } = await open(1440, BASE + 'jobs.html');
+    const text = (id) => page.evaluate((i) => document.getElementById(i).textContent, id);
+    const v = EC.australia.unemployment.monthly.values.at(-1);
+    (await text('jb-finding')).startsWith(`${v.toFixed(1)}% of Australia`) ? pass(`jobs: headline "${await text('jb-finding')}"`) : fail(`jobs headline: ${await text('jb-finding')}`);
+    const rows = () => page.evaluate(() => document.querySelectorAll('#jb-table tbody tr').length);
+    const all = await rows();
+    await page.click('#jb-starts [data-k="10y"]');
+    const ten = await rows();
+    all > 500 && ten > 110 && ten < 130 && page.url().includes('es=10y') ? pass(`years shown: ${all} months, then ${ten} for the last 10 years, kept in the address`) : fail(`years shown: ${all} -> ${ten}, ${page.url()}`);
+    // Remove the G7, add Japan by keyboard, and reload from the address.
+    await page.click('#w-chips button');
+    const alone = await page.evaluate(() => document.querySelectorAll('#w-bars .bar').length);
+    await openAll(page);
+    await page.fill('#w-input', 'japan');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    const two = await text('w-finding');
+    alone === 1 && /^Australia's unemployment rate was \d+\.\d% in the .+ quarter \d{4}, (higher than|lower than|the same as) Japan's \d+\.\d%$/.test(two) ? pass(`one country: "${two}"`) : fail(`one country: ${alone} "${two}"`);
+    const url = page.url();
+    await page.goto(url);
+    await page.waitForFunction(READY['jobs.html']);
+    (await text('w-finding')) === two && (await rows()) === ten ? pass('jobs: the address brings back every choice') : fail('jobs: address not restored');
+    errors.length ? fail(`jobs errors: ${errors.join(' | ')}`) : pass('jobs: no console errors');
+    await ctx.close();
+  }
+  for (const [p, seriesBtns, ms] of [['productivity.html', '#pp-lines', ['level', 'growth']], ['rates.html', '#rt-lines', ['policy', 'bond']]]) {
+    const { ctx, page, errors } = await open(1440, BASE + p);
+    const seen = [];
+    for (const m of ms) {
+      await page.click(`#w-measures [data-m="${m}"]`);
+      seen.push(await page.evaluate(() => `${document.getElementById('w-finding').textContent}|${document.getElementById('w-heading').textContent}|${document.querySelectorAll('#w-bars .bar .b').length}`));
+    }
+    new Set(seen).size === 2 && seen.every((x) => Number(x.split('|')[2]) >= 7) ? pass(`${p}: both comparisons work: ${seen.map((x) => x.split('|')[0]).join(' / ')}`) : fail(`${p}: ${seen.join(' / ')}`);
+    const n = () => page.evaluate((s) => document.querySelector(s).parentElement.querySelectorAll('.chart-box thead th').length + document.querySelector(s).parentElement.querySelectorAll('.table-wrap thead th').length, seriesBtns);
+    const before = await n();
+    await page.click(`${seriesBtns} button:nth-child(2)`);
+    const after = await n();
+    before - after === 1 ? pass(`${p}: a line can be turned off`) : fail(`${p}: columns ${before} -> ${after}`);
+    for (const b of await page.$$(`${seriesBtns} button[aria-pressed="true"]`)) await b.click();
+    (await page.evaluate((s) => document.querySelector(s).parentElement.querySelector('.chart-box').textContent, seriesBtns)).includes('No lines are turned on') ? pass(`${p}: no lines gives a message`) : fail(`${p}: no message with every line off`);
+    errors.length ? fail(`${p} errors: ${errors.join(' | ')}`) : pass(`${p}: no console errors`);
+    await ctx.close();
+  }
+  {
+    // A failed download of the data says so and shows no figure.
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    await page.route('**/data/economy.json*', (r) => r.fulfill({ status: 404, body: '' }));
+    for (const [p, id] of [['jobs.html', 'jb-finding'], ['productivity.html', 'pd-finding'], ['rates.html', 'rt-finding']]) {
+      await page.goto(BASE + p);
+      await page.waitForFunction((i) => document.getElementById(i).textContent.startsWith('Data unavailable'), id, { timeout: 5000 }).then(() => pass(`${p}: says "Data unavailable" when the file is missing`), () => fail(`${p}: no message when the file is missing`));
+    }
+    await ctx.close();
+  }
+  {
+    // The Economy list: keyboard, Escape, click outside; and it opens without JavaScript.
+    const { ctx, page } = await open(1440, BASE + 'rates.html');
+    const isOpen = () => page.evaluate(() => document.querySelector('.nav-group details').open);
+    await page.focus('.nav-more');
+    await page.keyboard.press('Enter');
+    const a = await isOpen();
+    await page.keyboard.press('Tab');
+    const first = await page.evaluate(() => document.activeElement.innerText.trim());
+    await page.keyboard.press('Escape');
+    const b = await isOpen();
+    const back = await page.evaluate(() => document.activeElement.matches('.nav-more'));
+    await page.click('.nav-more');
+    const c = await isOpen();
+    await page.mouse.click(200, 700);
+    const d = await isOpen();
+    a && first === 'Money & prices' && !b && back && c && !d ? pass('Economy list: opens by keyboard, Escape returns to it, a click outside closes it') : fail(`Economy list: ${JSON.stringify({ a, first, b, back, c, d })}`);
+    await ctx.close();
+    const off = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const p2 = await off.newPage();
+    await p2.goto(BASE + 'jobs.html');
+    await p2.click('.nav-more');
+    (await p2.isVisible('.nav-group a[href="rates.html"]')) ? pass('More list opens without JavaScript') : fail('More list needs JavaScript');
+    await off.close();
+  }
+}

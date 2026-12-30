@@ -278,32 +278,49 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); }
 .brand { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; color: var(--text); font-family: var(--mono); font-weight: 700; font-size: 1rem; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
 .brand:hover { color: var(--text); }
 .brand-mark { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--text-2); font-size: .95rem; line-height: 1; }
-.main-nav ul { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; }
-.main-nav a { display: flex; align-items: center; gap: .4rem; min-height: 44px; padding: .5rem .8rem; border-radius: 8px; color: var(--text-2); text-decoration: none; font-size: .95rem; white-space: nowrap; }
-.main-nav a:hover { color: var(--text); background: var(--surface); }
-.main-nav a[aria-current="page"] { color: var(--text); font-weight: 700; box-shadow: inset 0 -3px 0 var(--link); border-radius: 8px 8px 0 0; }
+.main-nav ul { list-style: none; margin: 0; padding: 0; }
+.main-nav > ul { display: flex; gap: .25rem; }
+.main-nav a, .nav-more { display: flex; align-items: center; gap: .4rem; min-height: 44px; padding: .5rem .8rem; border-radius: 8px; color: var(--text-2); text-decoration: none; font-size: .95rem; white-space: nowrap; }
+.main-nav a:hover, .nav-more:hover { color: var(--text); background: var(--surface); }
+.main-nav a[aria-current="page"], .nav-more.is-here { color: var(--text); font-weight: 700; box-shadow: inset 0 -3px 0 var(--link); border-radius: 8px 8px 0 0; }
 .nav-icon { display: none; flex: none; }
 /* Reserve the width of the bold label, so tabs keep their place whichever page is current. */
 .main-nav [data-text] { display: inline-flex; flex-direction: column; align-items: center; }
 .main-nav [data-text]::after { content: attr(data-text); font-weight: 700; height: 0; overflow: hidden; visibility: hidden; }
-.main-nav .nav-short { display: none; }
+.main-nav .nav-phone { display: none; }
+/* The Economy list (called More on phones). */
+.nav-group { position: relative; }
+.nav-group details { margin: 0; padding: 0; border: 0; }
+.main-nav > ul { align-items: center; }
+.nav-more { cursor: pointer; list-style: none; }
+.nav-more::-webkit-details-marker { display: none; }
+.nav-more::after { content: ""; width: .45em; height: .45em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.15em) rotate(45deg); }
+.nav-group details[open] > .nav-more::after { transform: translateY(.1em) rotate(225deg); }
+.nav-group details > ul { position: absolute; right: 0; top: calc(100% + 4px); min-width: 12rem; padding: .35rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
+.nav-group li a:hover { background: var(--surface-2); }
+.nav-group li a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--link); border-radius: 0 8px 8px 0; }
+.nav-group li [data-text] { align-items: flex-start; }
 
 @media (max-width: 719px) {
-  /* Phones: the brand scrolls away; all six pages stay one tap away in a bar along the bottom. */
+  /* Phones: the brand scrolls away; five tabs stay along the bottom, and More opens above them. */
   /* No backdrop-filter here: it would make the fixed menu position itself inside the bar. */
   .site-bar { position: static; background: var(--bg); backdrop-filter: none; }
   .bar-inner { justify-content: center; min-height: 52px; }
   html { scroll-padding-top: 12px; }
   body { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); }
   .main-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #020617; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .main-nav ul { gap: 0; }
-  /* Widths follow the labels, so the bold current label always fits; every tab stays wider than 44px. */
-  .main-nav li { flex: 1 1 auto; min-width: 44px; }
-  .main-nav a { flex-direction: column; justify-content: center; gap: 3px; min-height: var(--tab-h); padding: .35rem 0; border-radius: 0; font-size: .8125rem; line-height: 1.1; letter-spacing: -.01em; }
-  .main-nav a[aria-current="page"] { background: var(--surface); box-shadow: inset 0 3px 0 var(--link); border-radius: 0; }
+  .main-nav > ul { gap: 0; align-items: stretch; }
+  .main-nav > ul > li { flex: 1 1 0; min-width: 44px; }
+  .main-nav > ul > li > a, .nav-more { flex-direction: column; justify-content: center; gap: 3px; min-height: var(--tab-h); padding: .35rem 0; border-radius: 0; font-size: .8125rem; line-height: 1.1; letter-spacing: -.01em; }
+  .main-nav > ul > li > a[aria-current="page"], .nav-more.is-here, .nav-more.is-here-phone { color: var(--text); font-weight: 700; background: var(--surface); box-shadow: inset 0 3px 0 var(--link); border-radius: 0; }
   .nav-icon { display: block; }
-  .main-nav .nav-full { display: none; }
-  .main-nav .nav-short { display: inline-flex; }
+  .nav-more::after { display: none; }
+  .main-nav .nav-wide { display: none; }
+  .main-nav .nav-label.nav-phone { display: inline-flex; }
+  .main-nav li.nav-phone { display: block; }
+  .nav-group { position: static; }
+  .nav-group details > ul { left: 0; right: 0; top: auto; bottom: 100%; border-width: 1px 0 0; border-radius: 14px 14px 0 0; box-shadow: 0 -12px 32px rgba(0, 0, 0, .6); }
+  .nav-group li a { min-height: 52px; font-size: 1rem; gap: .75rem; }
 }
 
 /* ----- page structure ----- */
@@ -380,10 +397,7 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); }
   .page-home .tile-vs { display: block; margin: .25rem 0 0; font-size: 1rem; }
 }
 @media (min-width: 720px) and (max-width: 1023px) {
-  .main-nav a { padding: .5rem .6rem; }
-  /* Six pages: the short "Money" label fits the bar beside the site name (the full name stays in aria-label). */
-  .main-nav .nav-full { display: none; }
-  .main-nav .nav-short { display: inline-flex; }
+  .main-nav > ul > li > a, .nav-more { padding: .5rem .55rem; }
 }
 
 /* =====================================================================
@@ -558,3 +572,12 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); }
 .house-link { margin: .75rem 0 1rem; }
 .house-link .compare-link { margin: 0; font-size: 1rem; }
 .house-link .small-note { display: block; margin-top: .15rem; }
+
+/* ----- Jobs, Productivity, Interest rates ----- */
+.bar.group .b { background: var(--link); }
+.bar.group .lbl { color: var(--text); font-weight: 700; }
+#w-notes .small-note { margin: .5rem 0 0; }
+.page-jobs .finding + [data-explainer], .page-jobs .summary + [data-explainer], .page-productivity .summary + [data-explainer], .page-productivity .note + [data-explainer], .page-rates .summary + [data-explainer] { margin-top: .75rem; }
+.w-measure > * { margin: 0; }
+.w-measure > * + * { margin-top: .75rem; }
+.w-measure[hidden] { display: none; }

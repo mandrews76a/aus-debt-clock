@@ -1,7 +1,7 @@
 // The list of every source used on the site, with the date each was last checked (Explained page).
 import { dateLabel } from './format.js';
 
-export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing, links, payments, coverage }) {
+export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing, links, payments, coverage, economy }) {
   const add = (text, url, checked) => {
     const li = document.createElement('li');
     const a = document.createElement('a');
@@ -29,6 +29,10 @@ export function sourcesList(ul, { federal, population: popData, states: statesDa
       const L = housing.australia.lines[k];
       add(`Housing chart, ${L.name.toLowerCase()}: ${L.source} (${L.series})`, L.sourceUrl, L.retrieved);
     }
+  }
+  if (economy) {
+    for (const s of Object.values(economy.australia)) add(`${s.name}, Australia: ${s.series}`, economy.sources.rba.url, economy.generatedAt);
+    for (const k of ['unemployment', 'perHour', 'bond10']) add(`${economy.sources[k].name}: country comparisons`, economy.sources[k].url, economy.generatedAt);
   }
   if (payments) add(`What moves with house prices, federal spending: federal payments as % of GDP, ${payments.source}`, payments.sourceUrl, payments.lastChecked);
   if (links) {

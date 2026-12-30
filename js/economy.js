@@ -145,7 +145,7 @@ export function realRateFinding(real, cash, cpi) {
  * One figure per country, all for the same period: the latest that every country with a current
  * series has. seriesOf(code) -> { first, values, ended?, freq: 'q' | 'y' } or null.
  */
-export function worldRows(areas, selected, seriesOf, { yearly = false } = {}) {
+export function worldRows(areas, selected, seriesOf, { yearly = false, maxLag = yearly ? 1 : 4 } = {}) {
   const codes = expandSelection(areas, selected);
   const lastYear = (s) => { const i = s?.values?.findLastIndex((v) => v != null) ?? -1; return i < 0 ? null : s.first + i; };
   const lastOf = yearly ? lastYear : last;
@@ -153,8 +153,8 @@ export function worldRows(areas, selected, seriesOf, { yearly = false } = {}) {
   const live = codes.map((c) => seriesOf(c)).filter((s) => s && !s.ended).map(lastOf).filter((t) => t != null);
   if (!live.length) return { period: null, rows: [], groups: [] };
   const newest = live.reduce((a, b) => (a > b ? a : b));
-  // A country more than a year behind the rest would drag everyone back, so it is left out instead.
-  const floor = yearly ? newest - 1 : addQuarters(newest, -4);
+  // A country more than maxLag (a year, unless a measure says otherwise) behind the rest would drag everyone back, so it is left out instead.
+  const floor = yearly ? newest - maxLag : addQuarters(newest, -maxLag);
   const period = live.filter((t) => t >= floor).reduce((a, b) => (a < b ? a : b));
   const row = (code, name) => {
     const s = seriesOf(code);

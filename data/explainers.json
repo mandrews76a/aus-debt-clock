@@ -1163,6 +1163,133 @@
         "text": "BIS, Effective exchange rates",
         "url": "https://data.bis.org/topics/EER"
       }
+    },
+    "bd-approvals": {
+      "title": "Home approvals",
+      "short": "Permission given to build new homes, before any building starts.",
+      "what": "The number of new private homes that councils and other authorities have allowed to be built.",
+      "contains": "Houses, townhouses and units paid for by private owners and builders. Public housing is left out.",
+      "goodFor": "Seeing early whether more or fewer homes are likely to be built.",
+      "notTell": "How many homes are finished. Some approved homes are built much later, or never.",
+      "risesFalls": "They tend to rise when borrowing is cheaper and demand is strong. They fall when interest rates or building costs rise."
+    },
+    "bd-homes": {
+      "title": "People for each home",
+      "short": "The number of people in Australia divided by the number of homes.",
+      "body": [
+        "If people increase faster than homes, there are more people for each home. If homes increase faster, there are fewer.",
+        "This is an average. It does not show whether homes are where people need them, how big they are, or whether people can afford them.",
+        "It also moves when the way people live changes. For example, it falls when more people live alone."
+      ],
+      "link": {
+        "text": "RBA, statistical table E1",
+        "url": "https://www.rba.gov.au/statistics/tables/"
+      }
+    },
+    "bd-spend": {
+      "title": "Spending on home building",
+      "short": "What is spent on new homes and big improvements, compared with the size of the economy.",
+      "what": "Money spent on building new homes and on major renovations, as a share of the economy.",
+      "contains": "Building work and materials for houses and units. The price of the land is not included.",
+      "goodFor": "Seeing how much of the country's effort goes into housing.",
+      "notTell": "How many homes are built. Higher building costs can raise spending without adding homes.",
+      "risesFalls": "It rises when more homes are built or building costs go up. It falls when building slows.",
+      "official": {
+        "text": "Dwelling investment; Share of nominal gross domestic product",
+        "source": "RBA, statistical table H2",
+        "url": "https://www.rba.gov.au/statistics/tables/"
+      }
+    },
+    "bd-built": {
+      "title": "Does every approved home get built?",
+      "short": "No. Some are delayed, changed or dropped.",
+      "body": [
+        "An approval is permission, not a finished home. After it, the builder still needs money, workers and materials.",
+        "Large blocks of units can take years from approval to completion. Some projects are changed or cancelled when costs rise or buyers are hard to find.",
+        "That is why this page also shows the number of homes that exist."
+      ]
+    },
+    "bz-invest": {
+      "title": "Business investment",
+      "short": "What businesses spend on things they will use for years, such as buildings and machines.",
+      "what": "Business spending on long-lasting things, as a share of the economy.",
+      "contains": "Offices, factories, mines, machines, vehicles, software and research. Homes and government spending are left out.",
+      "goodFor": "Seeing whether businesses are adding to what they can produce.",
+      "notTell": "Whether the money was spent well, or who will benefit.",
+      "risesFalls": "It rises when businesses expect to sell more, or when big projects such as mines are being built. It falls when they are cautious or borrowing costs more.",
+      "official": {
+        "text": "New private business gross fixed capital formation",
+        "source": "RBA, statistical table H2",
+        "url": "https://www.rba.gov.au/statistics/tables/"
+      }
+    },
+    "bz-insolvency": {
+      "title": "Company insolvencies",
+      "short": "Companies that cannot pay their debts and are handed to an outside manager.",
+      "what": "The number of companies that began a formal insolvency process.",
+      "contains": "Companies placed in liquidation, administration or receivership. Sole traders and partnerships are left out.",
+      "goodFor": "Seeing whether more companies are in serious money trouble.",
+      "notTell": "How many jobs were lost, or how big the companies were. One small company counts the same as a large one.",
+      "risesFalls": "It tends to rise when costs, interest rates or tax debts are hard to meet. It fell during 2020 and 2021, when there was extra support."
+    },
+    "bz-why": {
+      "title": "Why does business investment matter?",
+      "short": "It adds to the tools workers have, which can raise output and pay over time.",
+      "body": [
+        "Businesses that buy better machines, buildings and software can often produce more in each hour of work.",
+        "Over many years, output per hour is closely linked to living standards.",
+        "More is not always better. Money can go into projects that do not work out, and investment has costs as well as benefits."
+      ],
+      "link": {
+        "text": "RBA, Productivity",
+        "url": "https://www.rba.gov.au/education/resources/explainers/productivity.html"
+      }
+    },
+    "bz-closed": {
+      "title": "Is every business that closes insolvent?",
+      "short": "No. Businesses close for many reasons.",
+      "body": [
+        "A business can close because the owner retires, sells it, or decides to do something else. If it has paid what it owes, it is not insolvent.",
+        "A company can also become insolvent without closing. An administrator may find a way to keep it running.",
+        "So insolvencies and closures are different things, and one number can't stand in for the other."
+      ]
+    },
+    "hh-gap": {
+      "title": "Income gap",
+      "short": "How many times more income people near the top have than people near the bottom.",
+      "what": "The income of someone who has more than 90% of people, divided by that of someone who has more than 10%.",
+      "contains": "Wages, investments, pensions and benefits, after tax, adjusted for household size.",
+      "goodFor": "Seeing how evenly income is shared, and comparing countries.",
+      "notTell": "What the very richest have, or what people own. It also does not show whether incomes are rising.",
+      "risesFalls": "It rises when higher incomes grow faster than lower ones. It falls when lower incomes grow faster, or taxes and benefits share out more.",
+      "official": {
+        "text": "P90/P10 disposable income decile ratio",
+        "source": "OECD, Income distribution database",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE"
+      }
+    },
+    "hh-wealth": {
+      "title": "Wealth share",
+      "short": "How much of everything households own is held by the wealthiest tenth.",
+      "what": "The share of all household wealth held by the 10% of households with the most.",
+      "contains": "Homes, savings, superannuation, shares and businesses, minus debts.",
+      "goodFor": "Seeing how evenly wealth is shared.",
+      "notTell": "What people earn. Some people own a lot but have a low income, such as retired home owners.",
+      "risesFalls": "It rises when the things wealthier households own, such as shares and property, gain more value. Wealth also usually builds up with age.",
+      "official": {
+        "text": "the distribution of household net wealth",
+        "source": "OECD, Wealth distribution database",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WEALTH%40DF_WEALTH&df[ag]=OECD.WISE.INE"
+      }
+    },
+    "hh-energy": {
+      "title": "Energy prices",
+      "short": "What households pay for electricity, gas and fuel, tracked over time.",
+      "what": "An index of the prices households pay for energy, compared with the prices of everything they buy.",
+      "contains": "Electricity, gas and other home fuels, and petrol and diesel for cars.",
+      "goodFor": "Seeing whether energy is adding more to the cost of living than other things.",
+      "notTell": "The size of your bill, which also depends on how much you use and where you live.",
+      "risesFalls": "They rise with world oil, gas and coal prices and the cost of power lines. Government rebates can push them down, and they rise again when rebates end."
     }
   }
 }

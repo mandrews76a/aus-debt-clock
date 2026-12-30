@@ -1,7 +1,7 @@
 // The list of every source used on the site, with the date each was last checked (Explained page).
 import { dateLabel } from './format.js';
 
-export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing, links, payments, coverage, economy, households, budget, taxSpending, trade }) {
+export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing, links, payments, coverage, economy, households, budget, taxSpending, trade, building, business, living }) {
   const add = (text, url, checked) => {
     const li = document.createElement('li');
     const a = document.createElement('a');
@@ -44,6 +44,10 @@ export function sourcesList(ul, { federal, population: popData, states: statesDa
   if (trade) {
     for (const [k, s] of Object.entries(trade.australia)) if (k !== 'dollar') add(`${s.name}, Australia: ${s.series}`, trade.sources.rba.url, trade.generatedAt);
     for (const k of ['dollar', 'currency', 'currentAccount']) add(trade.sources[k].name, trade.sources[k].url, trade.generatedAt);
+  }
+  for (const f of [building, business, living].filter(Boolean)) {
+    for (const s of Object.values(f.australia)) if (s.series.startsWith('RBA')) add(`${s.name}, Australia: ${s.series}`, f.sources.rba.url, f.generatedAt);
+    for (const [k, s] of Object.entries(f.sources)) if (k !== 'rba') add(s.name, s.url, f.generatedAt);
   }
   if (payments) add(`What moves with house prices, federal spending: federal payments as % of GDP, ${payments.source}`, payments.sourceUrl, payments.lastChecked);
   if (links) {

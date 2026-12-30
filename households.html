@@ -48,6 +48,8 @@
             <li><a href="households.html" aria-current="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3 19.5v-1.2A4.3 4.3 0 0 1 7.3 14h2.4a4.3 4.3 0 0 1 4.3 4.3v1.2"/><path d="M16 14.5h1a4 4 0 0 1 4 4v1"/></svg><span class="nav-label" data-text="Households">Households</span></a></li>
             <li><a href="budget.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/><path d="M12 12H3"/></svg><span class="nav-label" data-text="Tax &amp; spending">Tax &amp; spending</span></a></li>
             <li><a href="trade.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15"/><path d="m15 4 4 4-4 4"/><path d="M20 16H5"/><path d="m9 12-4 4 4 4"/></svg><span class="nav-label" data-text="Trade &amp; the dollar">Trade &amp; the dollar</span></a></li>
+            <li><a href="building.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l6-5 6 5v11"/><path d="M8 20v-6h4v6"/><path d="M19 11v6"/><path d="M16 14h6"/><path d="M3 20h18"/></svg><span class="nav-label" data-text="Building &amp; population">Building &amp; population</span></a></li>
+            <li><a href="business.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8h10v12"/><path d="M14 12h6v8"/><path d="M7 12h1"/><path d="M10 12h1"/><path d="M7 16h1"/><path d="M10 16h1"/><path d="M3 20h18"/></svg><span class="nav-label" data-text="Business">Business</span></a></li>
             <li class="nav-phone"><a href="explained.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/></svg><span class="nav-label" data-text="Explained">Explained</span></a></li>
           </ul></details></li>
         <li class="nav-wide"><a href="explained.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/></svg><span class="nav-label" data-text="Explained">Explained</span></a></li>
@@ -67,6 +69,8 @@
         <li><a href="#saving">Saving</a></li>
         <li><a href="#debt">Debt</a></li>
         <li><a href="#repayments">Home loan repayments</a></li>
+        <li><a href="#gap">Income and wealth gaps</a></li>
+        <li><a href="#energy">Energy prices</a></li>
         <li><a href="#world">Other countries</a></li>
         <li><a href="#questions">Questions</a></li>
       </ul>
@@ -160,6 +164,42 @@
         <div class="table-wrap" id="hr-table"></div>
       </details>
       <p class="house-link"><a class="compare-link" href="rates.html">See what's happening to interest rates</a></p>
+    </section>
+
+    <section class="sec housing" id="gap" aria-labelledby="ig-finding">
+      <p class="sec-label">Income and wealth gaps</p>
+      <h2 class="finding" id="ig-finding" aria-live="polite">How evenly are income and wealth shared?</h2>
+      <p class="summary" id="ig-finding-detail"></p>
+      <div data-explainer="hh-gap"></div>
+      <p class="note" id="ig-note"></p>
+      <h3 class="sub-title" id="iw-finding">How is wealth shared?</h3>
+      <p class="summary" id="iw-finding-detail"></p>
+      <div data-explainer="hh-wealth"></div>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p>Income is after tax and benefits, and is adjusted for the size of the household. Wealth is everything a household owns minus what it owes.</p>
+        <h3>Every year with a figure</h3>
+        <div class="table-wrap" id="ig-table"></div>
+        <p id="ig-source"></p>
+      </details>
+    </section>
+
+    <section class="sec housing" id="energy" aria-labelledby="en-finding">
+      <p class="sec-label">Energy prices</p>
+      <h2 class="finding" id="en-finding" aria-live="polite">Are energy prices rising faster than other prices?</h2>
+      <p class="summary" id="en-finding-detail"></p>
+      <div data-explainer="hh-energy"></div>
+      <h3 class="chart-title">Energy prices and all consumer prices</h3>
+      <div class="btn-row" role="group" aria-label="Lines shown" id="en-lines"></div>
+      <div class="chart-box" id="en-chart"></div>
+      <p class="small-note" id="en-start"></p>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p id="en-source"></p>
+        <h3>The chart as a table</h3>
+        <div class="table-wrap" id="en-table"></div>
+      </details>
+      <p class="house-link"><a class="compare-link" href="money.html#prices">See what is happening to prices overall</a></p>
     </section>
 
     <!-- ===== Other countries ===== -->

@@ -584,7 +584,7 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); }
 .bar.none .area { min-width: 0; }
 .bar.none .v { white-space: normal; }
 #w-notes .small-note { margin: .5rem 0 0; }
-.page-jobs .finding + [data-explainer], .page-jobs .summary + [data-explainer], .page-productivity .summary + [data-explainer], .page-productivity .note + [data-explainer], .page-rates .summary + [data-explainer], .page-households .summary + [data-explainer], .page-budget .summary + [data-explainer], .page-trade .summary + [data-explainer], .page-trade .notice + [data-explainer], .page-households .notice + [data-explainer] { margin-top: .75rem; }
+.page-jobs .finding + [data-explainer], .page-jobs .summary + [data-explainer], .page-productivity .summary + [data-explainer], .page-productivity .note + [data-explainer], .page-rates .summary + [data-explainer], .page-households .summary + [data-explainer], .page-budget .summary + [data-explainer], .page-trade .summary + [data-explainer], .page-trade .notice + [data-explainer], .page-building .summary + [data-explainer], .page-building .notice + [data-explainer], .page-business .summary + [data-explainer], .page-business .notice + [data-explainer], .page-households .notice + [data-explainer] { margin-top: .75rem; }
 .w-measure > * { margin: 0; }
 .w-measure > * + * { margin-top: .75rem; }
 .w-measure[hidden] { display: none; }

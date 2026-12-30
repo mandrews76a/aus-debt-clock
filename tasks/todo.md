@@ -261,6 +261,6 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 - [x] Household debt (Households page)
 - [x] Tax and spending (`budget.html`)
 - [x] Trade and the dollar (`trade.html`)
-- [ ] Home building and population (migration waits for the ABS site)
-- [ ] Business investment
-- [ ] Inequality, energy prices, business insolvencies (source and terms to be checked first)
+- [x] Home building and population (`building.html`; migration waits for the ABS site)
+- [x] Business investment (`business.html`)
+- [x] Inequality and energy prices (Households page), business insolvencies (`business.html`): all from the OECD

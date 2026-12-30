@@ -125,6 +125,16 @@ Credit: "Sources: National sources; BIS long consumer prices database, www.bis.o
 - **Do not use the RBA's US dollar rate here.** It comes from WM/Reuters, and the RBA's copyright page says others' material needs their permission. The BIS publishes its own dataset, which may be reused with credit.
 - Ireland's current account moved by 74 points in one quarter of 2020 and Serbia's currency index fell by two thirds in early 2001. Both are in the source; the jump limits allow for Ireland, and currency figures start in the June quarter 2001.
 
+## Building, business, income gaps and energy prices (`data/building.json`, `data/business.json`, `data/living.json`)
+- `node scripts/fetch-building.mjs`, `fetch-business.mjs` and `fetch-living.mjs`. The Action `.github/workflows/building-business-monthly.yml` runs all three on the 26th of each month.
+- **Building:** RBA H3 (private home approvals), E1 (number of homes), H2 (spending on homes); OECD population, spending on homes and home approvals for other countries.
+- **Business:** RBA H2; OECD business bankruptcies. ASIC publishes Australia's insolvency figures but blocks automated downloads. The OECD collects and republishes them, a few months later. The insolvency agency (AFSA) covers people, not companies, and its copyright page does not allow reuse, so it is not used.
+- Some countries report insolvencies late (the UK's stopped at September 2025 on 31 Dec 2026), so the comparison waits only one quarter for them. Otherwise they would hold Australia's figure back too.
+- **Income and wealth gaps:** OECD, every few years. The latest figures for Australia are for 2020 (checked December 2026). The page says so and compares other countries in the same year, or for wealth within two years.
+- **Energy prices:** the OECD's energy index (home energy and motor fuel together). The electricity and gas index alone stopped in September 2025 for Australia.
+- **The OECD limits how often it can be asked.** `scripts/lib/download.mjs` fetches its files one at a time, and waits and retries if told to slow down. Do not run several OECD updates at once.
+- Migration waits for the ABS site.
+
 ## What moves together? (`links.html`)
 - Nothing to download: it uses the files above. After a big data change, run `node tests/tools/links-review.mjs` and read `tasks/links-review.md`.
 - `data/link-reasons.json` holds the reasons in "Clues about cause", one entry for each way an official source says one measure may affect another. Add an entry only after reading the source, in plain English, with its link. A pair with no entry says that no official source was found.
@@ -183,5 +193,6 @@ Also not verifiable on 25 Dec 2026 because the ABS website was down:
 - Official ABS definitions for the wages index, consumer prices and average home price explainers (shown as "Not available" until added).
 - Whether to use the ABS Wage Price Index level directly instead of linking the RBA's quarterly changes (the linked index matches the official yearly changes to within 0.2 percentage points).
 - Official definitions for three explainers on the Jobs and Productivity pages (shown as "Not available" until added): job vacancies (ABS, site down on 30 Dec 2026), unit labour costs and purchasing power parities (OECD, which blocks automated reading).
+- Official definitions for three more explainers (shown as "Not available" until added): home approvals (ABS), company insolvencies (ASIC, which blocks automated reading) and the energy price index (OECD, which blocks automated reading).
 - The exact citation text the BIS Data Portal shows when exporting the selected property prices.
 

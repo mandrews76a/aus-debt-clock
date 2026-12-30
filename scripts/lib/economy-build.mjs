@@ -16,7 +16,7 @@ export const OECD_GROUPS = { G7: 'G7', EU: 'EU', EU27_2020: 'EU', OECD: 'OECD' }
  */
 export function parseOecd(text, { flow, expect }) {
   const [head, ...rows] = parseCsv(text.replace(/^\uFEFF/, '')).filter((r) => r.length > 1);
-  for (const c of ['REF_AREA', 'FREQ', 'TIME_PERIOD', 'OBS_VALUE', 'OBS_STATUS', ...Object.keys(expect)]) {
+  for (const c of ['REF_AREA', 'TIME_PERIOD', 'OBS_VALUE', 'OBS_STATUS', ...Object.keys(expect)]) {
     if (!head?.includes(c)) throw new Error(`OECD ${flow}: no column ${c}`);
   }
   if (!rows.length) throw new Error(`OECD ${flow}: no rows`);
@@ -109,6 +109,12 @@ export const CHECKS = {
   bond10: { kind: 'level', min: -2, max: 40, maxMove: 15, maxRevision: 0.5, from: '2001-Q1' }, // Russia's yields were 50 to 85% until early 2000
   saving: { kind: 'level', min: -40, max: 60, maxMove: 30, maxRevision: 5 }, // lockdowns moved some rates by more than 15 points in one quarter
   debtToIncome: { kind: 'level', min: 5, max: 400, maxMove: 30, maxRevision: 20 },
+  approvals: { kind: 'index', min: 3, max: 40, maxMovePct: 45 },
+  homes: { kind: 'index', min: 5000, max: 25000, maxMovePct: 3 },
+  people: { kind: 'index', min: 16000, max: 60000, maxMovePct: 2 },
+  permits: { kind: 'index', min: 0.1, max: 20000, maxMovePct: 900 }, // 2015 = 100, so Greece's boom of 2005 reads almost 6,000; small countries swing widely
+  insolvencies: { kind: 'index', min: 0, max: 200000, maxMovePct: 900 },
+  prices: { kind: 'index', min: 0.01, max: 5000, maxMovePct: 90 },
   shareOfGdp: { kind: 'level', min: 0, max: 60, maxMove: 6, maxRevision: 1.5 },
   balance: { kind: 'level', min: -80, max: 80, maxMove: 80, maxRevision: 12 }, // Ireland's moved by 74 points in one quarter of 2020, when multinationals shifted assets
   dollar: { kind: 'level', min: 20, max: 160, maxMove: 30, maxRevision: 0.2 },

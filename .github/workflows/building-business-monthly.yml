@@ -1,0 +1,63 @@
+name: Monthly building, business and living costs update
+
+# Runs on the 26th. Home approvals change monthly, most other figures quarterly, and income and wealth gaps every few years.
+# A pull request opens only if one of the three files changed.
+on:
+  schedule:
+    - cron: '0 22 26 * *'   # 26th of each month, 22:00 UTC (morning of the 27th in Australia)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Each series keeps its last good figures (marked stale) if its download or checks fail;
+      # the step then fails so the job goes red, but the other updates still reach the pull request.
+      - name: Download and validate building, business and living costs
+        id: data
+        continue-on-error: true
+        run: |
+          code=0
+          for f in building business living; do node scripts/fetch-$f.mjs || code=1; done
+          exit $code
+
+      - name: Unit tests
+        run: node --test tests/
+
+      - name: Open a pull request if the data changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DATA_OUTCOME: ${{ steps.data.outcome }}
+        run: |
+          if git diff --quiet -- data/building.json data/business.json data/living.json; then
+            echo "No change in building, business or living costs data."
+            exit 0
+          fi
+          month=$(date -u +%Y-%m)
+          branch="data/building-business-$month"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/building.json data/business.json data/living.json
+          git commit -m "Building, business and living costs update ($month)"
+          git push --force origin "$branch"
+          if gh pr view "$branch" >/dev/null 2>&1; then
+            echo "Pull request already open for $branch; updated it."
+          else
+            gh pr create --base main --head "$branch" --title "Building, business and living costs update ($month)" --body "Automated monthly download from RBA tables E1, H2 and H3 and the OECD Data API. Step result: $DATA_OUTCOME. If this is 'failure', the affected series kept their last good figures; see the workflow log. Please review the changes before merging."
+          fi
+
+      - name: Fail the job if the download failed
+        if: steps.data.outcome == 'failure'
+        run: |
+          echo "Building, business and living costs data: ${{ steps.data.outcome }}. See the step above."
+          exit 1

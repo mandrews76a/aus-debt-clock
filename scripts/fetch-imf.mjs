@@ -27,7 +27,7 @@ async function getJson(name) {
   let lastErr;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const res = await fetch(`${BASE}/${name}`, { headers: { Accept: 'application/json', 'User-Agent': 'aus-debt-clock-data-bot' } });
+      const res = await fetch(`${BASE}/${name}`, { headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; data-update-script)' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.json();
     } catch (e) {

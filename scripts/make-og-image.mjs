@@ -45,6 +45,8 @@ try {
     'og-households.png': { page: 'Households', question: 'Are households better off?', covers: 'Income after inflation, growth for each person, saving, debt, home loan repayments, and other countries.' },
     'og-budget.png': { page: 'Tax & spending', question: 'Where does the money come from, and where does it go?', covers: 'Federal tax and other income, spending by area, tax since 1970, and other countries.' },
     'og-trade.png': { page: 'Trade & the dollar', question: 'Are we selling more to the world than we buy?', covers: 'Exports and imports, the Australian dollar, trade prices, the current account, and other countries.' },
+    'og-building.png': { page: 'Building & population', question: 'Are homes being built as fast as the population is growing?', covers: 'Homes approved, homes and people, spending on building, and other countries.' },
+    'og-business.png': { page: 'Business', question: 'Are businesses investing and staying afloat?', covers: 'Business investment, company insolvencies, and other countries.' },
     'og-jobs.png': { page: 'Jobs', question: 'How many people are out of work?', covers: 'Unemployment since 1978, unemployed people for every job vacancy, who is in the workforce, and other countries.' },
     'og-productivity.png': { page: 'Productivity', question: 'Are we producing more for each hour worked?', covers: 'How fast output per hour has grown, whether pay has kept up, and how Australia compares with other countries.' },
     'og-rates.png': { page: 'Interest rates', question: "What's happening to interest rates?", covers: 'The cash rate, home loan rate and government bond yields, what is left after inflation, and other countries.' },

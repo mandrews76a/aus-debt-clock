@@ -1,5 +1,6 @@
 // Shared by the update scripts that build one data file from RBA tables and OECD flows
-// (fetch-households.mjs, fetch-tax-spending.mjs, fetch-trade.mjs): each series is checked on its own, and one that fails keeps its last
+// (fetch-households.mjs, fetch-tax-spending.mjs, fetch-trade.mjs,
+// fetch-building.mjs, fetch-business.mjs, fetch-living.mjs): each series is checked on its own, and one that fails keeps its last
 // good figures, marked stale.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +34,7 @@ export async function rbaTable(get, table, series) {
 export async function oecdMeasure(get, f, iso, make) {
   const all = byArea(parseOecd(await get(f.file, f.url), f), iso);
   const out = { countries: {}, groups: {} };
-  for (const code of Object.keys(all).sort()) out[Object.values(OECD_GROUPS).includes(code) ? 'groups' : 'countries'][code] = make(all[code]);
+  for (const code of Object.keys(all).sort()) if (Object.keys(all[code].obs).length) out[Object.values(OECD_GROUPS).includes(code) ? 'groups' : 'countries'][code] = make(all[code]);
   return out;
 }
 

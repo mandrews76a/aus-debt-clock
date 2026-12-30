@@ -10,6 +10,7 @@
     "update:money": "node scripts/fetch-money.mjs",
     "update:housing": "node scripts/fetch-housing.mjs",
     "update:house-links": "node scripts/fetch-house-links.mjs",
+    "update:economy": "node scripts/fetch-economy.mjs",
     "serve": "node scripts/serve.mjs"
   },
   "devDependencies": {

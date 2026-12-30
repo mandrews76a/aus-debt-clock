@@ -96,6 +96,16 @@ Credit: "Sources: National sources; BIS long consumer prices database, www.bis.o
 - **Rate periods table (Australia).** Written rule, applied to every case: a period is a run of cash rate moves in the same direction; a move the other way, or 12 months or more without a move, starts a new one. The latest period is "still under way" until 12 months pass without a move or the rate moves the other way. The rule is `RATE_PERIOD_RULE` in `js/house-links.js`.
 - Credit the BIS for central bank rates: "Source: Bank for International Settlements (BIS), Central bank policy rates; national sources." Same BIS terms as house prices.
 
+## Automated: jobs, productivity, growth and bond yields (`data/economy.json`)
+- `node scripts/fetch-economy.mjs` (or `npm run update:economy`). The Action `.github/workflows/economy-monthly.yml` runs it on the 20th of each month, after the ABS labour force release, and opens a pull request if anything changed.
+- **Australia:** ABS figures republished by the RBA. H5: unemployment, participation, job vacancies. H4: output per hour outside farming, labour costs, earnings, wages. H1: real GDP.
+- **Other countries (OECD Data API, `sdmx.oecd.org`):** unemployment (quarterly), GDP per person employed (quarterly index), GDP per hour worked (yearly, US dollars at purchasing power parity), real GDP growth over the year (quarterly), long-term government bond yields (monthly, averaged by quarter). The bond series also supplies Australia, from 1969: RBA Table F2.1 starts in 2013. On 30 Dec 2026 the two matched to within 0.02 points in every shared month except the first, May 2013 (0.1).
+- G7, EU and OECD figures are the OECD's own. Never add a calculated average.
+- Productivity is measured differently in the two sets: Australia's own series is output **per hour outside farming**; the quarterly country series is GDP **per person employed**. Never put them on one chart.
+- Each series is checked on its own (range, one-quarter jumps, revisions, end date; limits in `scripts/lib/economy-build.mjs`). One that fails keeps its last good figures, marked `stale`, and the script exits with an error. Australia's OECD unemployment rate must match the RBA's copy.
+- `breaks`: quarters the OECD marks as a new way of measuring. No change may be calculated across one. `ended`: the series has stopped (for example the euro area's GDP per person employed, 2024-Q1).
+- Terms: OECD figures may be reused with credit (see the OECD terms under "Still to verify", point 5); RBA and ABS as for the other tables.
+
 ## Explainers (`data/explainers.json`)
 Every figure on the page has a one-sentence explainer and an expanded one (under 120 words). The money-and-prices questions (`mp-…`) use short paragraphs (`body`) instead of the fixed headings. The tests fail if one is missing or too long. Debt explainers take their official definition from the data files (`officialFrom`), so update the definition there, not here. Keep the wording at about a reading age of 12, with no predictions, advice or opinion.
 

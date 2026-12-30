@@ -233,3 +233,34 @@ Stage 2: debt and spending (yearly), five-at-a-glance, links from other pages. S
 ## Review
 - The earlier note above named only Hong Kong, Morocco and South Africa. The full check found 100 of 196 countries with no state or local government listed. Australia and all G7 countries are fully covered.
 - Wording only: no figure changes.
+
+# Jobs, productivity, interest rates and "What moves together?" (approved 30 Dec 2026)
+
+Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" group on wide screens; the link tool covers other countries as well as Australia; stage 4 includes every suggested feature. Each stage is its own branch and pull request; approval before every push and merge. The site never says one thing causes another.
+
+## Stage 1: data (branch feature/economy-data)
+- [x] `scripts/fetch-economy.mjs` and `scripts/lib/economy-build.mjs` -> `data/economy.json`
+- [x] Checks on range, jumps, revisions and end dates; bad downloads keep the last good figures
+- [x] Monthly update on the 20th (`economy-monthly.yml`)
+- [x] Tests, UPDATING.md
+- Review: 29,788 stored figures compared with the raw downloads by a separate script, no differences. No page uses the file yet, so nothing visible changes.
+
+## Stage 2: pages
+- [ ] Jobs, Productivity and Interest rates pages
+- [ ] New menu (phone: five items with More; wide: Economy group)
+- [ ] Explainers, sources, Home cards, share images
+
+## Stage 3: "What moves together?"
+- [ ] Pair view for Australia and other countries, on the shared maths in `js/link.js`
+- [ ] Overview grid; pairs linked by arithmetic blocked with a reason
+- [ ] "Clues about cause" panel: which moved first, does it hold up, could something else explain it, reasons with official sources
+- [ ] List of every result for review before it goes live
+
+## Stage 4: all suggested features
+- [ ] Living standards
+- [ ] Household debt
+- [ ] Tax and spending
+- [ ] Trade and the dollar
+- [ ] Home building and population (migration waits for the ABS site)
+- [ ] Business investment
+- [ ] Inequality, energy prices, business insolvencies (source and terms to be checked first)

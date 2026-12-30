@@ -19,8 +19,8 @@ test('each page: one h1, the menu in the HTML with its own page marked, its own 
   for (const p of PAGES) {
     const s = html[p.file];
     assert.equal((s.match(/<h1[\s>]/g) || []).length, 1, `${p.file} needs exactly one h1`);
-    // Explained is in the menu twice (in the More list on phones, on the bar on wide screens); only one is ever shown.
-    assert.equal((s.match(/aria-current="page"/g) || []).length, p.key === 'explained' ? 2 : 1, p.file);
+    // World and Explained are in the menu twice (in the More list on phones, on the bar on wide screens); only one is ever shown.
+    assert.equal((s.match(/aria-current="page"/g) || []).length, p.phoneMore ? 2 : 1, p.file);
     assert.equal((s.match(/class="nav-more[^"]* is-here[" ]/g) || []).length, p.group ? 1 : 0, `${p.file}: Economy marked when its page is inside`);
     assert.match(s, new RegExp(`<a href="${p.href.replace('.', '\\.')}"[^>]*aria-current="page"`), `${p.file} marks the wrong page`);
     for (const q of PAGES) assert.ok(s.includes(`<a href="${q.href}"`), `${p.file} menu lacks ${q.href}`);
@@ -42,6 +42,7 @@ test('each page loads only the data it needs', () => {
     world: ['imf', 'fx', 'federal'],
     money: ['money', 'money-prices', 'imf', 'population', 'explainers'],
     housing: ['housing', 'housing-coverage', 'house-links', 'money-prices', 'history', 'federal-payments', 'imf-coverage', 'explainers'],
+    links: ['economy', 'housing', 'house-links', 'money-prices', 'history', 'federal-payments', 'imf-coverage', 'link-reasons', 'explainers'],
     jobs: ['economy', 'explainers'],
     productivity: ['economy', 'explainers'],
     rates: ['economy', 'house-links', 'explainers'],

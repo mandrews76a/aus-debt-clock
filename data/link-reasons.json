@@ -1,0 +1,268 @@
+{
+ "schemaVersion": 1,
+ "note": "One entry for each way an official source says one measure may affect another. \"sign\" is the direction of that effect: + the same way, - the opposite way. Written in plain English from the source named; each source was read on lastChecked. \"explainer\" points at an existing explainer in explainers.json instead. A pair with no entry has none because no official source was found, and the page says so.",
+ "lastChecked": "2026-12-30",
+ "sources": {
+  "trans": {
+   "name": "RBA, The Transmission of Monetary Policy",
+   "url": "https://www.rba.gov.au/education/resources/explainers/the-transmission-of-monetary-policy.html"
+  },
+  "infl": {
+   "name": "RBA, Causes of Inflation",
+   "url": "https://www.rba.gov.au/education/resources/explainers/causes-of-inflation.html"
+  },
+  "nairu": {
+   "name": "RBA, The Non-Accelerating Inflation Rate of Unemployment",
+   "url": "https://www.rba.gov.au/education/resources/explainers/nairu.html"
+  },
+  "prod": {
+   "name": "RBA, Productivity",
+   "url": "https://www.rba.gov.au/education/resources/explainers/productivity.html"
+  },
+  "unemp": {
+   "name": "RBA, Unemployment: Its Measurement and Types",
+   "url": "https://www.rba.gov.au/education/resources/explainers/unemployment-its-measurement-and-types.html"
+  },
+  "growth": {
+   "name": "RBA, Economic Growth",
+   "url": "https://www.rba.gov.au/education/resources/explainers/economic-growth.html"
+  },
+  "money": {
+   "name": "RBA Bulletin, Money in the Australian Economy (2018)",
+   "url": "https://www.rba.gov.au/publications/bulletin/2018/sep/money-in-the-australian-economy.html"
+  },
+  "imf": {
+   "name": "IMF, Rising Sovereign Yields Raise the Fiscal Stakes (2026)",
+   "url": "https://www.imf.org/en/blogs/articles/2026/10/13/rising-sovereign-yields-raise-the-fiscal-stakes"
+  },
+  "budget": {
+   "name": "Australian Government, Budget Paper No. 1, 2009-10, Statement 4",
+   "url": "https://reference-budget.tspace.gov.au/2009-10/content/bp1/html/bp1_bst4-03.htm"
+  }
+ },
+ "edges": [
+  {
+   "from": "cash",
+   "to": "unemployment",
+   "sign": "+",
+   "text": "Higher rates slow spending, so businesses may need fewer workers.",
+   "source": "nairu"
+  },
+  {
+   "from": "cash",
+   "to": "inflation",
+   "sign": "-",
+   "text": "Higher rates slow borrowing and spending, which takes pressure off prices. It can take a year or two.",
+   "source": "trans"
+  },
+  {
+   "from": "cash",
+   "to": "gdp",
+   "sign": "-",
+   "text": "Higher rates make borrowing dearer and saving more rewarding, so people and businesses spend less.",
+   "source": "trans"
+  },
+  {
+   "from": "cash",
+   "to": "money",
+   "sign": "-",
+   "text": "Lower rates can encourage people to borrow more, and new loans create new bank deposits.",
+   "source": "money"
+  },
+  {
+   "from": "cash",
+   "to": "homeLoan",
+   "sign": "+",
+   "text": "The cash rate strongly influences what banks charge for loans, though it is not the only influence.",
+   "source": "trans"
+  },
+  {
+   "from": "cash",
+   "to": "debt",
+   "sign": "+",
+   "text": "Higher rates raise what governments pay to borrow.",
+   "source": "imf"
+  },
+  {
+   "from": "unemployment",
+   "to": "wages",
+   "sign": "-",
+   "text": "When more people are looking for work, businesses can fill jobs without offering bigger pay rises.",
+   "source": "infl"
+  },
+  {
+   "from": "unemployment",
+   "to": "inflation",
+   "sign": "-",
+   "text": "When jobs are scarce, pay and spending grow more slowly, which takes pressure off prices.",
+   "source": "nairu"
+  },
+  {
+   "from": "unemployment",
+   "to": "cash",
+   "sign": "-",
+   "text": "When unemployment is very low, the Reserve Bank may raise rates to hold inflation down.",
+   "source": "nairu"
+  },
+  {
+   "from": "unemployment",
+   "to": "spending",
+   "sign": "+",
+   "text": "When more people are out of work, governments pay more in support.",
+   "source": "growth"
+  },
+  {
+   "from": "unemployment",
+   "to": "debt",
+   "sign": "+",
+   "text": "In a downturn, some payments rise and tax falls automatically, without any new decision.",
+   "source": "budget"
+  },
+  {
+   "from": "inflation",
+   "to": "cash",
+   "sign": "+",
+   "text": "The Reserve Bank may raise rates when inflation is likely to be above its target.",
+   "source": "nairu"
+  },
+  {
+   "from": "inflation",
+   "to": "wages",
+   "sign": "+",
+   "text": "Workers may ask for bigger pay rises to keep up with prices.",
+   "source": "trans"
+  },
+  {
+   "from": "wages",
+   "to": "inflation",
+   "sign": "+",
+   "text": "If pay grows faster than productivity, each item costs more to make, and businesses may raise prices.",
+   "source": "infl"
+  },
+  {
+   "from": "wages",
+   "to": "unemployment",
+   "sign": "+",
+   "text": "If labour costs rise, some businesses may employ fewer people.",
+   "source": "nairu"
+  },
+  {
+   "from": "productivity",
+   "to": "wages",
+   "sign": "+",
+   "text": "When each hour produces more, businesses can afford to pay more.",
+   "source": "prod"
+  },
+  {
+   "from": "productivity",
+   "to": "inflation",
+   "sign": "-",
+   "text": "Businesses can pass productivity gains on to customers as lower prices.",
+   "source": "prod"
+  },
+  {
+   "from": "gdp",
+   "to": "unemployment",
+   "sign": "-",
+   "text": "When spending falls, businesses stop hiring or cut jobs. When it grows, they need more workers.",
+   "source": "infl"
+  },
+  {
+   "from": "gdp",
+   "to": "inflation",
+   "sign": "+",
+   "text": "When demand grows faster than the economy can supply, prices tend to rise faster.",
+   "source": "infl"
+  },
+  {
+   "from": "gdp",
+   "to": "wages",
+   "sign": "+",
+   "text": "When demand is strong, businesses may need to offer higher pay to attract and keep staff.",
+   "source": "infl"
+  },
+  {
+   "from": "house",
+   "to": "gdp",
+   "sign": "+",
+   "text": "When homes are worth more, their owners may feel wealthier and spend more.",
+   "source": "growth"
+  },
+  {
+   "from": "spending",
+   "to": "inflation",
+   "sign": "+",
+   "text": "More government spending adds to demand, which can push prices up.",
+   "source": "infl"
+  },
+  {
+   "from": "spending",
+   "to": "unemployment",
+   "sign": "-",
+   "text": "More government spending adds to demand, so businesses may hire more people.",
+   "source": "infl"
+  },
+  {
+   "from": "cash",
+   "to": "house",
+   "explainer": "hl-rates-why",
+   "sign": "-"
+  },
+  {
+   "from": "house",
+   "to": "cash",
+   "explainer": "hl-rates-reverse",
+   "sign": "+"
+  },
+  {
+   "from": "inflation",
+   "to": "house",
+   "explainer": "hl-inflation-why",
+   "sign": "+"
+  },
+  {
+   "from": "house",
+   "to": "inflation",
+   "explainer": "hl-inflation-reverse",
+   "sign": "+"
+  },
+  {
+   "from": "money",
+   "to": "house",
+   "explainer": "hl-money-why",
+   "sign": "+"
+  },
+  {
+   "from": "house",
+   "to": "money",
+   "explainer": "hl-money-reverse",
+   "sign": "+"
+  },
+  {
+   "from": "debt",
+   "to": "house",
+   "explainer": "hl-debt-why"
+  },
+  {
+   "from": "house",
+   "to": "debt",
+   "explainer": "hl-debt-reverse"
+  },
+  {
+   "from": "spending",
+   "to": "house",
+   "explainer": "hl-spending-why"
+  },
+  {
+   "from": "house",
+   "to": "spending",
+   "explainer": "hl-spending-reverse"
+  },
+  {
+   "from": "money",
+   "to": "inflation",
+   "explainer": "mp-why-up",
+   "sign": "+"
+  }
+ ]
+}

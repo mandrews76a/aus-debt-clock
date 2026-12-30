@@ -251,10 +251,10 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 - [x] Explainers, sources, Home cards, share images
 
 ## Stage 3: "What moves together?"
-- [ ] Pair view for Australia and other countries, on the shared maths in `js/link.js`
-- [ ] Overview grid; pairs linked by arithmetic blocked with a reason
-- [ ] "Clues about cause" panel: which moved first, does it hold up, could something else explain it, reasons with official sources
-- [ ] List of every result for review before it goes live
+- [x] Pair view for Australia and other countries, on the shared maths in `js/link.js` (house price pairs give exactly the Housing page's results)
+- [x] Overview grid; pairs linked by arithmetic blocked with a reason
+- [x] "Clues about cause" panel: which moved first, does it hold up, could something else explain it, reasons with official sources
+- [x] List of every result for review before it goes live: `tasks/links-review.md` (written by `tests/tools/links-review.mjs`); reviewed by the site owner on 30 Dec 2026
 
 ## Stage 4: all suggested features
 - [ ] Living standards

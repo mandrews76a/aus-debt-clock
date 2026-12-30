@@ -2,7 +2,7 @@
 // state toggle, comparison, money and prices, keyboard and touch use.
 // Usage: node tests/browser/check.mjs [--shots]   (screenshots go to ./screenshots/)
 // The parts do not depend on each other, so they can run at the same time, each as its own command:
-//   node tests/browser/check.mjs --part=layout     (also: general, housing, links, links2, economy, pages)
+//   node tests/browser/check.mjs --part=layout     (also: general, housing, links, links2, economy, together, pages)
 // Two at a time is enough for a computer with 4 GB of memory.
 // With no --part, everything runs.
 import { chromium } from 'playwright';
@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { serve } from '../../scripts/serve.mjs';
 
 const shots = process.argv.includes('--shots');
-const PARTS = ['layout', 'general', 'housing', 'links', 'links2', 'economy', 'pages'];
+const PARTS = ['layout', 'general', 'housing', 'links', 'links2', 'economy', 'together', 'pages'];
 const only = process.argv.find((a) => a.startsWith('--part='))?.slice(7);
 if (only && !PARTS.includes(only)) throw new Error(`Unknown part "${only}": use ${PARTS.join(', ')}`);
 const runs = (part) => !only || only === part;
@@ -27,7 +27,7 @@ const fail = (m) => {
 };
 const pass = (m) => console.log('ok   ' + m);
 
-const PAGES = ['', 'debt.html', 'world.html', 'money.html', 'housing.html', 'jobs.html', 'productivity.html', 'rates.html', 'explained.html'];
+const PAGES = ['', 'debt.html', 'world.html', 'money.html', 'housing.html', 'links.html', 'jobs.html', 'productivity.html', 'rates.html', 'explained.html'];
 const HO = BASE + 'housing.html';
 // What each page fills in once its data has loaded.
 const READY = {
@@ -36,6 +36,7 @@ const READY = {
   'world.html': () => document.getElementById('compare-summary').textContent.length > 0,
   'money.html': () => document.getElementById('pr-verdict-head').textContent.length > 0 && document.querySelectorAll('#mc-bars .bar').length > 0,
   'housing.html': () => document.querySelector('#hp-chart svg') && document.querySelectorAll('#hw-bars .bar').length > 0 && document.querySelector('#hl-chart-house svg') && document.querySelectorAll('#hlw-rows li').length > 0,
+  'links.html': () => document.querySelectorAll('#pair .chart-box svg').length === 2 && (document.querySelectorAll('#lw-bars .bar').length > 0 || document.getElementById('lw-body').hidden) && document.querySelectorAll('.lg-cell').length > 0,
   'jobs.html': () => document.querySelectorAll('.chart-box svg').length === 3 && document.querySelectorAll('#w-bars .bar').length > 0,
   'productivity.html': () => document.querySelectorAll('.chart-box svg').length === 2 && document.querySelectorAll('#w-bars .bar').length > 0,
   'rates.html': () => document.querySelectorAll('.chart-box svg').length === 2 && document.querySelectorAll('#w-bars .bar').length > 0,
@@ -87,6 +88,15 @@ try {
   if (runs('links2')) await houseLinkStage2Checks();
 
   if (runs('economy')) await economyChecks();
+  if (runs('together')) await togetherChecks();
+
+  // The menu at the widths where its layout changes.
+  if (runs('layout')) for (const width of [719, 720, 899, 900, 1023, 1024]) {
+    const { ctx, page } = await open(width, BASE + 'links.html');
+    const over = await page.evaluate(() => { const b = document.querySelector('.main-nav').getBoundingClientRect(); return { page: document.documentElement.scrollWidth - innerWidth, nav: Math.round(b.right - innerWidth), hits: document.querySelector('.brand').getBoundingClientRect().right > b.left && innerWidth >= 720 }; });
+    over.page <= 0 && over.nav <= 0 && !over.hits ? pass(`menu fits at ${width}px`) : fail(`menu at ${width}px: ${JSON.stringify(over)}`);
+    await ctx.close();
+  }
 
   if (runs('pages')) await pageChecks();
 } finally {
@@ -107,6 +117,7 @@ async function pageChecks() {
     'world.html': ['imf', 'fx', 'federal'],
     'money.html': ['money', 'money-prices', 'imf', 'population', 'explainers'],
     'housing.html': ['housing', 'housing-coverage', 'house-links', 'money-prices', 'history', 'federal-payments', 'imf-coverage', 'explainers'],
+    'links.html': ['economy', 'housing', 'house-links', 'money-prices', 'history', 'federal-payments', 'imf-coverage', 'link-reasons', 'explainers'],
     'jobs.html': ['economy', 'explainers'],
     'productivity.html': ['economy', 'explainers'],
     'rates.html': ['economy', 'house-links', 'explainers'],
@@ -145,7 +156,7 @@ async function pageChecks() {
     });
     r.hrefs.forEach((h) => hrefs.add(h));
     const want = path || './';
-    const okMenu = r.h1 === 1 && r.current === want && r.bottom === 0 && r.names.join('|') === 'Home|Debt|World|Housing|More' && !r.small && r.listFits && r.all === 'Home|Debt|World|Housing|More|Money & prices|Jobs|Productivity|Interest rates|Explained';
+    const okMenu = r.h1 === 1 && r.current === want && r.bottom === 0 && r.names.join('|') === 'Home|Debt|Housing|Links|More' && !r.small && r.listFits && r.all === 'Home|Debt|Housing|Links|More|World|Money & prices|Jobs|Productivity|Interest rates|Explained';
     okMenu ? pass(`${path || 'home'}: one h1, phone menu fixed to the bottom with five tabs, the rest under More (44px+), current page marked`) : fail(`${path || 'home'} menu: ${JSON.stringify({ ...r, hrefs: undefined })}`);
     // Menu stays on screen after scrolling to the end
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -434,7 +445,7 @@ async function generalChecks() {
   // Money supply section and explainers
   // Explainers on every page that has them: Debt 7; Money & prices 5 (the selected measure, plus
   // inflation, correlation, delay and the pandemic years); Explained 28 (every explainer once, open).
-  for (const [path, want] of [['debt.html', 7], ['explained.html', 75]]) {
+  for (const [path, want] of [['debt.html', 7], ['explained.html', 80]]) {
     const { ctx, page, errors } = await open(390, BASE + path);
     const r = await page.evaluate(() => ({
       hosts: document.querySelectorAll('.explainer').length,
@@ -1009,4 +1020,49 @@ async function economyChecks() {
     (await p2.isVisible('.nav-group a[href="rates.html"]')) ? pass('More list opens without JavaScript') : fail('More list needs JavaScript');
     await off.close();
   }
+}
+
+// ----- What moves together? -----
+async function togetherChecks() {
+  const { ctx, page, errors } = await open(1440, BASE + 'links.html');
+  const text = (id) => page.evaluate((i) => document.getElementById(i).textContent, id);
+  const q = () => new URL(page.url()).search;
+  q() === '' && (await text('lk-finding')).startsWith('In Australia from 2000 to ') ? pass(`links: "${await text('lk-finding')}"`) : fail(`links default: ${q()} ${await text('lk-finding')}`);
+  // Same answer as the Housing page for the same pair.
+  await page.click('#lk-popular [data-pair="cash,house"]');
+  const mine = (await text('lk-result')).match(/correlation (\S+)\), from (\d+) quarters/)?.slice(1).join();
+  const h = await open(1440, BASE + 'housing.html');
+  const theirs = await h.page.evaluate(() => document.getElementById('hl-result').textContent.match(/correlation (\S+)\), from (\d+) quarters/)?.slice(1).join());
+  await h.ctx.close();
+  mine && mine === theirs ? pass(`links: same result as the Housing page (${mine})`) : fail(`links ${mine} against housing ${theirs}`);
+  // Swap, then an arithmetic pair, then a yearly pair.
+  await page.click('#lk-swap');
+  (await page.inputValue('#lk-a')) === 'house' && (await page.inputValue('#lk-b')) === 'cash' && q() === '?xa=house&xb=cash' ? pass('links: swap') : fail(`links swap: ${q()}`);
+  await page.selectOption('#lk-a', 'gdp');
+  await page.selectOption('#lk-b', 'productivity');
+  (await text('lk-finding')).includes('by arithmetic alone') && !(await page.isVisible('#lc-body')) && !(await page.isVisible('#lw-body')) ? pass('links: a pair linked by arithmetic is refused with a reason') : fail(`links arithmetic: ${await text('lk-finding')}`);
+  await page.selectOption('#lk-a', 'unemployment');
+  await page.click('#lk-delays button:nth-child(2)');
+  await page.selectOption('#lk-b', 'debt');
+  const labels = await page.evaluate(() => [...document.querySelectorAll('#lk-delays button')].map((b) => b.textContent).join('|'));
+  labels === 'Same year|1 year|2 years' && (await text('lk-notice')).includes('delay is now 1 year') ? pass('links: yearly pair uses yearly delays and says so') : fail(`links yearly: ${labels} "${await text('lk-notice')}"`);
+  // A country without the measure falls back to Australia with a notice.
+  await page.goto(BASE + 'links.html?xa=homeLoan&xb=unemployment&xc=US&xd=0&xz=wages&xs=JP');
+  await page.waitForFunction(READY['links.html']);
+  (await page.inputValue('#lk-country')) === 'AU' && (await text('lk-notice')).includes('Australia is shown instead') && (await page.inputValue('#lc-control')) === 'wages' && (await text('lw-finding')).includes('for Australia only') ? pass('links: address settings, and a country without figures, are handled') : fail(`links address: ${await text('lk-notice')} | ${await text('lw-finding')}`);
+  // Another country works all the way through.
+  await page.goto(BASE + 'links.html?xc=US');
+  await page.waitForFunction(READY['links.html']);
+  (await text('lk-finding')).includes('the United States') && (await text('lc-finding')).includes('central bank rate') && (await text('lk-title-a')).startsWith('Central bank rate, United States') ? pass(`links: "${await text('lk-finding')}"`) : fail(`links US: ${await text('lk-finding')}`);
+  // Choosing a cell shows that pair; the two charts share one date under the keyboard.
+  await page.click('.lg-cell[data-pair="inflation,unemployment"]');
+  (await page.inputValue('#lk-a')) === 'inflation' && (await page.evaluate(() => document.activeElement.id)) === 'lk-finding' ? pass('links: a cell in the grid opens that pair') : fail('links: grid cell');
+  await page.focus('#lk-chart-a svg[tabindex], #lk-chart-a [tabindex="0"]');
+  await page.keyboard.press('ArrowLeft');
+  const tips = await page.evaluate(() => ['lk-chart-a', 'lk-chart-b'].map((i) => document.getElementById(i).textContent.match(/quarter \d{4}/)?.[0]));
+  tips[0] && tips[0] === tips[1] ? pass(`links: both charts show the same date (${tips[0]})`) : fail(`links tooltips: ${tips}`);
+  const all = await page.evaluate(() => document.body.innerText);
+  /NaN|undefined|\[object/.test(all) ? fail('links: broken text on the page') : pass('links: no broken text');
+  errors.length ? fail(`links errors: ${errors.join(' | ')}`) : pass('links: no console errors');
+  await ctx.close();
 }

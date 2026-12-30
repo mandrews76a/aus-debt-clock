@@ -1000,6 +1000,169 @@
         "text": "RBA, Financial Stability Review, October 2026",
         "url": "https://www.rba.gov.au/publications/fsr/2026/oct/resilience-of-australian-households-and-businesses.html"
       }
+    },
+    "bg-balance": {
+      "title": "Budget balance (underlying cash balance)",
+      "short": "The money the government receives in a year, minus the money it pays out.",
+      "what": "Cash coming in minus cash going out. Below zero is a deficit. Above zero is a surplus.",
+      "contains": "Taxes and other income, against payments for services, benefits, interest and equipment. Student loans and similar investments are left out.",
+      "goodFor": "Seeing whether the government lived within its income that year.",
+      "notTell": "How much it owes in total. That is debt, which builds up over many years.",
+      "risesFalls": "It improves when tax grows faster than spending, often in good economic times. It worsens in downturns.",
+      "official": {
+        "text": "the cash counterpart of the fiscal balance, reflecting the Australian Government's cash investment-saving balance",
+        "source": "MYEFO 2026-27",
+        "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
+      }
+    },
+    "bg-receipts": {
+      "title": "Government receipts",
+      "short": "All the money the government receives in a year, mostly from tax.",
+      "what": "Cash the federal government collects, from taxes and from other sources.",
+      "contains": "Income tax, company tax, GST and duties, plus interest, dividends, fees and sales. Borrowed money is not counted.",
+      "goodFor": "Seeing who and what the government relies on for money.",
+      "notTell": "Who bears the cost in the end. A company tax can affect owners, workers or customers.",
+      "risesFalls": "They rise with wages, profits, prices and tax rates. They fall in downturns or when taxes are cut.",
+      "official": {
+        "text": "cash receipts from operating activities and sales of non-financial assets",
+        "source": "MYEFO 2026-27, Appendix E",
+        "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
+      }
+    },
+    "bg-spending": {
+      "title": "Government expenses",
+      "short": "What it costs to run government services and payments in a year.",
+      "what": "All federal costs for the year, grouped by purpose.",
+      "contains": "Pensions and benefits, Medicare and hospitals, schools, defence, interest on debt, and money passed on to the states.",
+      "goodFor": "Seeing what the federal government spends most on.",
+      "notTell": "How well the money is spent, or what states spend from their own taxes.",
+      "risesFalls": "They rise with prices, an older population, new programs and downturns. They fall when programs end or are cut.",
+      "official": {
+        "text": "the accrual accounting equivalent of cash-based payments",
+        "source": "MYEFO 2026-27",
+        "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
+      }
+    },
+    "bg-share": {
+      "title": "Why compare tax with the size of the economy?",
+      "short": "Dollar totals grow every year with prices, pay and population. A share allows for that.",
+      "body": [
+        "Federal tax in dollars is many times larger than it was in 1970, but so are wages, prices and the number of people.",
+        "Dividing tax by the size of the economy (GDP) shows whether tax has grown faster or slower than everything else.",
+        "It is an average for the whole economy. It does not show how much any one person pays."
+      ],
+      "link": {
+        "text": "MYEFO 2026-27, Appendix E",
+        "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
+      }
+    },
+    "bg-deficit": {
+      "title": "Does a deficit add to debt?",
+      "short": "Usually, yes. The government borrows to cover most of the gap.",
+      "body": [
+        "When the government pays out more than it receives, it usually borrows the difference by selling bonds. That adds to gross debt.",
+        "When it receives more than it pays out, it can repay debt or save the money.",
+        "Debt can also change for other reasons. For example, money lent to students is not part of the underlying cash balance, but it still has to be found."
+      ],
+      "link": {
+        "text": "MYEFO 2026-27, Appendix E",
+        "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
+      }
+    },
+    "tr-balance": {
+      "title": "Trade balance",
+      "short": "What Australia sells to other countries, minus what it buys from them.",
+      "what": "The value of exports minus the value of imports.",
+      "contains": "Goods such as iron ore, coal, food and cars, and services such as tourism and education.",
+      "goodFor": "Seeing whether trade brings in more money than it sends out.",
+      "notTell": "Whether trade is good or bad for living standards. Imports are things people and businesses choose to buy.",
+      "risesFalls": "It rises when exports sell for more or in larger amounts. It falls when Australians buy more from overseas.",
+      "official": {
+        "text": "the difference between the value of our exports and imports of goods and services",
+        "source": "RBA, The Balance of Payments",
+        "url": "https://www.rba.gov.au/education/resources/explainers/the-balance-of-payments.html"
+      }
+    },
+    "tr-dollar": {
+      "title": "Exchange rate",
+      "short": "How much of another currency one Australian dollar buys.",
+      "what": "The price of the Australian dollar in another currency. This chart uses US cents.",
+      "contains": "The average market rate over each month.",
+      "goodFor": "Seeing what overseas travel, imports and exports are likely to cost.",
+      "notTell": "Its value against other currencies, which can move the other way.",
+      "risesFalls": "It tends to rise when export prices rise, or when Australian interest rates rise compared with those overseas.",
+      "official": {
+        "text": "a relative price of one currency expressed in terms of another currency",
+        "source": "RBA, Exchange Rates and their Measurement",
+        "url": "https://www.rba.gov.au/education/resources/explainers/exchange-rates-and-their-measurement.html"
+      }
+    },
+    "tr-terms": {
+      "title": "Terms of trade",
+      "short": "How export prices compare with import prices.",
+      "what": "Export prices divided by import prices, shown as an index.",
+      "contains": "Prices for goods and services sold overseas and bought from overseas.",
+      "goodFor": "Seeing how much Australia can buy from the world for each thing it sells.",
+      "notTell": "How much is sold. Prices can rise while amounts fall.",
+      "risesFalls": "It rises when prices for exports such as iron ore, coal and gas rise. It falls when they drop, or when imports cost more.",
+      "official": {
+        "text": "the ratio of export prices to import prices",
+        "source": "RBA, Drivers of the Australian Dollar Exchange Rate",
+        "url": "https://www.rba.gov.au/education/resources/explainers/drivers-of-the-aud-exchange-rate.html"
+      }
+    },
+    "tr-current": {
+      "title": "Current account",
+      "short": "Trade, plus income such as interest and dividends flowing in and out of the country.",
+      "what": "All the money earned from other countries minus the money paid to them.",
+      "contains": "Exports and imports, interest and dividends, and smaller transfers such as foreign aid.",
+      "goodFor": "Seeing whether the country as a whole earns more abroad than it pays.",
+      "notTell": "How much the government owes. Most of these flows are between people and businesses.",
+      "risesFalls": "It rises with export prices and income from overseas. It falls when Australians import more or pay more to overseas investors.",
+      "official": {
+        "text": "the sum of the 'trade balance', 'primary income balance' and 'secondary income balance'",
+        "source": "RBA, Trends in Australia's Balance of Payments",
+        "url": "https://www.rba.gov.au/education/resources/explainers/trends-in-australias-balance-of-payments.html"
+      }
+    },
+    "tr-falls": {
+      "title": "What happens when the dollar falls?",
+      "short": "Imports and overseas travel cost more. Australian exports become cheaper for other countries.",
+      "body": [
+        "The RBA says a lower dollar makes Australian goods and services cheaper compared with those from overseas, so foreign buyers want more of them. That helps exporters and jobs.",
+        "It also says a lower dollar tends to push up inflation, because imported goods and services cost more.",
+        "A higher dollar does the opposite."
+      ],
+      "link": {
+        "text": "RBA, Exchange Rates and the Australian Economy",
+        "url": "https://www.rba.gov.au/education/resources/explainers/exchange-rates-and-the-australian-economy.html"
+      }
+    },
+    "tr-why": {
+      "title": "Why has Australia usually had a current account deficit?",
+      "short": "It pays more interest and dividends to other countries than it receives from them.",
+      "body": [
+        "Investors overseas own more in Australia than Australians own overseas, or have for most of this period. The interest and dividends they earn flow out of the country.",
+        "The RBA says this has kept more income flowing out than in.",
+        "In mid-2019 the current account went into surplus for the first time since 1975. The RBA says the main reason was very high prices and sales of iron ore, gas and coal."
+      ],
+      "link": {
+        "text": "RBA, Trends in Australia's Balance of Payments",
+        "url": "https://www.rba.gov.au/education/resources/explainers/trends-in-australias-balance-of-payments.html"
+      }
+    },
+    "tr-real": {
+      "title": "Comparing currencies, allowing for prices",
+      "short": "A currency's average value against many others, adjusted for how fast prices rose in each place.",
+      "body": [
+        "One exchange rate shows only one comparison. An average across many currencies gives a broader picture. Countries that trade more with each other count for more.",
+        "Prices matter too. If prices in one country rise faster than elsewhere, its goods become dearer even if the exchange rate stays the same.",
+        "The BIS calls this the real effective exchange rate. A rise means the currency buys more abroad than before."
+      ],
+      "link": {
+        "text": "BIS, Effective exchange rates",
+        "url": "https://data.bis.org/topics/EER"
+      }
     }
   }
 }

@@ -109,6 +109,11 @@ export const CHECKS = {
   bond10: { kind: 'level', min: -2, max: 40, maxMove: 15, maxRevision: 0.5, from: '2001-Q1' }, // Russia's yields were 50 to 85% until early 2000
   saving: { kind: 'level', min: -40, max: 60, maxMove: 30, maxRevision: 5 }, // lockdowns moved some rates by more than 15 points in one quarter
   debtToIncome: { kind: 'level', min: 5, max: 400, maxMove: 30, maxRevision: 20 },
+  shareOfGdp: { kind: 'level', min: 0, max: 60, maxMove: 6, maxRevision: 1.5 },
+  balance: { kind: 'level', min: -80, max: 80, maxMove: 80, maxRevision: 12 }, // Ireland's moved by 74 points in one quarter of 2020, when multinationals shifted assets
+  dollar: { kind: 'level', min: 20, max: 160, maxMove: 30, maxRevision: 0.2 },
+  currency: { kind: 'index', min: 5, max: 1000, maxMovePct: 60, from: '2001-Q2' }, // Serbia's fell by two thirds in early 2001, when its official rate was reset
+  tradePrices: { kind: 'index', min: 10, max: 300, maxMovePct: 25 },
   payments: { kind: 'level', min: 0, max: 30, maxMove: 2, maxRevision: 1 },
   incomeIndex: { kind: 'index', min: 10, max: 600, maxMovePct: 60 }, // Chile's income per person rose 46% in 2020-Q3, when people could withdraw pension savings early
   productivity: { kind: 'index', min: 10, max: 400, maxMovePct: 30 },
@@ -173,6 +178,40 @@ export function yearlyErrors(key, s, prev, { min, max, maxMovePct, minYears = 5 
   });
   if (prev?.values && s.first + s.values.length < prev.first + prev.values.length) errs.push(`${key}: ends earlier than the last good file`);
   return errs;
+}
+
+/**
+ * A BIS bulk "csv_flat" file, unzipped -> { area: { period: value } } for the rows matching `want`
+ * (column: code). Reads line by line because the files are large.
+ */
+export function parseBisFlat(buf, dataset, want) {
+  const out = {};
+  let header = null;
+  let at;
+  for (let start = 0, end; start < buf.length; start = end + 1) {
+    end = buf.indexOf(10, start);
+    if (end < 0) end = buf.length;
+    const line = buf.toString('utf8', start, Math.min(end, start + 400));
+    if (!header) {
+      header = line.replace(/^\uFEFF/, '').split(',').map((h) => h.split(':')[0].trim());
+      for (const c of ['STRUCTURE_ID', 'REF_AREA', 'TIME_PERIOD', 'OBS_VALUE', ...Object.keys(want)]) if (!header.includes(c)) throw new Error(`BIS ${dataset}: no column ${c}`);
+      at = Object.fromEntries(header.map((h, i) => [h, i]));
+      continue;
+    }
+    const f = line.split(',', at.OBS_VALUE + 1);
+    const code = (c) => f[at[c]]?.split(':')[0];
+    if (!Object.entries(want).every(([c, v]) => code(c) === v)) continue;
+    if (!f[at.STRUCTURE_ID].includes(dataset) || f.some((x) => x.includes('"'))) throw new Error(`BIS ${dataset}: unexpected row "${line.slice(0, 80)}"`);
+    const raw = f[at.OBS_VALUE];
+    if (!f[at.TIME_PERIOD] || raw === '' || raw === 'NaN') continue;
+    const v = Number(raw);
+    if (!Number.isFinite(v)) throw new Error(`BIS ${dataset}: bad value "${raw}"`);
+    const a = (out[code('REF_AREA')] ||= {});
+    if (a[f[at.TIME_PERIOD]] != null) throw new Error(`BIS ${dataset}: ${code('REF_AREA')} ${f[at.TIME_PERIOD]} appears twice`);
+    a[f[at.TIME_PERIOD]] = v;
+  }
+  if (!Object.keys(out).length) throw new Error(`BIS ${dataset}: no matching rows`);
+  return out;
 }
 
 /** Two sources for the same figure must agree: returns the periods where they differ by more than tol. */

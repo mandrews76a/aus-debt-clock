@@ -259,8 +259,8 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 ## Stage 4: all suggested features
 - [x] Living standards (Households page)
 - [x] Household debt (Households page)
-- [ ] Tax and spending
-- [ ] Trade and the dollar
+- [x] Tax and spending (`budget.html`)
+- [x] Trade and the dollar (`trade.html`)
 - [ ] Home building and population (migration waits for the ABS site)
 - [ ] Business investment
 - [ ] Inequality, energy prices, business insolvencies (source and terms to be checked first)

@@ -1,0 +1,721 @@
+{
+ "schemaVersion": 1,
+ "definition": "Australian Government general government sector (federal only), cash basis, $ million and % of GDP, financial years ending 30 June.",
+ "years": [
+  {
+   "year": "1970-71",
+   "estimate": false,
+   "receipts": 8290,
+   "receiptsPct": 20.4,
+   "taxPct": 17.7,
+   "payments": 7389,
+   "paymentsPct": 18.2,
+   "balance": 901,
+   "balancePct": 2.2
+  },
+  {
+   "year": "1971-72",
+   "estimate": false,
+   "receipts": 9135,
+   "receiptsPct": 20.4,
+   "taxPct": 17.6,
+   "payments": 8249,
+   "paymentsPct": 18.4,
+   "balance": 886,
+   "balancePct": 2
+  },
+  {
+   "year": "1972-73",
+   "estimate": false,
+   "receipts": 9735,
+   "receiptsPct": 19.5,
+   "taxPct": 16.8,
+   "payments": 9388,
+   "paymentsPct": 18.8,
+   "balance": 348,
+   "balancePct": 0.7
+  },
+  {
+   "year": "1973-74",
+   "estimate": false,
+   "receipts": 12228,
+   "receiptsPct": 20.2,
+   "taxPct": 17.9,
+   "payments": 11078,
+   "paymentsPct": 18.3,
+   "balance": 1150,
+   "balancePct": 1.9
+  },
+  {
+   "year": "1974-75",
+   "estimate": false,
+   "receipts": 15643,
+   "receiptsPct": 21.9,
+   "taxPct": 19.8,
+   "payments": 15463,
+   "paymentsPct": 21.6,
+   "balance": 181,
+   "balancePct": 0.3
+  },
+  {
+   "year": "1975-76",
+   "estimate": false,
+   "receipts": 18727,
+   "receiptsPct": 22.4,
+   "taxPct": 20.2,
+   "payments": 20225,
+   "paymentsPct": 24.2,
+   "balance": -1499,
+   "balancePct": -1.8
+  },
+  {
+   "year": "1976-77",
+   "estimate": false,
+   "receipts": 21890,
+   "receiptsPct": 22.7,
+   "taxPct": 20.4,
+   "payments": 23157,
+   "paymentsPct": 24,
+   "balance": -1266,
+   "balancePct": -1.3
+  },
+  {
+   "year": "1977-78",
+   "estimate": false,
+   "receipts": 24019,
+   "receiptsPct": 22.7,
+   "taxPct": 20.3,
+   "payments": 26057,
+   "paymentsPct": 24.7,
+   "balance": -2037,
+   "balancePct": -1.9
+  },
+  {
+   "year": "1978-79",
+   "estimate": false,
+   "receipts": 26129,
+   "receiptsPct": 21.9,
+   "taxPct": 19.6,
+   "payments": 28272,
+   "paymentsPct": 23.7,
+   "balance": -2142,
+   "balancePct": -1.8
+  },
+  {
+   "year": "1979-80",
+   "estimate": false,
+   "receipts": 30321,
+   "receiptsPct": 22.4,
+   "taxPct": 20.3,
+   "payments": 31642,
+   "paymentsPct": 23.4,
+   "balance": -1322,
+   "balancePct": -1
+  },
+  {
+   "year": "1980-81",
+   "estimate": false,
+   "receipts": 35993,
+   "receiptsPct": 23.5,
+   "taxPct": 21.3,
+   "payments": 36176,
+   "paymentsPct": 23.6,
+   "balance": -184,
+   "balancePct": -0.1
+  },
+  {
+   "year": "1981-82",
+   "estimate": false,
+   "receipts": 41499,
+   "receiptsPct": 23.5,
+   "taxPct": 21.4,
+   "payments": 41151,
+   "paymentsPct": 23.3,
+   "balance": 348,
+   "balancePct": 0.2
+  },
+  {
+   "year": "1982-83",
+   "estimate": false,
+   "receipts": 45463,
+   "receiptsPct": 23.9,
+   "taxPct": 21.6,
+   "payments": 48810,
+   "paymentsPct": 25.6,
+   "balance": -3348,
+   "balancePct": -1.8
+  },
+  {
+   "year": "1983-84",
+   "estimate": false,
+   "receipts": 49981,
+   "receiptsPct": 23.3,
+   "taxPct": 20.9,
+   "payments": 56990,
+   "paymentsPct": 26.5,
+   "balance": -7008,
+   "balancePct": -3.3
+  },
+  {
+   "year": "1984-85",
+   "estimate": false,
+   "receipts": 58817,
+   "receiptsPct": 24.9,
+   "taxPct": 22.4,
+   "payments": 64853,
+   "paymentsPct": 27.4,
+   "balance": -6037,
+   "balancePct": -2.6
+  },
+  {
+   "year": "1985-86",
+   "estimate": false,
+   "receipts": 66206,
+   "receiptsPct": 25.3,
+   "taxPct": 22.5,
+   "payments": 71328,
+   "paymentsPct": 27.2,
+   "balance": -5122,
+   "balancePct": -2
+  },
+  {
+   "year": "1986-87",
+   "estimate": false,
+   "receipts": 74724,
+   "receiptsPct": 26,
+   "taxPct": 23.1,
+   "payments": 77158,
+   "paymentsPct": 26.8,
+   "balance": -2434,
+   "balancePct": -0.8
+  },
+  {
+   "year": "1987-88",
+   "estimate": false,
+   "receipts": 83491,
+   "receiptsPct": 25.6,
+   "taxPct": 23,
+   "payments": 82039,
+   "paymentsPct": 25.2,
+   "balance": 1452,
+   "balancePct": 0.4
+  },
+  {
+   "year": "1988-89",
+   "estimate": false,
+   "receipts": 90748,
+   "receiptsPct": 24.5,
+   "taxPct": 22.6,
+   "payments": 85326,
+   "paymentsPct": 23.1,
+   "balance": 5421,
+   "balancePct": 1.5
+  },
+  {
+   "year": "1989-90",
+   "estimate": false,
+   "receipts": 98625,
+   "receiptsPct": 24.3,
+   "taxPct": 22.3,
+   "payments": 92684,
+   "paymentsPct": 22.8,
+   "balance": 5942,
+   "balancePct": 1.5
+  },
+  {
+   "year": "1990-91",
+   "estimate": false,
+   "receipts": 100227,
+   "receiptsPct": 24,
+   "taxPct": 22.2,
+   "payments": 100665,
+   "paymentsPct": 24.1,
+   "balance": -438,
+   "balancePct": -0.1
+  },
+  {
+   "year": "1991-92",
+   "estimate": false,
+   "receipts": 95840,
+   "receiptsPct": 22.5,
+   "taxPct": 20.5,
+   "payments": 108472,
+   "paymentsPct": 25.5,
+   "balance": -12631,
+   "balancePct": -3
+  },
+  {
+   "year": "1992-93",
+   "estimate": false,
+   "receipts": 97633,
+   "receiptsPct": 21.9,
+   "taxPct": 19.9,
+   "payments": 115751,
+   "paymentsPct": 25.9,
+   "balance": -18118,
+   "balancePct": -4.1
+  },
+  {
+   "year": "1993-94",
+   "estimate": false,
+   "receipts": 103824,
+   "receiptsPct": 22.1,
+   "taxPct": 19.9,
+   "payments": 122009,
+   "paymentsPct": 26,
+   "balance": -18185,
+   "balancePct": -3.9
+  },
+  {
+   "year": "1994-95",
+   "estimate": false,
+   "receipts": 113458,
+   "receiptsPct": 22.8,
+   "taxPct": 21.1,
+   "payments": 127619,
+   "paymentsPct": 25.6,
+   "balance": -14160,
+   "balancePct": -2.8
+  },
+  {
+   "year": "1995-96",
+   "estimate": false,
+   "receipts": 124429,
+   "receiptsPct": 23.4,
+   "taxPct": 21.8,
+   "payments": 135538,
+   "paymentsPct": 25.5,
+   "balance": -11109,
+   "balancePct": -2.1
+  },
+  {
+   "year": "1996-97",
+   "estimate": false,
+   "receipts": 133592,
+   "receiptsPct": 23.9,
+   "taxPct": 22.3,
+   "payments": 139689,
+   "paymentsPct": 25,
+   "balance": -6099,
+   "balancePct": -1.1
+  },
+  {
+   "year": "1997-98",
+   "estimate": false,
+   "receipts": 140736,
+   "receiptsPct": 23.8,
+   "taxPct": 22.2,
+   "payments": 140587,
+   "paymentsPct": 23.8,
+   "balance": 149,
+   "balancePct": 0
+  },
+  {
+   "year": "1998-99",
+   "estimate": false,
+   "receipts": 152063,
+   "receiptsPct": 24.4,
+   "taxPct": 22.2,
+   "payments": 148175,
+   "paymentsPct": 23.8,
+   "balance": 3889,
+   "balancePct": 0.6
+  },
+  {
+   "year": "1999-00",
+   "estimate": false,
+   "receipts": 166199,
+   "receiptsPct": 25,
+   "taxPct": 22.8,
+   "payments": 153192,
+   "paymentsPct": 23.1,
+   "balance": 13007,
+   "balancePct": 2
+  },
+  {
+   "year": "2000-01",
+   "estimate": false,
+   "receipts": 182996,
+   "receiptsPct": 25.8,
+   "taxPct": 24.1,
+   "payments": 177123,
+   "paymentsPct": 25,
+   "balance": 5872,
+   "balancePct": 0.8
+  },
+  {
+   "year": "2001-02",
+   "estimate": false,
+   "receipts": 187588,
+   "receiptsPct": 24.8,
+   "taxPct": 23.1,
+   "payments": 188655,
+   "paymentsPct": 24.9,
+   "balance": -1067,
+   "balancePct": -0.1
+  },
+  {
+   "year": "2002-03",
+   "estimate": false,
+   "receipts": 204613,
+   "receiptsPct": 25.4,
+   "taxPct": 23.9,
+   "payments": 197243,
+   "paymentsPct": 24.5,
+   "balance": 7370,
+   "balancePct": 0.9
+  },
+  {
+   "year": "2003-04",
+   "estimate": false,
+   "receipts": 217775,
+   "receiptsPct": 25.2,
+   "taxPct": 23.9,
+   "payments": 209785,
+   "paymentsPct": 24.2,
+   "balance": 7990,
+   "balancePct": 0.9
+  },
+  {
+   "year": "2004-05",
+   "estimate": false,
+   "receipts": 235984,
+   "receiptsPct": 25.5,
+   "taxPct": 24.2,
+   "payments": 222407,
+   "paymentsPct": 24,
+   "balance": 13577,
+   "balancePct": 1.5
+  },
+  {
+   "year": "2005-06",
+   "estimate": false,
+   "receipts": 255943,
+   "receiptsPct": 25.5,
+   "taxPct": 24.2,
+   "payments": 240136,
+   "paymentsPct": 24,
+   "balance": 15757,
+   "balancePct": 1.6
+  },
+  {
+   "year": "2006-07",
+   "estimate": false,
+   "receipts": 272637,
+   "receiptsPct": 25,
+   "taxPct": 23.7,
+   "payments": 253321,
+   "paymentsPct": 23.2,
+   "balance": 17190,
+   "balancePct": 1.6
+  },
+  {
+   "year": "2007-08",
+   "estimate": false,
+   "receipts": 294917,
+   "receiptsPct": 24.9,
+   "taxPct": 23.6,
+   "payments": 271843,
+   "paymentsPct": 23,
+   "balance": 19754,
+   "balancePct": 1.7
+  },
+  {
+   "year": "2008-09",
+   "estimate": false,
+   "receipts": 292600,
+   "receiptsPct": 23.1,
+   "taxPct": 21.6,
+   "payments": 316046,
+   "paymentsPct": 25,
+   "balance": -27013,
+   "balancePct": -2.1
+  },
+  {
+   "year": "2009-10",
+   "estimate": false,
+   "receipts": 284662,
+   "receiptsPct": 21.7,
+   "taxPct": 20,
+   "payments": 336900,
+   "paymentsPct": 25.7,
+   "balance": -54494,
+   "balancePct": -4.2
+  },
+  {
+   "year": "2010-11",
+   "estimate": false,
+   "receipts": 302024,
+   "receiptsPct": 21.2,
+   "taxPct": 19.8,
+   "payments": 346102,
+   "paymentsPct": 24.3,
+   "balance": -47463,
+   "balancePct": -3.3
+  },
+  {
+   "year": "2011-12",
+   "estimate": false,
+   "receipts": 329874,
+   "receiptsPct": 21.9,
+   "taxPct": 20.6,
+   "payments": 371032,
+   "paymentsPct": 24.6,
+   "balance": -43360,
+   "balancePct": -2.9
+  },
+  {
+   "year": "2012-13",
+   "estimate": false,
+   "receipts": 351052,
+   "receiptsPct": 22.7,
+   "taxPct": 21.2,
+   "payments": 367204,
+   "paymentsPct": 23.7,
+   "balance": -18834,
+   "balancePct": -1.2
+  },
+  {
+   "year": "2013-14",
+   "estimate": false,
+   "receipts": 360322,
+   "receiptsPct": 22.4,
+   "taxPct": 21.2,
+   "payments": 406430,
+   "paymentsPct": 25.3,
+   "balance": -48456,
+   "balancePct": -3
+  },
+  {
+   "year": "2014-15",
+   "estimate": false,
+   "receipts": 378301,
+   "receiptsPct": 23.1,
+   "taxPct": 21.6,
+   "payments": 412079,
+   "paymentsPct": 25.2,
+   "balance": -37867,
+   "balancePct": -2.3
+  },
+  {
+   "year": "2015-16",
+   "estimate": false,
+   "receipts": 386924,
+   "receiptsPct": 23.2,
+   "taxPct": 21.7,
+   "payments": 423328,
+   "paymentsPct": 25.3,
+   "balance": -39606,
+   "balancePct": -2.4
+  },
+  {
+   "year": "2016-17",
+   "estimate": false,
+   "receipts": 409868,
+   "receiptsPct": 23.1,
+   "taxPct": 21.4,
+   "payments": 439375,
+   "paymentsPct": 24.8,
+   "balance": -33151,
+   "balancePct": -1.9
+  },
+  {
+   "year": "2017-18",
+   "estimate": false,
+   "receipts": 446905,
+   "receiptsPct": 24.1,
+   "taxPct": 22.5,
+   "payments": 452742,
+   "paymentsPct": 24.4,
+   "balance": -10141,
+   "balancePct": -0.5
+  },
+  {
+   "year": "2018-19",
+   "estimate": false,
+   "receipts": 485286,
+   "receiptsPct": 24.7,
+   "taxPct": 22.9,
+   "payments": 478098,
+   "paymentsPct": 24.4,
+   "balance": -690,
+   "balancePct": 0
+  },
+  {
+   "year": "2019-20",
+   "estimate": false,
+   "receipts": 469398,
+   "receiptsPct": 23.5,
+   "taxPct": 21.6,
+   "payments": 549634,
+   "paymentsPct": 27.5,
+   "balance": -85272,
+   "balancePct": -4.3
+  },
+  {
+   "year": "2020-21",
+   "estimate": false,
+   "receipts": 519913,
+   "receiptsPct": 24.8,
+   "taxPct": 22.6,
+   "payments": 654084,
+   "paymentsPct": 31.2,
+   "balance": -134171,
+   "balancePct": -6.4
+  },
+  {
+   "year": "2021-22",
+   "estimate": false,
+   "receipts": 584358,
+   "receiptsPct": 24.9,
+   "taxPct": 22.9,
+   "payments": 616320,
+   "paymentsPct": 26.3,
+   "balance": -31962,
+   "balancePct": -1.4
+  },
+  {
+   "year": "2022-23",
+   "estimate": false,
+   "receipts": 649477,
+   "receiptsPct": 25.1,
+   "taxPct": 23.3,
+   "payments": 627413,
+   "paymentsPct": 24.3,
+   "balance": 22064,
+   "balancePct": 0.9
+  },
+  {
+   "year": "2023-24",
+   "estimate": false,
+   "receipts": 688585,
+   "receiptsPct": 25.7,
+   "taxPct": 23.6,
+   "payments": 672806,
+   "paymentsPct": 25.1,
+   "balance": 15779,
+   "balancePct": 0.6
+  },
+  {
+   "year": "2024-25",
+   "estimate": false,
+   "receipts": 716951,
+   "receiptsPct": 25.7,
+   "taxPct": 23.6,
+   "payments": 726941,
+   "paymentsPct": 26.1,
+   "balance": -9990,
+   "balancePct": -0.4
+  },
+  {
+   "year": "2025-26",
+   "estimate": false,
+   "receipts": 764358,
+   "receiptsPct": 26,
+   "taxPct": 24,
+   "payments": 786612,
+   "paymentsPct": 26.8,
+   "balance": -22254,
+   "balancePct": -0.8
+  },
+  {
+   "year": "2026-27",
+   "estimate": true,
+   "receipts": 806889,
+   "receiptsPct": 26.1,
+   "taxPct": 24.1,
+   "payments": 831951,
+   "paymentsPct": 26.9,
+   "balance": -25062,
+   "balancePct": -0.8
+  },
+  {
+   "year": "2027-28",
+   "estimate": true,
+   "receipts": 820875,
+   "receiptsPct": 25.9,
+   "taxPct": 23.7,
+   "payments": 855064,
+   "paymentsPct": 26.9,
+   "balance": -34189,
+   "balancePct": -1.1
+  },
+  {
+   "year": "2028-29",
+   "estimate": true,
+   "receipts": 840344,
+   "receiptsPct": 25.3,
+   "taxPct": 23.3,
+   "payments": 886990,
+   "paymentsPct": 26.7,
+   "balance": -46646,
+   "balancePct": -1.4
+  },
+  {
+   "year": "2029-30",
+   "estimate": true,
+   "receipts": 891940,
+   "receiptsPct": 25.5,
+   "taxPct": 23.4,
+   "payments": 921701,
+   "paymentsPct": 26.3,
+   "balance": -29760,
+   "balancePct": -0.9
+  }
+ ],
+ "receipts": {
+  "actualYear": "2025-26",
+  "estimateYear": "2026-27",
+  "items": [
+   {
+    "key": "personal",
+    "label": "Personal income tax",
+    "actual": 366502,
+    "estimate": 387100
+   },
+   {
+    "key": "company",
+    "label": "Company tax",
+    "actual": 149222,
+    "estimate": 150700
+   },
+   {
+    "key": "gst",
+    "label": "Goods and services tax (GST)",
+    "actual": 96105,
+    "estimate": 101863
+   },
+   {
+    "key": "excise",
+    "label": "Fuel, alcohol, tobacco and customs duties",
+    "actual": 34841,
+    "estimate": 39440
+   },
+   {
+    "key": "super",
+    "label": "Tax on superannuation funds",
+    "actual": 34959,
+    "estimate": 38660
+   },
+   {
+    "key": "otherTax",
+    "label": "Other taxes",
+    "actual": 22523,
+    "estimate": 26134
+   },
+   {
+    "key": "nonTax",
+    "label": "Interest, dividends, fees and sales",
+    "actual": 60206,
+    "estimate": 62992
+   }
+  ],
+  "total": {
+   "actual": 764358,
+   "estimate": 806889
+  }
+ },
+ "source": "MYEFO 2026-27, Table 3.6 (receipts by type) and Appendix E, Tables E.1 and E.3",
+ "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+ "lastChecked": "2026-12-30"
+}

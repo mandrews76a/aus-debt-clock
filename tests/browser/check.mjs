@@ -2,7 +2,7 @@
 // state toggle, comparison, money and prices, keyboard and touch use.
 // Usage: node tests/browser/check.mjs [--shots]   (screenshots go to ./screenshots/)
 // The parts do not depend on each other, so they can run at the same time, each as its own command:
-//   node tests/browser/check.mjs --part=layout     (also: general, housing, links, links2, economy, together, households, pages)
+//   node tests/browser/check.mjs --part=layout     (also: general, housing, links, links2, economy, together, households, government, pages)
 // Two at a time is enough for a computer with 4 GB of memory.
 // With no --part, everything runs.
 import { chromium } from 'playwright';
@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { serve } from '../../scripts/serve.mjs';
 
 const shots = process.argv.includes('--shots');
-const PARTS = ['layout', 'general', 'housing', 'links', 'links2', 'economy', 'together', 'households', 'pages'];
+const PARTS = ['layout', 'general', 'housing', 'links', 'links2', 'economy', 'together', 'households', 'government', 'pages'];
 const only = process.argv.find((a) => a.startsWith('--part='))?.slice(7);
 if (only && !PARTS.includes(only)) throw new Error(`Unknown part "${only}": use ${PARTS.join(', ')}`);
 const runs = (part) => !only || only === part;
@@ -27,7 +27,7 @@ const fail = (m) => {
 };
 const pass = (m) => console.log('ok   ' + m);
 
-const PAGES = ['', 'debt.html', 'world.html', 'money.html', 'housing.html', 'links.html', 'jobs.html', 'productivity.html', 'rates.html', 'households.html', 'explained.html'];
+const PAGES = ['', 'debt.html', 'world.html', 'money.html', 'housing.html', 'links.html', 'jobs.html', 'productivity.html', 'rates.html', 'households.html', 'budget.html', 'trade.html', 'explained.html'];
 const HO = BASE + 'housing.html';
 // What each page fills in once its data has loaded.
 const READY = {
@@ -37,6 +37,8 @@ const READY = {
   'money.html': () => document.getElementById('pr-verdict-head').textContent.length > 0 && document.querySelectorAll('#mc-bars .bar').length > 0,
   'housing.html': () => document.querySelector('#hp-chart svg') && document.querySelectorAll('#hw-bars .bar').length > 0 && document.querySelector('#hl-chart-house svg') && document.querySelectorAll('#hlw-rows li').length > 0,
   'links.html': () => document.querySelectorAll('#pair .chart-box svg').length === 2 && (document.querySelectorAll('#lw-bars .bar').length > 0 || document.getElementById('lw-body').hidden) && document.querySelectorAll('.lg-cell').length > 0,
+  'budget.html': () => document.querySelectorAll('.chart-box svg').length === 2 && document.querySelectorAll('#w-bars .bar').length > 0,
+  'trade.html': () => document.querySelectorAll('.chart-box svg').length === 4 && document.querySelectorAll('#w-bars .bar').length > 0,
   'households.html': () => document.querySelectorAll('.chart-box svg').length === 5 && document.querySelectorAll('#w-bars .bar').length > 0,
   'jobs.html': () => document.querySelectorAll('.chart-box svg').length === 3 && document.querySelectorAll('#w-bars .bar').length > 0,
   'productivity.html': () => document.querySelectorAll('.chart-box svg').length === 2 && document.querySelectorAll('#w-bars .bar').length > 0,
@@ -91,6 +93,7 @@ try {
   if (runs('economy')) await economyChecks();
   if (runs('together')) await togetherChecks();
   if (runs('households')) await householdChecks();
+  if (runs('government')) await governmentChecks();
 
   // The menu at the widths where its layout changes.
   if (runs('layout')) for (const width of [719, 720, 899, 900, 1023, 1024]) {
@@ -114,7 +117,7 @@ console.log('\nAll browser checks passed');
 async function pageChecks() {
   // ----- Every page: menu, headings, focus, data loaded, links -----
   const NEEDS = {
-    '': ['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices', 'economy', 'house-links', 'households'],
+    '': ['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices', 'economy', 'house-links', 'households', 'budget', 'trade'],
     'debt.html': ['federal', 'population', 'states', 'history', 'spending', 'explainers'],
     'world.html': ['imf', 'fx', 'federal'],
     'money.html': ['money', 'money-prices', 'imf', 'population', 'explainers'],
@@ -122,9 +125,11 @@ async function pageChecks() {
     'links.html': ['economy', 'housing', 'house-links', 'money-prices', 'history', 'federal-payments', 'imf-coverage', 'link-reasons', 'explainers'],
     'jobs.html': ['economy', 'explainers'],
     'households.html': ['households', 'explainers'],
+    'budget.html': ['budget', 'spending', 'tax-spending', 'explainers'],
+    'trade.html': ['trade', 'explainers'],
     'productivity.html': ['economy', 'explainers'],
     'rates.html': ['economy', 'house-links', 'explainers'],
-    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links', 'federal-payments', 'imf-coverage', 'economy', 'households'],
+    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links', 'federal-payments', 'imf-coverage', 'economy', 'households', 'budget', 'tax-spending', 'trade'],
   };
   const hrefs = new Set();
   for (const path of PAGES) {
@@ -159,7 +164,7 @@ async function pageChecks() {
     });
     r.hrefs.forEach((h) => hrefs.add(h));
     const want = path || './';
-    const okMenu = r.h1 === 1 && r.current === want && r.bottom === 0 && r.names.join('|') === 'Home|Debt|Housing|Links|More' && !r.small && r.listFits && r.all === 'Home|Debt|Housing|Links|More|World|Money & prices|Jobs|Productivity|Interest rates|Households|Explained';
+    const okMenu = r.h1 === 1 && r.current === want && r.bottom === 0 && r.names.join('|') === 'Home|Debt|Housing|Links|More' && !r.small && r.listFits && r.all === 'Home|Debt|Housing|Links|More|World|Money & prices|Jobs|Productivity|Interest rates|Households|Tax & spending|Trade & the dollar|Explained';
     okMenu ? pass(`${path || 'home'}: one h1, phone menu fixed to the bottom with five tabs, the rest under More (44px+), current page marked`) : fail(`${path || 'home'} menu: ${JSON.stringify({ ...r, hrefs: undefined })}`);
     // Menu stays on screen after scrolling to the end
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -448,7 +453,7 @@ async function generalChecks() {
   // Money supply section and explainers
   // Explainers on every page that has them: Debt 7; Money & prices 5 (the selected measure, plus
   // inflation, correlation, delay and the pandemic years); Explained 28 (every explainer once, open).
-  for (const [path, want] of [['debt.html', 7], ['explained.html', 87]]) {
+  for (const [path, want] of [['debt.html', 7], ['explained.html', 99]]) {
     const { ctx, page, errors } = await open(390, BASE + path);
     const r = await page.evaluate(() => ({
       hosts: document.querySelectorAll('.explainer').length,
@@ -1068,6 +1073,39 @@ async function togetherChecks() {
   /NaN|undefined|\[object/.test(all) ? fail('links: broken text on the page') : pass('links: no broken text');
   errors.length ? fail(`links errors: ${errors.join(' | ')}`) : pass('links: no console errors');
   await ctx.close();
+}
+
+// ----- Tax & spending, and Trade & the dollar -----
+async function governmentChecks() {
+  for (const [file, finding, starts, table, measures] of [
+    ['budget.html', 'bb-finding', '#bb-starts', 'bb-table', { tax: 'total tax', spending: 'total government spending', health: 'on health', education: 'on education', protection: 'on social support', defence: 'on defence' }],
+    ['trade.html', 'tb-finding', '#tb-starts', 'tb-table', { balance: 'current account balance', currency: 'buying power' }],
+  ]) {
+    const { ctx, page, errors } = await open(1440, BASE + file);
+    await page.waitForFunction(READY[file]);
+    const text = (id) => page.evaluate((i) => document.getElementById(i).textContent, id);
+    const rows = (id) => page.evaluate((i) => document.querySelectorAll(`#${i} tbody tr`).length, id);
+    const before = await rows(table);
+    await page.click(`${starts} button:last-child`);
+    const after = await rows(table);
+    after < before && after > 8 && page.url().includes('es=10y') ? pass(`${file}: "${await text(finding)}"; years ${before} to ${after}`) : fail(`${file} years: ${before} ${after} ${page.url()}`);
+    for (const [m, want] of Object.entries(measures)) {
+      await page.click(`#w-measures [data-m="${m}"]`);
+      const t = await text('w-finding');
+      const n = await page.evaluate(() => document.querySelectorAll('#w-bars .bar:not(.group):not(.none)').length);
+      t.includes(want) && n >= 7 ? pass(`${file}: "${t}" (${n} bars)`) : fail(`${file} ${m}: ${n} bars, ${t}`);
+    }
+    const d = await page.evaluate(async () => ({ b: await (await fetch('data/budget.json')).json(), s: await (await fetch('data/spending.json')).json() }));
+    if (file === 'budget.html') {
+      const sum = (id) => page.evaluate((i) => [...document.querySelectorAll(`#${i} .v`)].reduce((s, e) => s + Number(e.textContent.match(/^\$([\d.]+)b/)[1]), 0), id);
+      const [r, s] = [await sum('br-bars'), await sum('bs-bars')];
+      Math.abs(r - d.b.receipts.total.estimate / 1000) < 0.5 && Math.abs(s - d.s.totalExpenses / 1e9) < 0.7 ? pass(`budget: bars add up to the official totals ($${r.toFixed(1)}b in, $${s.toFixed(1)}b out)`) : fail(`budget bars: ${r} ${s}`);
+    }
+    const all = await page.evaluate(() => document.querySelector('main').textContent);
+    /NaN|undefined|\[object|null/.test(all) ? fail(`${file}: broken text on the page`) : pass(`${file}: no broken text`);
+    errors.length ? fail(`${file} errors: ${errors.join(' | ')}`) : pass(`${file}: no console errors`);
+    await ctx.close();
+  }
 }
 
 // ----- Households -----

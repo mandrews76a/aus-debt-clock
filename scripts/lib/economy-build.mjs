@@ -107,6 +107,10 @@ export const CHECKS = {
   gdpGrowth: { kind: 'level', min: -40, max: 60, maxMove: 45, maxRevision: 6 },
   growth: { kind: 'level', min: -15, max: 25, maxMove: 18, maxRevision: 3 }, // labour costs jumped 13.6 points in 2021-Q2, a year after JobKeeper began
   bond10: { kind: 'level', min: -2, max: 40, maxMove: 15, maxRevision: 0.5, from: '2001-Q1' }, // Russia's yields were 50 to 85% until early 2000
+  saving: { kind: 'level', min: -40, max: 60, maxMove: 30, maxRevision: 5 }, // lockdowns moved some rates by more than 15 points in one quarter
+  debtToIncome: { kind: 'level', min: 5, max: 400, maxMove: 30, maxRevision: 20 },
+  payments: { kind: 'level', min: 0, max: 30, maxMove: 2, maxRevision: 1 },
+  incomeIndex: { kind: 'index', min: 10, max: 600, maxMovePct: 60 }, // Chile's income per person rose 46% in 2020-Q3, when people could withdraw pension savings early
   productivity: { kind: 'index', min: 10, max: 400, maxMovePct: 30 },
   count: { kind: 'index', min: 1, max: 10000, maxMovePct: 60 },
   realGdp: { kind: 'index', min: 1, max: 1e8, maxMovePct: 15 },
@@ -155,6 +159,19 @@ export function levelErrors(key, s, prev) {
   }
   const last = (x) => (x?.first ? x.first + x.values.length - 1 : 0);
   if (prev && last(s.current) < last(prev.current)) errs.push(`${key}: ends earlier than the last good file`);
+  return errs;
+}
+
+/** A yearly series { first, values }: range, jumps in one year, and end year. */
+export function yearlyErrors(key, s, prev, { min, max, maxMovePct, minYears = 5 }) {
+  const errs = [];
+  if ((s?.values ?? []).filter((v) => v != null).length < minYears) return [`${key}: fewer than ${minYears} years`];
+  s.values.forEach((v, i, a) => {
+    if (v == null) return;
+    if (v < min || v > max) errs.push(`${key} ${s.first + i} = ${v} is outside ${min}..${max}`);
+    if (i && a[i - 1] != null && Math.abs(v / a[i - 1] - 1) * 100 > maxMovePct) errs.push(`${key} ${s.first + i}: moved from ${a[i - 1]} to ${v} in one year`);
+  });
+  if (prev?.values && s.first + s.values.length < prev.first + prev.values.length) errs.push(`${key}: ends earlier than the last good file`);
   return errs;
 }
 

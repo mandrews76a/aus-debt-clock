@@ -904,6 +904,102 @@
         "Prices, pay, money and the economy have all grown for most of the past 50 years. Any two of them would rise together, linked or not.",
         "So this tool compares how much each one changed over a year. That shows whether bigger moves in one tend to come with bigger or smaller moves in the other."
       ]
+    },
+    "hh-income": {
+      "title": "Household income after inflation",
+      "short": "What households have left after tax and interest, for each person, with price rises taken out.",
+      "what": "All household income after tax and interest payments, divided by the number of people, with inflation removed.",
+      "contains": "Wages, business and investment income, and government payments such as the age pension. The OECD adds the charities that serve households.",
+      "goodFor": "Seeing whether the average person can buy more than before.",
+      "notTell": "How income is shared. The average can rise while many people fall behind.",
+      "risesFalls": "It rises when pay or payments grow faster than prices, tax and interest. It falls when they grow more slowly.",
+      "official": {
+        "text": "income per person after tax and interest payments and adjusted for inflation",
+        "source": "RBA, Financial Stability Review, October 2026",
+        "url": "https://www.rba.gov.au/publications/fsr/2026/oct/resilience-of-australian-households-and-businesses.html"
+      }
+    },
+    "hh-perperson": {
+      "title": "Output per person (real GDP per person)",
+      "short": "Everything the economy produces, divided by the number of people, with price rises taken out.",
+      "what": "The size of the economy after inflation, shared equally on paper across the whole population.",
+      "contains": "All goods and services produced in Australia, including by government. Children and retired people count in the population.",
+      "goodFor": "Telling growth that comes from more people apart from growth in output for each person.",
+      "notTell": "What people earn, how income is shared, or the value of unpaid work.",
+      "risesFalls": "It rises when output grows faster than the population. It falls when the population grows faster than output.",
+      "official": {
+        "text": "Gross domestic product (GDP) per capita",
+        "source": "RBA statistical table H1",
+        "url": "https://www.rba.gov.au/statistics/tables/"
+      }
+    },
+    "hh-saving": {
+      "title": "Household saving rate",
+      "short": "The share of household income that is left after spending.",
+      "what": "Income after tax and interest, minus what households spend, as a share of that income. It is a net rate: an allowance for wear and tear on homes is taken off first.",
+      "contains": "All households together, so some save a lot while others spend more than they earn.",
+      "goodFor": "Seeing whether households are building up savings or running them down.",
+      "notTell": "How much is in the bank, or who is saving.",
+      "risesFalls": "It rises when income grows faster than spending. It falls when spending grows faster than income.",
+      "official": {
+        "text": "Household net saving as per cent of household net disposable income",
+        "source": "RBA statistical table H2",
+        "url": "https://www.rba.gov.au/statistics/tables/"
+      }
+    },
+    "hh-debt": {
+      "title": "Household debt compared with income",
+      "short": "What all households owe, compared with a year of their income after tax.",
+      "what": "Total household debt divided by a year of household income. At 100%, households owe the same as they receive in a year.",
+      "contains": "Home loans, including loans to investors, plus credit cards, personal loans and student debt.",
+      "goodFor": "Comparing debt over time as incomes grow.",
+      "notTell": "Who owes it. Many households have no debt, and most of the debt is matched by homes and other assets.",
+      "risesFalls": "It rises when debt grows faster than income. It falls when income grows faster or people pay loans down.",
+      "official": {
+        "text": "Ratio of household debt to annualised household disposable income",
+        "source": "RBA statistical table E2",
+        "url": "https://www.rba.gov.au/statistics/tables/"
+      }
+    },
+    "hh-repayments": {
+      "title": "Home loan repayments compared with income",
+      "short": "The share of all household income that goes on required home loan repayments.",
+      "what": "The repayments that home loan contracts require, divided by the income of all households.",
+      "contains": "Loans for homes people live in and homes they rent out. Extra repayments are left out.",
+      "goodFor": "Seeing how much interest rates and debt weigh on household budgets as a whole.",
+      "notTell": "What a household with a loan pays. That share is larger, because many households have no home loan.",
+      "risesFalls": "It rises when interest rates or loans grow. It falls when rates are cut or incomes grow faster.",
+      "official": {
+        "text": "Scheduled repayments on total housing loans relative to household disposable income",
+        "source": "RBA statistical table E13",
+        "url": "https://www.rba.gov.au/statistics/tables/"
+      }
+    },
+    "hh-feel": {
+      "title": "Why might the economy grow while people feel no better off?",
+      "short": "Growth can come from more people, and it isn't shared equally.",
+      "body": [
+        "The RBA gives an example: if the economy grew 2% while the population grew 4%, output for each person would have fallen.",
+        "GDP also says nothing about how income is shared. Income may have increased for everyone, or mainly for some.",
+        "Prices, tax and interest matter too. If they rise faster than pay, households have less to spend even when the economy grows."
+      ],
+      "link": {
+        "text": "RBA, Economic Growth",
+        "url": "https://www.rba.gov.au/education/resources/explainers/economic-growth.html"
+      }
+    },
+    "hh-risk": {
+      "title": "Is high household debt a problem?",
+      "short": "It makes households more exposed if income falls or interest rates rise.",
+      "body": [
+        "The RBA says that, other things equal, households with more debt are more likely to face financial stress when something goes wrong, and to cut their spending.",
+        "Debt is only one side. In October 2026 the RBA said most households with debt appeared well placed to cope with a wide range of bad outcomes, and that most people with home loans hold large savings buffers.",
+        "It also said that lower-income households, many of them renters, are more likely to be under stress from high prices."
+      ],
+      "link": {
+        "text": "RBA, Financial Stability Review, October 2026",
+        "url": "https://www.rba.gov.au/publications/fsr/2026/oct/resilience-of-australian-households-and-businesses.html"
+      }
     }
   }
 }

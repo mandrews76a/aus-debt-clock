@@ -37,7 +37,7 @@ test('each page: one h1, the menu in the HTML with its own page marked, its own 
 
 test('each page loads only the data it needs', () => {
   const NEEDS = {
-    home: ['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices', 'economy', 'house-links'],
+    home: ['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices', 'economy', 'house-links', 'households'],
     debt: ['federal', 'population', 'states', 'history', 'spending', 'explainers'],
     world: ['imf', 'fx', 'federal'],
     money: ['money', 'money-prices', 'imf', 'population', 'explainers'],
@@ -46,7 +46,8 @@ test('each page loads only the data it needs', () => {
     jobs: ['economy', 'explainers'],
     productivity: ['economy', 'explainers'],
     rates: ['economy', 'house-links', 'explainers'],
-    explained: ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links', 'federal-payments', 'imf-coverage', 'economy'],
+    households: ['households', 'explainers'],
+    explained: ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links', 'federal-payments', 'imf-coverage', 'economy', 'households'],
   };
   for (const p of PAGES) {
     const js = read(p.script);

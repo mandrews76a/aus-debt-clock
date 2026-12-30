@@ -11,6 +11,7 @@
     "update:housing": "node scripts/fetch-housing.mjs",
     "update:house-links": "node scripts/fetch-house-links.mjs",
     "update:economy": "node scripts/fetch-economy.mjs",
+    "update:households": "node scripts/fetch-households.mjs",
     "serve": "node scripts/serve.mjs"
   },
   "devDependencies": {

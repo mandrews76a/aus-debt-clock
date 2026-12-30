@@ -1,0 +1,64 @@
+name: Monthly trade, dollar, tax and spending update
+
+# Runs on the 24th. Exchange rates change monthly, trade figures quarterly, and OECD tax and spending figures yearly.
+# A pull request opens only if data/trade.json or data/tax-spending.json changed.
+on:
+  schedule:
+    - cron: '0 22 24 * *'   # 24th of each month, 22:00 UTC (morning of the 25th in Australia)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Each series keeps its last good figures (marked stale) if its download or checks fail;
+      # the step then fails so the job goes red, but the other updates still reach the pull request.
+      - name: Download and validate trade, exchange rates, tax and spending
+        id: data
+        continue-on-error: true
+        run: |
+          code=0
+          node scripts/fetch-trade.mjs || code=1
+          node scripts/fetch-tax-spending.mjs || code=1
+          exit $code
+
+      - name: Unit tests
+        run: node --test tests/
+
+      - name: Open a pull request if the data changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DATA_OUTCOME: ${{ steps.data.outcome }}
+        run: |
+          if git diff --quiet -- data/trade.json data/tax-spending.json; then
+            echo "No change in trade, tax or spending data."
+            exit 0
+          fi
+          month=$(date -u +%Y-%m)
+          branch="data/trade-tax-$month"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/trade.json data/tax-spending.json
+          git commit -m "Trade, dollar, tax and spending update ($month)"
+          git push --force origin "$branch"
+          if gh pr view "$branch" >/dev/null 2>&1; then
+            echo "Pull request already open for $branch; updated it."
+          else
+            gh pr create --base main --head "$branch" --title "Trade, dollar, tax and spending update ($month)" --body "Automated monthly download from RBA tables I1 and H1, the BIS and the OECD Data API. Step result: $DATA_OUTCOME. If this is 'failure', the affected series kept their last good figures; see the workflow log. Please review the changes before merging."
+          fi
+
+      - name: Fail the job if the download failed
+        if: steps.data.outcome == 'failure'
+        run: |
+          echo "Trade, tax and spending data: ${{ steps.data.outcome }}. See the step above."
+          exit 1

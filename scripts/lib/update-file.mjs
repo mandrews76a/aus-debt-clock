@@ -1,5 +1,5 @@
 // Shared by the update scripts that build one data file from RBA tables and OECD flows
-// (fetch-households.mjs): each series is checked on its own, and one that fails keeps its last
+// (fetch-households.mjs, fetch-tax-spending.mjs, fetch-trade.mjs): each series is checked on its own, and one that fails keeps its last
 // good figures, marked stale.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -91,6 +91,13 @@ export async function updateFile({ outFile, note, sources, australia, kinds, req
       }
     }
   });
+
+  const empty = Object.keys(outM).filter((k) => !Object.keys(outM[k].countries).length);
+  if (empty.length) {
+    console.error(`Update FAILED: no country figures for ${empty.join(', ')} and no previous file. Nothing written.`);
+    for (const p of problems) console.error(`  - ${p}`);
+    process.exit(1);
+  }
 
   // Names and group members for the country picker: the World page's own lists.
   const imf = readJson('data/imf.json');

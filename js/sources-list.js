@@ -1,7 +1,7 @@
 // The list of every source used on the site, with the date each was last checked (Explained page).
 import { dateLabel } from './format.js';
 
-export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing, links, payments, coverage, economy, households }) {
+export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing, links, payments, coverage, economy, households, budget, taxSpending, trade }) {
   const add = (text, url, checked) => {
     const li = document.createElement('li');
     const a = document.createElement('a');
@@ -38,6 +38,12 @@ export function sourcesList(ul, { federal, population: popData, states: statesDa
     for (const s of Object.values(households.australia)) add(`${s.name}, Australia: ${s.series}`, households.sources.rba.url, households.generatedAt);
     add(`${households.sources.dashboard.name}: household income, saving and debt`, households.sources.dashboard.url, households.generatedAt);
     add(`${households.sources.output.name}: country comparisons`, households.sources.output.url, households.generatedAt);
+  }
+  if (budget) add(`Federal receipts, payments and tax: ${budget.source}`, budget.sourceUrl, budget.lastChecked);
+  if (taxSpending) for (const s of Object.values(taxSpending.sources)) add(`${s.name}: country comparisons`, s.url, taxSpending.generatedAt);
+  if (trade) {
+    for (const [k, s] of Object.entries(trade.australia)) if (k !== 'dollar') add(`${s.name}, Australia: ${s.series}`, trade.sources.rba.url, trade.generatedAt);
+    for (const k of ['dollar', 'currency', 'currentAccount']) add(trade.sources[k].name, trade.sources[k].url, trade.generatedAt);
   }
   if (payments) add(`What moves with house prices, federal spending: federal payments as % of GDP, ${payments.source}`, payments.sourceUrl, payments.lastChecked);
   if (links) {

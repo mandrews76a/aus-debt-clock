@@ -114,6 +114,17 @@ Credit: "Sources: National sources; BIS long consumer prices database, www.bis.o
 - The RBA's code for growth per person, `GGDPCVGDPFY`, looks like a farm series. Its title and description say per capita, and a test checks it against the OECD's figure.
 - Chile's income jumped 46% in the September quarter 2020 because people could withdraw pension savings early. The jump limit allows for it.
 
+## Tax and spending (`data/budget.json`, `data/tax-spending.json`)
+- **Federal figures, by hand, after each Budget and MYEFO:** save the pages holding the cash receipts table (MYEFO Table 3.6) and Tables E.1 and E.3 as text, then run `node scripts/update-budget.mjs <tables.txt> "MYEFO 2026-27" <pdf url>`. It stops if the tables do not add up, disagree, or change a past year by more than 1% of GDP. Update `data/spending.json` and `data/federal-payments.json` from the same document: the tests check they show the same year. Then change the document name in the "Tax and spending" sources on `explained.html`.
+- Money in and out is on a cash basis. Spending by area (Appendix B) is on an accrual basis, so the totals differ a little.
+- **Other countries:** `node scripts/fetch-tax-spending.mjs` (OECD, all levels of government).
+
+## Trade and the dollar (`data/trade.json`)
+- `node scripts/fetch-trade.mjs`. The Action `.github/workflows/trade-tax-monthly.yml` runs this and the OECD tax and spending update on the 24th of each month.
+- RBA I1 and H1 (ABS figures); BIS US dollar rates and effective exchange rates; OECD current accounts.
+- **Do not use the RBA's US dollar rate here.** It comes from WM/Reuters, and the RBA's copyright page says others' material needs their permission. The BIS publishes its own dataset, which may be reused with credit.
+- Ireland's current account moved by 74 points in one quarter of 2020 and Serbia's currency index fell by two thirds in early 2001. Both are in the source; the jump limits allow for Ireland, and currency figures start in the June quarter 2001.
+
 ## What moves together? (`links.html`)
 - Nothing to download: it uses the files above. After a big data change, run `node tests/tools/links-review.mjs` and read `tasks/links-review.md`.
 - `data/link-reasons.json` holds the reasons in "Clues about cause", one entry for each way an official source says one measure may affect another. Add an entry only after reading the source, in plain English, with its link. A pair with no entry says that no official source was found.

@@ -66,9 +66,9 @@ export const chartPoints = (s, from = '') => points(s, from).map((p) => ({ x: qu
 
 /**
  * A line chart with switchable lines. lines: [{ key, name, short, points(from) }]. ids: { chart, table, lines? }.
- * opts: { fmt, axis, label, xHeading?, fitY? }. Returns draw(from).
+ * opts: { fmt, axis, label, xHeading?, fitY?, projectionFrom?, projectedNote? }. Returns draw(from).
  */
-export function lineTool({ chart, table, lines: linesId }, lines, { fmt, axis, label, xHeading = 'Quarter', fitY = false }) {
+export function lineTool({ chart, table, lines: linesId }, lines, { fmt, axis, label, xHeading = 'Quarter', fitY = false, projectionFrom, projectedNote }) {
   const off = new Set();
   let from = '';
   const draw = (f = from) => {
@@ -91,6 +91,8 @@ export function lineTool({ chart, table, lines: linesId }, lines, { fmt, axis, l
       ariaLabel: `Line chart: ${label}: ${shown.map((l) => l.name).join(', ')}. The same data is in a table under Details and sources.`,
       xHeading,
       fitY,
+      projectionFrom,
+      projectedNote,
       tableEl: $(table),
       keyboard: true,
     });

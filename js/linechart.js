@@ -56,7 +56,8 @@ export function renderLineChart(box, opts) {
   // Points the reader can move to. hoverGaps: also dates with no value (shown as "–"), so two linked charts
   // with different coverage still show the same date.
   const hx = opts.hoverGaps ? [...new Set(series.flatMap((s) => s.points).map((p) => p.x))].sort((a, b) => a - b) : xs;
-  let y0 = Math.min(0, ...all.map((p) => p.value));
+  // fitY: for an index, where zero means nothing, the scale starts just below the lowest figure.
+  let y0 = Math.min(...(opts.fitY ? [] : [0]), ...all.map((p) => p.value));
   let y1 = Math.max(...all.map((p) => p.value));
   const step = niceStep((y1 - y0) / 5);
   y0 = Math.floor(y0 / step) * step;

@@ -42,6 +42,7 @@ try {
     'og-money.png': { page: 'Money & prices', question: 'Is more money pushing up prices?', covers: 'How fast money is growing in Australia and other countries, and whether faster money growth has gone with higher inflation.' },
     'og-housing.png': { page: 'Housing', question: 'Have house prices outrun everything else?', covers: 'Australian house prices against consumer prices, wages and money supply, and how fast prices have grown in other countries.' },
     'og-links.png': { page: 'Links', question: 'What moves together?', covers: 'Compare any two measures, from interest rates to wages, in Australia and other countries, with clues about cause.' },
+    'og-households.png': { page: 'Households', question: 'Are households better off?', covers: 'Income after inflation, growth for each person, saving, debt, home loan repayments, and other countries.' },
     'og-jobs.png': { page: 'Jobs', question: 'How many people are out of work?', covers: 'Unemployment since 1978, unemployed people for every job vacancy, who is in the workforce, and other countries.' },
     'og-productivity.png': { page: 'Productivity', question: 'Are we producing more for each hour worked?', covers: 'How fast output per hour has grown, whether pay has kept up, and how Australia compares with other countries.' },
     'og-rates.png': { page: 'Interest rates', question: "What's happening to interest rates?", covers: 'The cash rate, home loan rate and government bond yields, what is left after inflation, and other countries.' },

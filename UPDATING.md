@@ -106,6 +106,14 @@ Credit: "Sources: National sources; BIS long consumer prices database, www.bis.o
 - `breaks`: quarters the OECD marks as a new way of measuring. No change may be calculated across one. `ended`: the series has stopped (for example the euro area's GDP per person employed, 2024-Q1).
 - Terms: OECD figures may be reused with credit (see the OECD terms under "Still to verify", point 5); RBA and ABS as for the other tables.
 
+## Automated: household income, saving and debt (`data/households.json`)
+- `node scripts/fetch-households.mjs` (or `npm run update:households`). The Action `.github/workflows/households-monthly.yml` runs it on the 22nd of each month and opens a pull request if anything changed. The shared parts are in `scripts/lib/update-file.mjs`.
+- **Australia:** RBA H1 (growth, growth per person), H2 (saving ratio), E2 (debt compared with income and assets), E13 (home loan repayments and interest compared with income, from 2009).
+- **Income per person** for every country, Australia included, and saving and debt for other countries: OECD household dashboard, from 2007. Output per person: OECD yearly GDP per person at purchasing power parity.
+- **The OECD and RBA figures for Australia differ and must never share a chart.** Saving in the September quarter 2025 was 5.6% (RBA, net) and 16.0% (OECD, gross, with pension changes counted as income). Debt was 175% and 191% of income.
+- The RBA's code for growth per person, `GGDPCVGDPFY`, looks like a farm series. Its title and description say per capita, and a test checks it against the OECD's figure.
+- Chile's income jumped 46% in the September quarter 2020 because people could withdraw pension savings early. The jump limit allows for it.
+
 ## What moves together? (`links.html`)
 - Nothing to download: it uses the files above. After a big data change, run `node tests/tools/links-review.mjs` and read `tasks/links-review.md`.
 - `data/link-reasons.json` holds the reasons in "Clues about cause", one entry for each way an official source says one measure may affect another. Add an entry only after reading the source, in plain English, with its link. A pair with no entry says that no official source was found.

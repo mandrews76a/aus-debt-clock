@@ -88,6 +88,14 @@ export const PAGES = [
     script: 'js/page-rates.js',
   },
   {
+    file: 'households.html', key: 'households', nav: 'Households', href: 'households.html', icon: 'households', group: true,
+    title: 'Households: are they better off? | The Public Purse',
+    description: 'Household income after inflation, growth for each person, saving, debt and home loan repayments in Australia, and how Australia compares with other countries.',
+    ogTitle: 'Are households better off?',
+    ogImage: 'og-households.png', ogAlt: 'The Public Purse: are households better off?',
+    script: 'js/page-households.js',
+  },
+  {
     file: 'explained.html', key: 'explained', nav: 'Explained', href: 'explained.html', icon: 'explained', phoneMore: true,
     title: 'Explained: what do these words mean? | The Public Purse',
     description: 'Plain-English explanations of gross debt, net debt, money supply, inflation and house prices, common questions, whether this level of debt is a problem, and every source and method.',
@@ -107,6 +115,7 @@ const ICONS = {
   jobs: '<rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5v2"/><path d="M3 12.5h18"/>',
   productivity: '<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>',
   rates: '<path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+  households: '<circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3 19.5v-1.2A4.3 4.3 0 0 1 7.3 14h2.4a4.3 4.3 0 0 1 4.3 4.3v1.2"/><path d="M16 14.5h1a4 4 0 0 1 4 4v1"/>',
   links: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1.2-1.2"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   explained: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/>',
@@ -176,6 +185,7 @@ export const GLOSSARY = [
   { id: 'words-jobs', title: 'Jobs', keys: ['jb-unemployment', 'jb-participation', 'jb-vacancies', 'jb-notcounted', 'jb-why'] },
   { id: 'words-productivity', title: 'Productivity', keys: ['pd-output', 'pd-unitcost', 'pd-ppp', 'pd-why', 'pd-slow'] },
   { id: 'words-rates', title: 'Interest rates', keys: ['rt-bond', 'rt-real', 'rt-why', 'rt-spread'] },
+  { id: 'words-households', title: 'Households', keys: ['hh-income', 'hh-perperson', 'hh-saving', 'hh-debt', 'hh-repayments', 'hh-feel', 'hh-risk'] },
   { id: 'words-links', title: 'What moves together?', keys: ['xl-cause', 'xl-first', 'xl-allow', 'xl-delay', 'xl-changes'] },
   { id: 'words-housing', title: 'Housing', keys: ['hp-index', 'hp-average', 'hp-real', 'hp-nominal', 'hp-wages', 'hp-cpi', 'hp-why-up', 'hp-money', 'hp-cpi-why', 'hl-growth', 'hl-cash', 'hl-policy', 'hl-homeloan', 'hl-rates-why', 'hl-rates-whynot', 'hl-rates-reverse', 'hl-inflation-why', 'hl-inflation-whynot', 'hl-inflation-reverse', 'hl-money-why', 'hl-money-whynot', 'hl-money-reverse', 'hl-debt-why', 'hl-debt-whynot', 'hl-debt-reverse', 'hl-spending', 'hl-govdebt', 'hl-spending-why', 'hl-spending-whynot', 'hl-spending-reverse', 'hl-delay', 'hl-changes', 'hl-research'] },
 ];

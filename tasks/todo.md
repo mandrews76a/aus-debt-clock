@@ -257,8 +257,8 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 - [x] List of every result for review before it goes live: `tasks/links-review.md` (written by `tests/tools/links-review.mjs`); reviewed by the site owner on 30 Dec 2026
 
 ## Stage 4: all suggested features
-- [ ] Living standards
-- [ ] Household debt
+- [x] Living standards (Households page)
+- [x] Household debt (Households page)
 - [ ] Tax and spending
 - [ ] Trade and the dollar
 - [ ] Home building and population (migration waits for the ABS site)

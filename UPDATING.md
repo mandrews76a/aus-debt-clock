@@ -106,6 +106,11 @@ Credit: "Sources: National sources; BIS long consumer prices database, www.bis.o
 - `breaks`: quarters the OECD marks as a new way of measuring. No change may be calculated across one. `ended`: the series has stopped (for example the euro area's GDP per person employed, 2024-Q1).
 - Terms: OECD figures may be reused with credit (see the OECD terms under "Still to verify", point 5); RBA and ABS as for the other tables.
 
+## What moves together? (`links.html`)
+- Nothing to download: it uses the files above. After a big data change, run `node tests/tools/links-review.mjs` and read `tasks/links-review.md`.
+- `data/link-reasons.json` holds the reasons in "Clues about cause", one entry for each way an official source says one measure may affect another. Add an entry only after reading the source, in plain English, with its link. A pair with no entry says that no official source was found.
+- Measures built from the same figure (the size of the economy) are never compared: see `blocked()` in `js/links.js`.
+
 ## Explainers (`data/explainers.json`)
 Every figure on the page has a one-sentence explainer and an expanded one (under 120 words). The money-and-prices questions (`mp-…`) use short paragraphs (`body`) instead of the fixed headings. The tests fail if one is missing or too long. Debt explainers take their official definition from the data files (`officialFrom`), so update the definition there, not here. Keep the wording at about a reading age of 12, with no predictions, advice or opinion.
 

@@ -120,14 +120,14 @@ export function staleNotice(id, list) {
   $(id).hidden = false;
 }
 
-/** Horizontal bars. rows: [{ label, value, text, isAustralia, isGroup }]; value null = no figure. */
-export function bars(box, rows) {
-  const span = Math.max(1e-9, ...rows.filter((r) => r.value != null).map((r) => Math.abs(r.value)));
+/** Horizontal bars. rows: [{ label, value, text, isAustralia, isGroup }]; value null = no figure. full: the value that fills the bar (default: the largest); room: space kept for the text. */
+export function bars(box, rows, { full = null, room = '6rem' } = {}) {
+  const span = full ?? Math.max(1e-9, ...rows.filter((r) => r.value != null).map((r) => Math.abs(r.value)));
   box.replaceChildren(...rows.map((r) => {
     const area = el('div', { className: 'area' });
     if (r.value != null) {
       const b = el('div', { className: `b${r.value < 0 ? ' neg' : ''}` });
-      b.style.width = `calc((100% - 6rem) * ${(Math.abs(r.value) / span).toFixed(4)})`;
+      b.style.width = `calc((100% - ${room}) * ${(Math.abs(r.value) / span).toFixed(4)})`;
       b.setAttribute('aria-hidden', 'true');
       area.append(b);
     }

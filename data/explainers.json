@@ -860,6 +860,50 @@
         "text": "RBA, The Transmission of Monetary Policy",
         "url": "https://www.rba.gov.au/education/resources/explainers/the-transmission-of-monetary-policy.html"
       }
+    },
+    "xl-cause": {
+      "title": "Why can't this show what causes what?",
+      "short": "Two things can move together because of chance, or because something else moves both.",
+      "body": [
+        "Figures like these only show what happened. To show a cause, you would need to know what would have happened otherwise, and nobody can run the same years twice.",
+        "The clues here can make a cause more or less believable. A link that holds in different years, runs the right way round and has a sensible reason is stronger evidence than one that does not.",
+        "Even then, treat it as a clue and not as proof."
+      ]
+    },
+    "xl-first": {
+      "title": "Does moving first mean it is the cause?",
+      "short": "No. People and markets often act early, on what they expect to happen.",
+      "body": [
+        "If one thing affects another, it usually moves first. So the order is a useful clue.",
+        "But the order can mislead. A central bank may raise rates because it expects inflation, so rates can move before the thing they respond to.",
+        "Some figures also react more slowly. Unemployment often changes months after the economy does."
+      ]
+    },
+    "xl-allow": {
+      "title": "What does \"allowing for\" another measure mean?",
+      "short": "It checks whether two measures still move together once a third is taken out of both.",
+      "body": [
+        "Suppose inflation pushes up both interest rates and wages. The two would look linked, even if neither affected the other.",
+        "The check removes the part of each measure that moves with inflation, then compares what is left. This is called a partial correlation.",
+        "If the link goes away, the third measure may explain it. If the link stays, something else still could."
+      ]
+    },
+    "xl-delay": {
+      "title": "Why look at a delay?",
+      "short": "If one thing affects another, the effect may take months to show.",
+      "body": [
+        "People and businesses need time to react, and some prices, loans and pay deals only change once a year.",
+        "So the second measure can be taken 6, 12, 18 or 24 months after the first. Government figures are yearly, so they can only be compared in the same year or one or two years later.",
+        "Every delay is shown in a table. Picking only the strongest would be misleading, because some match can appear by chance."
+      ]
+    },
+    "xl-changes": {
+      "title": "Why compare changes, not totals?",
+      "short": "Totals that grow for decades would look linked even if they weren't.",
+      "body": [
+        "Prices, pay, money and the economy have all grown for most of the past 50 years. Any two of them would rise together, linked or not.",
+        "So this tool compares how much each one changed over a year. That shows whether bigger moves in one tend to come with bigger or smaller moves in the other."
+      ]
     }
   }
 }

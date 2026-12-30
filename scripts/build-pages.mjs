@@ -32,7 +32,7 @@ export const PAGES = [
     script: 'js/page-debt.js',
   },
   {
-    file: 'world.html', key: 'world', nav: 'World', href: 'world.html', icon: 'world',
+    file: 'world.html', key: 'world', nav: 'World', href: 'world.html', icon: 'world', phoneMore: true,
     title: 'World: how does Australia compare? | The Public Purse',
     description: 'Compare Australia\'s government debt, deficit and interest with the G7, G20, EU and any country, using IMF figures.',
     ogTitle: 'How does Australia\'s debt compare with other countries?',
@@ -54,6 +54,14 @@ export const PAGES = [
     ogTitle: 'Have house prices outrun everything else?',
     ogImage: 'og-housing.png', ogAlt: 'The Public Purse: have house prices outrun everything else?',
     script: 'js/page-housing.js',
+  },
+  {
+    file: 'links.html', key: 'links', nav: 'Links', href: 'links.html', icon: 'links',
+    title: 'What moves together? | The Public Purse',
+    description: 'Choose any two measures, such as interest rates and unemployment, and see whether they have moved together in Australia and other countries, with clues about cause.',
+    ogTitle: 'What moves together?',
+    ogImage: 'og-links.png', ogAlt: 'The Public Purse: what moves together?',
+    script: 'js/page-links.js',
   },
   {
     file: 'jobs.html', key: 'jobs', nav: 'Jobs', href: 'jobs.html', icon: 'jobs', group: true,
@@ -80,7 +88,7 @@ export const PAGES = [
     script: 'js/page-rates.js',
   },
   {
-    file: 'explained.html', key: 'explained', nav: 'Explained', href: 'explained.html', icon: 'explained',
+    file: 'explained.html', key: 'explained', nav: 'Explained', href: 'explained.html', icon: 'explained', phoneMore: true,
     title: 'Explained: what do these words mean? | The Public Purse',
     description: 'Plain-English explanations of gross debt, net debt, money supply, inflation and house prices, common questions, whether this level of debt is a problem, and every source and method.',
     ogTitle: 'Government debt and money, explained in plain English',
@@ -99,6 +107,7 @@ const ICONS = {
   jobs: '<rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5v2"/><path d="M3 12.5h18"/>',
   productivity: '<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>',
   rates: '<path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+  links: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1.2-1.2"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   explained: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/>',
 };
@@ -107,24 +116,27 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 /**
- * The menu. Wide screens: Home, Debt, World, Housing, an "Economy" list, Explained. Phones have room
- * for five tabs, so the same list is called "More" there and also holds Explained. The list is a
- * <details>, so it opens without JavaScript; js/menu.js only adds closing it from outside.
+ * The menu. Wide screens: Home, Debt, World, Housing, Links, an "Economy" list, Explained. Phones have
+ * room for five tabs, so the same list is called "More" there and also holds World and Explained
+ * (phoneMore). The list is a <details>, so it opens without JavaScript; js/menu.js only adds closing it.
  */
 export function navHtml(current) {
   const icon = (k) => `<svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
   const item = (p, cls = '') => `<li${cls ? ` class="${cls}"` : ''}><a href="${p.href}"${p.key === current ? ' aria-current="page"' : ''}>${icon(p.icon)}<span class="nav-label" data-text="${esc(p.nav)}">${esc(p.nav)}</span></a></li>`;
-  const explained = PAGES.find((p) => p.key === 'explained');
+  const bar = (p) => `        ${item(p, p.phoneMore ? 'nav-wide' : '')}`;
   const group = PAGES.filter((p) => p.group);
-  const here = (group.some((p) => p.key === current) ? ' is-here' : '') + (current === 'explained' ? ' is-here-phone' : '');
+  const more = PAGES.filter((p) => p.phoneMore);
+  const here = (group.some((p) => p.key === current) ? ' is-here' : '') + (more.some((p) => p.key === current) ? ' is-here-phone' : '');
+  const top = PAGES.filter((p) => !p.group);
   return [
-    ...PAGES.filter((p) => !p.group && p !== explained).map((p) => `        ${item(p)}`),
+    ...top.slice(0, -1).map(bar),
     `        <li class="nav-group"><details><summary class="nav-more${here}">${icon('more')}<span class="nav-label nav-wide" data-text="Economy">Economy</span><span class="nav-label nav-phone" data-text="More">More</span></summary>`,
     '          <ul>',
+    ...[more[0]].map((p) => `            ${item(p, 'nav-phone')}`),
     ...group.map((p) => `            ${item(p)}`),
-    `            ${item(explained, 'nav-phone')}`,
+    ...more.slice(1).map((p) => `            ${item(p, 'nav-phone')}`),
     '          </ul></details></li>',
-    `        ${item(explained, 'nav-wide')}`,
+    bar(top.at(-1)),
   ].join('\n');
 }
 
@@ -164,6 +176,7 @@ export const GLOSSARY = [
   { id: 'words-jobs', title: 'Jobs', keys: ['jb-unemployment', 'jb-participation', 'jb-vacancies', 'jb-notcounted', 'jb-why'] },
   { id: 'words-productivity', title: 'Productivity', keys: ['pd-output', 'pd-unitcost', 'pd-ppp', 'pd-why', 'pd-slow'] },
   { id: 'words-rates', title: 'Interest rates', keys: ['rt-bond', 'rt-real', 'rt-why', 'rt-spread'] },
+  { id: 'words-links', title: 'What moves together?', keys: ['xl-cause', 'xl-first', 'xl-allow', 'xl-delay', 'xl-changes'] },
   { id: 'words-housing', title: 'Housing', keys: ['hp-index', 'hp-average', 'hp-real', 'hp-nominal', 'hp-wages', 'hp-cpi', 'hp-why-up', 'hp-money', 'hp-cpi-why', 'hl-growth', 'hl-cash', 'hl-policy', 'hl-homeloan', 'hl-rates-why', 'hl-rates-whynot', 'hl-rates-reverse', 'hl-inflation-why', 'hl-inflation-whynot', 'hl-inflation-reverse', 'hl-money-why', 'hl-money-whynot', 'hl-money-reverse', 'hl-debt-why', 'hl-debt-whynot', 'hl-debt-reverse', 'hl-spending', 'hl-govdebt', 'hl-spending-why', 'hl-spending-whynot', 'hl-spending-reverse', 'hl-delay', 'hl-changes', 'hl-research'] },
 ];
 

@@ -158,5 +158,6 @@ Also not verifiable on 25 Dec 2026 because the ABS website was down:
 - The ABS's own explanation of why buying an existing home is not in the CPI, to link from the "Why aren't house prices fully counted in inflation?" explainer (it links to the ABS price indexes page for now).
 - Official ABS definitions for the wages index, consumer prices and average home price explainers (shown as "Not available" until added).
 - Whether to use the ABS Wage Price Index level directly instead of linking the RBA's quarterly changes (the linked index matches the official yearly changes to within 0.2 percentage points).
+- Official definitions for three explainers on the Jobs and Productivity pages (shown as "Not available" until added): job vacancies (ABS, site down on 30 Dec 2026), unit labour costs and purchasing power parities (OECD, which blocks automated reading).
 - The exact citation text the BIS Data Portal shows when exporting the selected property prices.
 

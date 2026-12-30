@@ -6,6 +6,7 @@ import { setupFederal, startClock, tick, sourceLink, unavailable } from './feder
 import { setupPersonal, setupShare } from './extras.js';
 import { analyse, DEFAULT_COUNTRY } from './money-prices.js';
 import { debtFinding, worldFinding, pricesFinding } from './home.js';
+import { unemploymentFinding, productivityFinding, cashRateFinding } from './economy.js';
 import { audWords, dateLabel, pct } from './format.js';
 
 const $ = (id) => document.getElementById(id);
@@ -71,6 +72,17 @@ async function main() {
   setFinding('find-world', world);
   const au = prices?.countries?.[DEFAULT_COUNTRY];
   if (au?.status === 'ok') setFinding('find-prices', pricesFinding(analyse(au)));
+
+  // These two files are only for the last three cards, so they load after everything above.
+  loadData(['economy', 'house-links']).then((e) => {
+    const A = e.economy?.australia;
+    if (A) {
+      setFinding('find-jobs', unemploymentFinding(A.unemployment.monthly));
+      setFinding('find-productivity', productivityFinding(A.productivity));
+    }
+    const L = e['house-links']?.australia;
+    if (L) setFinding('find-rates', cashRateFinding(L.today, L.decisions));
+  });
 
   setupShare(federal, () => (clock ? (tick(clock), clock.latest) : {}));
 }

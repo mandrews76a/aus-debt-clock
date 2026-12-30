@@ -40,7 +40,7 @@ export const PAGES = [
     script: 'js/page-world.js',
   },
   {
-    file: 'money.html', key: 'money', nav: 'Money & prices', navShort: 'Money', href: 'money.html', icon: 'money',
+    file: 'money.html', key: 'money', nav: 'Money & prices', href: 'money.html', icon: 'money', group: true,
     title: 'Money and prices: is more money pushing up prices? | The Public Purse',
     description: 'How much money there is in Australia and other countries, how fast it is growing, and whether faster money growth has gone with higher inflation.',
     ogTitle: 'Is more money pushing up prices?',
@@ -54,6 +54,30 @@ export const PAGES = [
     ogTitle: 'Have house prices outrun everything else?',
     ogImage: 'og-housing.png', ogAlt: 'The Public Purse: have house prices outrun everything else?',
     script: 'js/page-housing.js',
+  },
+  {
+    file: 'jobs.html', key: 'jobs', nav: 'Jobs', href: 'jobs.html', icon: 'jobs', group: true,
+    title: 'Jobs: how many people are out of work? | The Public Purse',
+    description: 'Australia\'s unemployment rate each month since 1978, unemployed people for every job vacancy, who is in the workforce, and how Australia compares with other countries.',
+    ogTitle: 'How many people are out of work?',
+    ogImage: 'og-jobs.png', ogAlt: 'The Public Purse: how many people are out of work?',
+    script: 'js/page-jobs.js',
+  },
+  {
+    file: 'productivity.html', key: 'productivity', nav: 'Productivity', href: 'productivity.html', icon: 'productivity', group: true,
+    title: 'Productivity: are we producing more for each hour worked? | The Public Purse',
+    description: 'How fast output per hour worked has grown in Australia, whether pay has kept up, and how Australia compares with other countries.',
+    ogTitle: 'Are we producing more for each hour worked?',
+    ogImage: 'og-productivity.png', ogAlt: 'The Public Purse: are we producing more for each hour worked?',
+    script: 'js/page-productivity.js',
+  },
+  {
+    file: 'rates.html', key: 'rates', nav: 'Interest rates', href: 'rates.html', icon: 'rates', group: true,
+    title: 'Interest rates: what\'s happening to them? | The Public Purse',
+    description: 'The cash rate, home loan rate and government bond yields in Australia, what is left after inflation, and how Australia\'s rates compare with other countries.',
+    ogTitle: 'What\'s happening to interest rates?',
+    ogImage: 'og-rates.png', ogAlt: 'The Public Purse: what\'s happening to interest rates?',
+    script: 'js/page-rates.js',
   },
   {
     file: 'explained.html', key: 'explained', nav: 'Explained', href: 'explained.html', icon: 'explained',
@@ -72,22 +96,36 @@ const ICONS = {
   world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
   money: '<ellipse cx="10" cy="6.5" rx="6.5" ry="3"/><path d="M3.5 6.5v4.5c0 1.7 2.9 3 6.5 3s6.5-1.3 6.5-3V6.5"/><path d="M3.5 11v4.5c0 1.7 2.9 3 6.5 3 1 0 2-.1 2.8-.3"/><circle cx="17" cy="16.5" r="4.5"/>',
   housing: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  jobs: '<rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5v2"/><path d="M3 12.5h18"/>',
+  productivity: '<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>',
+  rates: '<path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   explained: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/>',
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
+/**
+ * The menu. Wide screens: Home, Debt, World, Housing, an "Economy" list, Explained. Phones have room
+ * for five tabs, so the same list is called "More" there and also holds Explained. The list is a
+ * <details>, so it opens without JavaScript; js/menu.js only adds closing it from outside.
+ */
 export function navHtml(current) {
-  return PAGES.map((p) => {
-    const cur = p.key === current ? ' aria-current="page"' : '';
-    // On phones the label is shortened to fit; the accessible name stays in full.
-    const label = p.navShort
-      ? `<span class="nav-label" aria-hidden="true"><span class="nav-full" data-text="${esc(p.nav)}">${esc(p.nav)}</span><span class="nav-short" data-text="${esc(p.navShort)}">${esc(p.navShort)}</span></span>`
-      : `<span class="nav-label" data-text="${esc(p.nav)}">${esc(p.nav)}</span>`;
-    const name = p.navShort ? ` aria-label="${esc(p.nav)}"` : '';
-    return `        <li><a href="${p.href}"${cur}${name}><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[p.icon]}</svg>${label}</a></li>`;
-  }).join('\n');
+  const icon = (k) => `<svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+  const item = (p, cls = '') => `<li${cls ? ` class="${cls}"` : ''}><a href="${p.href}"${p.key === current ? ' aria-current="page"' : ''}>${icon(p.icon)}<span class="nav-label" data-text="${esc(p.nav)}">${esc(p.nav)}</span></a></li>`;
+  const explained = PAGES.find((p) => p.key === 'explained');
+  const group = PAGES.filter((p) => p.group);
+  const here = (group.some((p) => p.key === current) ? ' is-here' : '') + (current === 'explained' ? ' is-here-phone' : '');
+  return [
+    ...PAGES.filter((p) => !p.group && p !== explained).map((p) => `        ${item(p)}`),
+    `        <li class="nav-group"><details><summary class="nav-more${here}">${icon('more')}<span class="nav-label nav-wide" data-text="Economy">Economy</span><span class="nav-label nav-phone" data-text="More">More</span></summary>`,
+    '          <ul>',
+    ...group.map((p) => `            ${item(p)}`),
+    `            ${item(explained, 'nav-phone')}`,
+    '          </ul></details></li>',
+    `        ${item(explained, 'nav-wide')}`,
+  ].join('\n');
 }
 
 export function headHtml(p) {
@@ -113,6 +151,7 @@ export function headHtml(p) {
     `<link rel="stylesheet" href="fonts/jetbrains-mono.css">`,
     `<link rel="stylesheet" href="css/site.css">`,
     `<script type="module" src="${p.script}"></script>`,
+    `<script type="module" src="js/menu.js"></script>`,
   ].map((l) => `  ${l}`).join('\n');
 }
 
@@ -122,6 +161,9 @@ export const GLOSSARY = [
   { id: 'words-money', title: 'Money supply in Australia', keys: ['au-currency', 'au-base', 'au-m1', 'au-m3', 'au-broad'] },
   { id: 'words-money-world', title: 'Money in other countries', keys: ['m2', 'm3', 'us-m2', 'ea-m3', 'gb-m4ex', 'jp-m3', 'cn-m2', 'ca-m2pp', 'nz-broad'] },
   { id: 'words-prices', title: 'Money and prices', keys: ['mp-inflation', 'mp-correlation', 'mp-why-up', 'mp-why-not', 'mp-delay', 'mp-pandemic', 'mp-research'] },
+  { id: 'words-jobs', title: 'Jobs', keys: ['jb-unemployment', 'jb-participation', 'jb-vacancies', 'jb-notcounted', 'jb-why'] },
+  { id: 'words-productivity', title: 'Productivity', keys: ['pd-output', 'pd-unitcost', 'pd-ppp', 'pd-why', 'pd-slow'] },
+  { id: 'words-rates', title: 'Interest rates', keys: ['rt-bond', 'rt-real', 'rt-why', 'rt-spread'] },
   { id: 'words-housing', title: 'Housing', keys: ['hp-index', 'hp-average', 'hp-real', 'hp-nominal', 'hp-wages', 'hp-cpi', 'hp-why-up', 'hp-money', 'hp-cpi-why', 'hl-growth', 'hl-cash', 'hl-policy', 'hl-homeloan', 'hl-rates-why', 'hl-rates-whynot', 'hl-rates-reverse', 'hl-inflation-why', 'hl-inflation-whynot', 'hl-inflation-reverse', 'hl-money-why', 'hl-money-whynot', 'hl-money-reverse', 'hl-debt-why', 'hl-debt-whynot', 'hl-debt-reverse', 'hl-spending', 'hl-govdebt', 'hl-spending-why', 'hl-spending-whynot', 'hl-spending-reverse', 'hl-delay', 'hl-changes', 'hl-research'] },
 ];
 

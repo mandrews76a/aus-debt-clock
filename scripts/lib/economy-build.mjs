@@ -108,6 +108,7 @@ export const CHECKS = {
   growth: { kind: 'level', min: -15, max: 25, maxMove: 18, maxRevision: 3 }, // labour costs jumped 13.6 points in 2021-Q2, a year after JobKeeper began
   bond10: { kind: 'level', min: -2, max: 40, maxMove: 15, maxRevision: 0.5, from: '2001-Q1' }, // Russia's yields were 50 to 85% until early 2000
   productivity: { kind: 'index', min: 10, max: 400, maxMovePct: 30 },
+  count: { kind: 'index', min: 1, max: 10000, maxMovePct: 60 },
   realGdp: { kind: 'index', min: 1, max: 1e8, maxMovePct: 15 },
 };
 

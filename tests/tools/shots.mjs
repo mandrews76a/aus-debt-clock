@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { serve } from '../../scripts/serve.mjs';
 const out = process.argv[2] || 'screenshots';
-const pages = process.argv.slice(3).length ? process.argv.slice(3) : ['index.html', 'debt.html', 'world.html', 'money.html', 'explained.html'];
+const pages = process.argv.slice(3).length ? process.argv.slice(3) : ['index.html', 'debt.html', 'world.html', 'money.html', 'housing.html', 'jobs.html', 'productivity.html', 'rates.html', 'explained.html'];
 fs.mkdirSync(out, { recursive: true });
 const server = await serve(8768);
 const b = await chromium.launch();

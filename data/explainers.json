@@ -684,6 +684,182 @@
         "Payments such as unemployment benefits rise by themselves when people lose their jobs.",
         "A housing boom lifts incomes and the economy, so the same spending becomes a smaller share of it."
       ]
+    },
+    "jb-unemployment": {
+      "title": "Unemployment rate",
+      "short": "The share of the workforce that has no job and is looking for one.",
+      "what": "Out of every 100 people who are working or looking for work, how many have no job.",
+      "contains": "People aged 15 and over with no paid work who are actively looking and ready to start. One hour of paid work a week counts as employed.",
+      "goodFor": "Seeing how hard it is to find a job, and comparing countries.",
+      "notTell": "Who wants more hours, or who has stopped looking.",
+      "risesFalls": "It rises when people lose jobs or more people start looking. It falls when they find work or stop looking.",
+      "official": {
+        "text": "The unemployment rate is the percentage of people in the labour force who are unemployed.",
+        "source": "RBA, Unemployment: Its Measurement and Types",
+        "url": "https://www.rba.gov.au/education/resources/explainers/unemployment-its-measurement-and-types.html"
+      }
+    },
+    "jb-participation": {
+      "title": "Participation rate",
+      "short": "The share of people aged 15 and over who are working or looking for work.",
+      "what": "How many people are in the workforce, compared with everyone aged 15 and over.",
+      "contains": "Employed and unemployed people together. Students, carers and retired people are outside it unless they work or look for work.",
+      "goodFor": "Showing whether unemployment changed because of jobs, or because people joined or left the workforce.",
+      "notTell": "How many hours people work, or what they earn.",
+      "risesFalls": "It rises when more people work or look for work. It falls when more people retire, study or stop looking.",
+      "official": {
+        "text": "the percentage of people in the working-age population that are in the labour force",
+        "source": "RBA, Unemployment: Its Measurement and Types",
+        "url": "https://www.rba.gov.au/education/resources/explainers/unemployment-its-measurement-and-types.html"
+      }
+    },
+    "jb-vacancies": {
+      "title": "Unemployed people for every vacancy",
+      "short": "How many unemployed people there are for each job that employers are trying to fill.",
+      "what": "The number of unemployed people divided by the number of job vacancies. This site does the division; both counts are official.",
+      "contains": "Vacancies that are open now and that employers are actively trying to fill, counted once a quarter.",
+      "goodFor": "Seeing how much competition there is for each job.",
+      "notTell": "Whether the vacancies suit the people looking, by skill or place.",
+      "risesFalls": "It rises when jobs dry up or more people look for work. It falls when employers need more staff."
+    },
+    "jb-notcounted": {
+      "title": "Who isn't counted as unemployed?",
+      "short": "People with a little work who want more, and people who have stopped looking.",
+      "body": [
+        "Someone who works one hour a week counts as employed, even if they want full-time work. The ABS counts people like this separately, as underemployed.",
+        "Someone who wants a job but isn't looking for one counts as outside the workforce, not unemployed.",
+        "So the unemployment rate shows only part of the spare capacity in the job market."
+      ],
+      "link": {
+        "text": "RBA, Unemployment: Its Measurement and Types",
+        "url": "https://www.rba.gov.au/education/resources/explainers/unemployment-its-measurement-and-types.html"
+      }
+    },
+    "jb-why": {
+      "title": "What moves unemployment?",
+      "short": "Spending in the economy, changes in industries, and people moving between jobs.",
+      "body": [
+        "The RBA describes three main types, which can overlap.",
+        "Cyclical: spending slows, so businesses hire less or cut jobs.",
+        "Structural: the jobs available don't match the skills or location of people looking.",
+        "Frictional: people are between jobs, or have just started looking. Some of this exists even in a strong economy."
+      ],
+      "link": {
+        "text": "RBA, Unemployment: Its Measurement and Types",
+        "url": "https://www.rba.gov.au/education/resources/explainers/unemployment-its-measurement-and-types.html"
+      }
+    },
+    "pd-output": {
+      "title": "Output per hour worked",
+      "short": "How much the economy produces, on average, for each hour people work.",
+      "what": "The value of goods and services produced, divided by the hours worked to produce them. Also called labour productivity.",
+      "contains": "The Australian chart covers industries other than farming, with inflation removed, as an index.",
+      "goodFor": "Showing whether living standards can rise without people working longer.",
+      "notTell": "Why it changed, or who benefits. Output in health, education and government is hard to measure.",
+      "risesFalls": "It rises with better skills, equipment and methods. It can also move when the mix of industries or workers changes.",
+      "official": {
+        "text": "Labour productivity is defined as output per worker or per hour worked.",
+        "source": "RBA, Productivity",
+        "url": "https://www.rba.gov.au/education/resources/explainers/productivity.html"
+      }
+    },
+    "pd-unitcost": {
+      "title": "Labour cost of each unit of output",
+      "short": "What employers pay in wages for each unit of goods and services produced.",
+      "what": "Pay per hour compared with output per hour. Also called unit labour costs.",
+      "contains": "Wages and other pay, outside farming, before inflation.",
+      "goodFor": "Seeing whether pay is growing faster than output, which can add to business costs.",
+      "notTell": "Whether prices will follow. Businesses can also absorb higher costs in their profits.",
+      "risesFalls": "It rises when pay grows faster than output per hour. It falls when output per hour grows faster than pay."
+    },
+    "pd-ppp": {
+      "title": "US dollars adjusted for prices",
+      "short": "A way to compare countries fairly when a dollar buys more in some than in others.",
+      "what": "Figures are converted with purchasing power parities: rates that make the same basket of goods and services cost the same everywhere.",
+      "contains": "The whole economy, divided by all hours worked, for one year.",
+      "goodFor": "Comparing how much is produced per hour in different countries.",
+      "notTell": "Small differences between countries: price and hours figures are estimates.",
+      "risesFalls": "It rises when output per hour rises, and also when prices rise, so use the growth view for changes over time."
+    },
+    "pd-why": {
+      "title": "Why does productivity matter?",
+      "short": "Over time, it is a main source of higher pay and living standards.",
+      "body": [
+        "If each hour of work produces more, businesses can pay more without raising prices, and people can earn more without working longer.",
+        "The link is not automatic. In any year, the gains can go to pay, profits or lower prices.",
+        "Productivity also jumps around from year to year, so economists usually look at long periods."
+      ],
+      "link": {
+        "text": "RBA, Productivity",
+        "url": "https://www.rba.gov.au/education/resources/explainers/productivity.html"
+      }
+    },
+    "pd-slow": {
+      "title": "Why does productivity growth change?",
+      "short": "Skills, technology, investment, competition and the mix of industries all play a part.",
+      "body": [
+        "The RBA lists workers' skills, new technology, management and the equipment people use.",
+        "The mix of jobs matters too. When hours grow fastest in services that produce less measured output per hour, the average falls even if no industry got worse.",
+        "Measurement is hard, especially for health, education and government services. Economists disagree about how much each factor matters."
+      ],
+      "link": {
+        "text": "RBA, Productivity",
+        "url": "https://www.rba.gov.au/education/resources/explainers/productivity.html"
+      }
+    },
+    "rt-bond": {
+      "title": "Government bond yield",
+      "short": "The yearly return investors expect from lending to the government for about 10 years.",
+      "what": "The interest rate the government would pay to borrow for about 10 years today.",
+      "contains": "Bonds bought and sold by investors, so the yield changes every day. This site shows the average for each quarter.",
+      "goodFor": "Seeing the cost of new government borrowing. Fixed home loan rates often move with bond yields.",
+      "notTell": "What the government pays on debt it already has.",
+      "risesFalls": "It rises when investors expect higher inflation or interest rates, or see more risk. It falls when they expect the opposite.",
+      "official": {
+        "text": "A bond's yield is the return an investor expects to receive each year over its term to maturity.",
+        "source": "RBA, Bonds and the Yield Curve",
+        "url": "https://www.rba.gov.au/education/resources/explainers/bonds-and-the-yield-curve.html"
+      }
+    },
+    "rt-real": {
+      "title": "Cash rate after inflation",
+      "short": "The cash rate minus how much prices rose over the past year.",
+      "what": "What is left of the interest rate once rising prices are taken into account. Also called the real cash rate.",
+      "contains": "The average cash rate for the quarter, minus consumer price inflation over the year to that quarter.",
+      "goodFor": "Seeing whether interest is keeping up with prices.",
+      "notTell": "What borrowers and lenders expect. They care about future inflation, which nobody knows.",
+      "risesFalls": "It rises when the cash rate rises or inflation falls. It falls when inflation picks up faster than the cash rate.",
+      "official": {
+        "text": "The real interest rate refers to the cost of borrowing money (i.e. the nominal interest rate) net of inflation.",
+        "source": "RBA, Glossary",
+        "url": "https://www.rba.gov.au/glossary/"
+      }
+    },
+    "rt-why": {
+      "title": "Why does the Reserve Bank change the cash rate?",
+      "short": "To keep inflation low and stable, and to support full employment.",
+      "body": [
+        "When spending grows faster than the economy can supply, prices tend to rise faster. A higher cash rate makes borrowing dearer and saving more rewarding, which slows spending.",
+        "When spending is weak, a lower cash rate works the other way.",
+        "The effect takes time. Some estimates suggest one to two years for the full effect, and the RBA says this is very uncertain."
+      ],
+      "link": {
+        "text": "RBA, The Transmission of Monetary Policy",
+        "url": "https://www.rba.gov.au/education/resources/explainers/the-transmission-of-monetary-policy.html"
+      }
+    },
+    "rt-spread": {
+      "title": "Why don't home loan rates match the cash rate?",
+      "short": "Banks also have other costs, risks and profit margins.",
+      "body": [
+        "The cash rate is what banks charge each other for overnight loans. It strongly influences other rates but doesn't set them.",
+        "Banks also pay for deposits and longer-term borrowing, allow for loans that aren't repaid, and earn a profit. Competition matters too, so the gap changes over time.",
+        "The line here is the rate banks advertise. Many borrowers pay less."
+      ],
+      "link": {
+        "text": "RBA, The Transmission of Monetary Policy",
+        "url": "https://www.rba.gov.au/education/resources/explainers/the-transmission-of-monetary-policy.html"
+      }
     }
   }
 }

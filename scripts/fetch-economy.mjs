@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { makeGetter } from './lib/download.mjs';
 import { parseRba, addQuarters } from './lib/money-build.mjs';
 import { rbaQuarters } from './lib/housing-build.mjs';
+import { GROUPS } from './lib/imf-build.mjs';
 import { monthlyToQuarterly, toSeries, quarterOf } from './lib/house-links-build.mjs';
 import {
   parseOecd, byArea, quarterlySeries, yearlySeries, monthlySeries, onceAQuarter, lastQuarter,
@@ -76,7 +77,7 @@ const SOURCES = {
 };
 
 const RBA_SERIES = {
-  h5: { GLFSURSA: ['Unemployment rate', 'Per cent'], GLFSPRSA: ['Participation rate', 'Per cent'], GLFOSVTLF: ['Vacancies to labour force ratio', 'Per cent'] },
+  h5: { GLFSURSA: ['Unemployment rate', 'Per cent'], GLFSPRSA: ['Participation rate', 'Per cent'], GLFOSVTLF: ['Vacancies to labour force ratio', 'Per cent'], GLFOSVT: ['Job vacancies', "'000"], GLFSUPSA: ['Unemployment', "'000"] },
   h4: { GNFPROSQI: ['Non-farm labour productivity per hour', 'Index'], GNFULCYP: ['Year-ended non-farm unit labour costs growth', 'Per cent'], GNFAEYP: ['Year-ended non-farm average earnings per hour growth', 'Per cent'], GWPIYP: ['Year-ended wage growth', 'Per cent'] },
   h1: { GGDPCVGDP: ['Real GDP', '$ million'] },
 };
@@ -97,6 +98,8 @@ async function buildJobs() {
     unemployment: { name: 'Unemployment rate', series: 'RBA H5 GLFSURSA (ABS Labour Force)', units: 'Per cent of the labour force', method: 'Seasonally adjusted. Quarterly figures are the average of the three months.', monthly: monthlySeries(data.GLFSURSA), ...q('GLFSURSA') },
     participation: { name: 'Participation rate', series: 'RBA H5 GLFSPRSA (ABS Labour Force)', units: 'Per cent of people aged 15 and over', method: 'Seasonally adjusted. Quarterly figures are the average of the three months.', monthly: monthlySeries(data.GLFSPRSA), ...q('GLFSPRSA') },
     vacancies: { name: 'Job vacancies compared with the labour force', series: 'RBA H5 GLFOSVTLF (ABS Job Vacancies and Labour Force)', units: 'Per cent of the labour force', method: 'Collected once a quarter, in February, May, August and November. The ABS did not run the survey from late 2008 to mid 2009, so those quarters are blank.', ...toSeries(onceAQuarter(data.GLFOSVTLF)) },
+    vacancyCount: { name: 'Job vacancies', series: 'RBA H5 GLFOSVT (ABS Job Vacancies)', units: 'Thousands', method: 'Collected once a quarter, in February, May, August and November. Blank from late 2008 to mid 2009, when the ABS did not run the survey.', ...toSeries(onceAQuarter(data.GLFOSVT)) },
+    unemployedCount: { name: 'Unemployed people', series: 'RBA H5 GLFSUPSA (ABS Labour Force)', units: 'Thousands', method: 'Seasonally adjusted. Average of the three months.', ...q('GLFSUPSA') },
   };
 }
 
@@ -170,7 +173,7 @@ async function main() {
     }
   }
 
-  const KINDS = { unemployment: 'unemployment', participation: 'participation', vacancies: 'vacancies', productivity: 'productivity', labourCosts: 'growth', earnings: 'growth', wages: 'growth', realGdp: 'realGdp' };
+  const KINDS = { unemployment: 'unemployment', participation: 'participation', vacancies: 'vacancies', vacancyCount: 'count', unemployedCount: 'count', productivity: 'productivity', labourCosts: 'growth', earnings: 'growth', wages: 'growth', realGdp: 'realGdp' };
   const fresh = { ...jobs, ...prod, ...gdp };
   const australia = {};
   for (const [k, kind] of Object.entries(KINDS)) {
@@ -202,12 +205,21 @@ async function main() {
     }
   }
 
+  // Names and group members, for the country picker. Members are the World page's own lists.
+  const imf = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/imf.json'), 'utf8'));
+  const names = Object.fromEntries(Object.values(imf.entities).filter((e) => e.iso2).map((e) => [e.iso2, e.name]));
+  const codes = [...new Set(Object.values(measures).flatMap((m) => Object.keys(m.countries)))].sort();
+  const groups = {};
+  for (const [id, key, label] of [['MAE', 'G7', 'G7'], ['G20', 'G20', 'G20'], ['EU', 'EU', 'EU']]) groups[key] = { label, members: GROUPS[id].members.map((c) => iso[c]).sort() };
+  const countries = Object.fromEntries([...new Set([...codes, ...Object.values(groups).flatMap((g) => g.members)])].sort().map((c) => [c, { name: c === 'XM' ? 'Euro area' : names[c] }]));
+
   const next = {
     schemaVersion: 1,
     generatedAt: today,
     note: 'Quarterly series: { first, values } with one value per quarter from "first" (null = gap); breaks = quarters where the source marks a new way of measuring; ended = last quarter of a series that has stopped. unemployment: % of the labour force. productivity: GDP per person employed, index. gdpGrowth: real GDP, % change over the year. bond10: long-term (about 10 years) government bond yield, %. perHour: GDP per hour worked in US dollars at purchasing power parity, yearly; current = that year\'s prices, for comparing countries in one year; constant = inflation removed, for changes over time.',
     australia,
     measures,
+    areas: { countries, groups },
     sources: SOURCES,
   };
   if (prev) {

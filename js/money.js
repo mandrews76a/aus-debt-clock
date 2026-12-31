@@ -243,7 +243,7 @@ export function moneyFigureRows(money) {
   const fx = money?.fx;
   if (fx) {
     const last = Object.keys(fx.rates).sort().at(-1);
-    for (const [cur, id] of Object.entries(fx.series)) rows.push({ label: `Exchange rate: A$1 in ${cur}`, value: fx.rates[last]?.[cur] ?? null, month: last, seasonal: 'Not adjusted', units: fx.note, series: id, source: 'RBA Table F11.1', url: fx.sourceUrl, retrieved: fx.retrieved });
+    for (const [cur, id] of Object.entries(fx.series)) rows.push({ label: `Exchange rate: A$1 in ${cur}`, value: fx.rates[last]?.[cur] ?? null, month: last, seasonal: 'Not adjusted', units: fx.note, series: id, source: 'BIS US dollar exchange rates', url: fx.sourceUrl, retrieved: fx.retrieved });
   }
   return rows;
 }

@@ -137,7 +137,7 @@ export function initMoney({ money, imf, pop, explainers, data }) {
     const notes = rows.filter((r) => r.why || r.stale).map((r) => `${r.name}: ${r.stale ? 'the latest update failed, so the last good figures are shown. ' : ''}${r.why || ''}`);
     if (m === 'growth') notes.push('Growth is measured in each country\'s own currency, so exchange rates do not affect it. "Official rate" means the growth rate the central bank publishes; the euro area\'s allows for reclassifications. "Calculated from totals" means the change in the published totals over 12 months.');
     if (m === 'pctGdp') notes.push('The money total at the end of the month divided by nominal GDP over the latest four quarters.');
-    if (m === 'perPerson') notes.push('The money total divided by population (IMF estimates for other countries; ABS-based estimate for Australia), converted to Australian dollars at the RBA exchange rate on the last trading day of the month.');
+    if (m === 'perPerson') notes.push('The money total divided by population (IMF estimates for other countries; ABS-based estimate for Australia), converted to Australian dollars at the end-of-month exchange rate from the Bank for International Settlements (BIS).');
     $('mc-notes').replaceChildren(...notes.map((t) => el('li', { textContent: t })));
 
     const area = $('mc-group');
@@ -199,7 +199,7 @@ export function initMoney({ money, imf, pop, explainers, data }) {
   $('money-source').replaceChildren(
     `${au.attribution}. Australia: ${au.source}. Other countries: each central bank's own figures, listed on the `,
     el('a', { href: 'explained.html#sources-money', textContent: 'Sources and method' }),
-    '. GDP: official national statistics. Exchange rates: RBA Table F11.1. Population: IMF World Economic Outlook and ABS.',
+    '. GDP: official national statistics. Exchange rates: Bank for International Settlements (BIS). Population: IMF World Economic Outlook and ABS.',
   );
 
   renderAu();

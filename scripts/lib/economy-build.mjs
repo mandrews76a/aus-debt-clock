@@ -206,7 +206,7 @@ export function parseBisFlat(buf, dataset, want) {
     }
     const f = line.split(',', at.OBS_VALUE + 1);
     const code = (c) => f[at[c]]?.split(':')[0];
-    if (!Object.entries(want).every(([c, v]) => code(c) === v)) continue;
+    if (!Object.entries(want).every(([c, v]) => (Array.isArray(v) ? v.includes(code(c)) : code(c) === v))) continue;
     if (!f[at.STRUCTURE_ID].includes(dataset) || f.some((x) => x.includes('"'))) throw new Error(`BIS ${dataset}: unexpected row "${line.slice(0, 80)}"`);
     const raw = f[at.OBS_VALUE];
     if (!f[at.TIME_PERIOD] || raw === '' || raw === 'NaN') continue;

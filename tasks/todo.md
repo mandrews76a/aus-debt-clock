@@ -264,3 +264,8 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 - [x] Home building and population (`building.html`; migration waits for the ABS site)
 - [x] Business investment (`business.html`)
 - [x] Inequality and energy prices (Households page), business insolvencies (`business.html`): all from the OECD
+
+## Exchange rates from the BIS (31 Dec 2026)
+- [x] World and Money & prices: per-person amounts converted at BIS rates, not RBA Table F11.1 (WM/Reuters)
+- [x] `scripts/fetch-fx.mjs` for the World page rate; the monthly update uses month-end rates
+- [x] Review: 182 rates rechecked independently; no other figure changed

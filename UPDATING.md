@@ -29,7 +29,7 @@ Each figure needs: `value`, `unit`, `asAt` (and `asAtTime` with an explicit `+10
 | China | M2 | Not available: the PBoC's English Money Supply table stops at October 2025 | – |
 | New Zealand | Broad money | Not available: the RBNZ website blocks automated downloads | – |
 
-Exchange rates for "per person in AUD" come from RBA Table F11.1 (last trading day of each month). Population comes from the IMF data (`population` series in `data/imf.json`) and, for Australia, `data/population.json`.
+Exchange rates for "per person in AUD" come from the BIS (end of each month; `scripts/lib/fx-build.mjs`). The BIS gives each currency for one US dollar, so one is divided by the other. **Do not go back to RBA Table F11.1:** its rates come from WM/Reuters (see "Trade and the dollar"). Population comes from the IMF data (`population` series in `data/imf.json`) and, for Australia, `data/population.json`.
 
 To add China, New Zealand or Canada's GDP later, add a builder in `scripts/fetch-money.mjs`, check the units against the source, and remove the entry from `UNAVAILABLE` (or the `gdpUnavailable` note).
 
@@ -122,7 +122,7 @@ Credit: "Sources: National sources; BIS long consumer prices database, www.bis.o
 ## Trade and the dollar (`data/trade.json`)
 - `node scripts/fetch-trade.mjs`. The Action `.github/workflows/trade-tax-monthly.yml` runs this and the OECD tax and spending update on the 24th of each month.
 - RBA I1 and H1 (ABS figures); BIS US dollar rates and effective exchange rates; OECD current accounts.
-- **Do not use the RBA's US dollar rate here.** It comes from WM/Reuters, and the RBA's copyright page says others' material needs their permission. The BIS publishes its own dataset, which may be reused with credit.
+- **Do not use the RBA's US dollar rate anywhere on the site.** It comes from WM/Reuters, and the RBA's copyright page says others' material needs their permission. The BIS publishes its own dataset, which may be reused with credit.
 - Ireland's current account moved by 74 points in one quarter of 2020 and Serbia's currency index fell by two thirds in early 2001. Both are in the source; the jump limits allow for Ireland, and currency figures start in the June quarter 2001.
 
 ## Building, business, income gaps and energy prices (`data/building.json`, `data/business.json`, `data/living.json`)
@@ -157,7 +157,7 @@ No reliable machine-readable source is available. The AOFM website and the ACT a
 | Population | `data/population.json` → `population` | ABS National, state and territory population (Table 4, 310104.xlsx) | Quarterly (next: 18 Mar 2027) |
 | Taxpayers by state | `data/population.json` → `taxpayers`, `states.*.taxpayers` | ATO Taxation statistics, Individuals Table 2A (taxable individuals by state) on data.gov.au | Yearly (around June) |
 | Gross state product | `data/population.json` → `states.*.gsp` | ABS State Accounts, Table 1 (current prices) | Yearly (November) |
-| AUD/USD rate | `data/fx.json` | RBA statistical table F11.1 (FXRUSD) | When the IMF data updates |
+| AUD/USD rate | `data/fx.json` | BIS daily US dollar rate. Run `node scripts/fetch-fx.mjs` (the BIS is about a week or two behind) | When the IMF data updates |
 | Explainer facts | `data/federal.json` → `facts` | Budget/MYEFO Debt Statement (non-resident holdings, average term, interest % of GDP) | Each Budget and MYEFO |
 | Debt history | `data/history.json` | Budget/MYEFO historical tables (MYEFO Appendix E, Tables E.4 and E.5) | Each Budget and MYEFO |
 | Federal payments as % of GDP (house price links) | `data/federal-payments.json` | Budget, MYEFO or Final Budget Outcome, Appendix E, Table E.1 ('Payments', 'Per cent of GDP'). Save the table's two pages as text (`pdftotext -layout -f <page> -l <page+1> file.pdf table.txt`), then run `node scripts/update-federal-payments.mjs table.txt "MYEFO 2026-27" <pdf url>`. It refuses implausible values and revisions over 1 point | Each Budget, MYEFO and Final Budget Outcome |

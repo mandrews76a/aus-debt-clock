@@ -25,6 +25,8 @@ import {
   alignQuarters, dropBreakDistortions, validatePrices,
 } from './lib/money-build.mjs';
 
+import { XRU_URL, FX_TERMS, FX_SERIES, readRates, ratesPerAud, fxErrors } from './lib/fx-build.mjs';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (name, dflt) => {
@@ -50,7 +52,6 @@ export const URLS = {
   rbaD3: `${RBA}/d3-data.csv`,
   rbaD1: `${RBA}/d1-data.csv`,
   rbaH1: `${RBA}/h1-data.csv`,
-  rbaF11: `${RBA}/f11.1-data.csv`,
   fedH6: FED_H6,
   bea: 'https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt',
   ecbM3: `${ECB}/M.U2.Y.V.M30.X.1.U2.2300.Z01.E?format=csvdata&startPeriod=1998-01`,
@@ -361,20 +362,17 @@ export const GROUPS = {
   EU: { name: 'European Union', members: [...EURO, 'CZ', 'DK', 'HU', 'PL', 'RO', 'SE'] },
 };
 
-async function buildFx(countries) {
-  const f = parseRba(await get('rba-f11.csv', URLS.rbaF11));
-  const IDS = { USD: 'FXRUSD', EUR: 'FXREUR', GBP: 'FXRUKPS', JPY: 'FXRJY', CAD: 'FXRCD', CNY: 'FXRCR', NZD: 'FXRNZD' };
+async function buildFx(countries, prevRates) {
   const months = [...new Set(Object.values(countries).flatMap((c) => c.months || []))].sort();
-  const rates = {};
-  for (const k of months) {
-    rates[k] = {};
-    for (const [cur, id] of Object.entries(IDS)) rates[k][cur] = f.data[id]?.[k] ?? null; // last trading day of the month
-  }
+  const rates = ratesPerAud(readRates(await get('bis-WS_XRU.zip', XRU_URL, { binary: true })), months);
+  const errs = fxErrors(rates, prevRates);
+  if (errs.length) throw new Error(errs.join('; '));
   return {
-    source: 'Reserve Bank of Australia, Table F11.1 Exchange Rates (4 pm Eastern Australian time, last trading day of each month)',
-    sourceUrl: 'https://www.rba.gov.au/statistics/tables/#exchange-rates',
-    series: IDS,
-    note: 'Units of foreign currency per A$1.',
+    source: 'Bank for International Settlements (BIS), US dollar exchange rates (dataset WS_XRU, end of month)',
+    sourceUrl: 'https://data.bis.org/topics/XRU',
+    terms: FX_TERMS,
+    series: FX_SERIES,
+    note: 'Units of foreign currency per A$1, calculated from the BIS rates for one US dollar.',
     retrieved: today,
     rates,
   };
@@ -427,7 +425,7 @@ async function main() {
 
   let fx;
   try {
-    fx = await buildFx(countries);
+    fx = await buildFx(countries, prev?.fx?.rates);
   } catch (e) {
     problems.push(`FX: ${e.message}`);
     fx = prev?.fx ? { ...prev.fx, stale: true } : null;

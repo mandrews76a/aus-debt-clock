@@ -86,7 +86,7 @@ export function renderSources(out, { federal, pop, states, fx, imf, history, spe
     t.append(tb);
     out.append(el('div', { className: 'table-wrap' }, t));
     out.append(el('p', {}, 'Breaks in the data: ', ...money.breaks.flatMap((b, i) => [i ? ' ' : '', `${monthLabel(b.month)}, ${b.label}: ${b.detail} (${b.source}).`])));
-    out.append(el('p', {}, 'Attribution: ', [...new Set(Object.values(money.countries).filter((c) => c.attribution).map((c) => c.attribution))].join('. '), '. Exchange rates: Source: RBA. GDP: ABS (via RBA), US Bureau of Economic Analysis, Eurostat, Office for National Statistics, Cabinet Office of Japan.'));
+    out.append(el('p', {}, 'Attribution: ', [...new Set(Object.values(money.countries).filter((c) => c.attribution).map((c) => c.attribution))].join('. '), '. Exchange rates: Bank for International Settlements (BIS), US dollar exchange rates; national sources. GDP: ABS (via RBA), US Bureau of Economic Analysis, Eurostat, Office for National Statistics, Cabinet Office of Japan.'));
   }
 
   if (prices) {

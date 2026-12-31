@@ -142,7 +142,7 @@ export function initCompare({ imf, fx, federal }) {
     // group notes
     const notes = selected.map((c) => groupNote(imf, measure, year, c)).filter(Boolean);
     const extra = [];
-    if (measure === 'perPerson') extra.push(`Converted from US dollars at A$1 = US$${fx.usdPerAud} (RBA, ${dateLabel(fx.asAt)}). Group figures are total debt divided by total population.`);
+    if (measure === 'perPerson') extra.push(`Converted from US dollars at A$1 = US$${fx.usdPerAud} (BIS, ${dateLabel(fx.asAt)}). Group figures are total debt divided by total population.`);
     if (measure === 'interest') extra.push(`Interest data comes from the IMF Public Finances in Modern History database, which currently ends in ${defaultYear(imf, 'interest')}. Group figures are our calculation.`);
     if (measure === 'balance') extra.push('A negative figure is a deficit (spending more than revenue); a positive figure is a surplus.');
     if (measure === 'net') extra.push('Net debt is gross debt minus financial assets such as cash, deposits and loans owed to the government. The IMF has no net debt figure for some countries.');

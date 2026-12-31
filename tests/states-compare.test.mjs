@@ -69,11 +69,11 @@ test('compare: selection is capped at five and Australia cannot be removed', () 
   assert.deepEqual(toggleSelection(sel, 'AUS').selected, sel);
 });
 
-test('compare: per person converts USD to AUD at the dated RBA rate (hand-worked)', { skip: imf.release !== 'World Economic Outlook (October 2026)' }, () => {
-  // Australia 2026: 52.6% x US$75,172.49 GDP per person = US$39,541 -> / 0.6483 = A$60,992
+test('compare: per person converts USD to AUD at the dated BIS rate (hand-worked)', { skip: imf.release !== 'World Economic Outlook (October 2026)' }, () => {
+  // Australia 2026: 52.6% x US$75,172.49 GDP per person = US$39,541 -> / 0.6482 = A$61,001
   const v = valueAt(imf, fx, 'perPerson', 'AUS', 2026);
   assert.equal(imf.series.perPersonUsd.AUS[imf.years.indexOf(2026)], 39541);
-  assert.ok(Math.abs(v - 39541 / 0.6483) < 0.01);
+  assert.ok(Math.abs(v - 39541 / 0.6482) < 0.01);
 });
 
 test('compare: summary sentence is neutral and generated from the data', { skip: imf.release !== 'World Economic Outlook (October 2026)' }, () => {

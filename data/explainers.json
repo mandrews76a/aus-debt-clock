@@ -1290,6 +1290,186 @@
       "goodFor": "Seeing whether energy is adding more to the cost of living than other things.",
       "notTell": "The size of your bill, which also depends on how much you use and where you live.",
       "risesFalls": "They rise with world oil, gas and coal prices and the cost of power lines. Government rebates can push them down, and they rise again when rebates end."
+    },
+    "li-income": {
+      "title": "Middle income",
+      "short": "The income that half of people have more than and half have less than, after tax.",
+      "what": "The middle (median) household income after tax and benefits, adjusted for household size and for prices in each country.",
+      "contains": "Wages, investments, pensions and benefits, minus tax.",
+      "goodFor": "Comparing what a typical person can buy in different countries. A few very high incomes do not change it.",
+      "notTell": "How incomes are spread, or what people own. Free services such as public health care are not counted.",
+      "risesFalls": "It rises when wages or benefits grow faster than prices, or taxes fall. It falls when prices outpace incomes.",
+      "official": {
+        "text": "Disposable income; Post taxes and transfers; Median",
+        "source": "OECD, Income distribution database",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE"
+      }
+    },
+    "li-wealth": {
+      "title": "Middle wealth",
+      "short": "What the household in the middle owns, minus what it owes.",
+      "what": "The wealth that half of households have more than and half have less than.",
+      "contains": "Homes, savings, shares, superannuation and businesses, minus home loans and other debts.",
+      "goodFor": "Seeing what a typical household has behind it. A few very wealthy households do not change it.",
+      "notTell": "Whether the money is easy to use. Much of it is often tied up in the family home.",
+      "risesFalls": "It rises when home prices, shares or savings grow. It falls when they drop or debts grow faster.",
+      "official": {
+        "text": "Median net wealth; US dollars per household, PPP converted",
+        "source": "OECD, How's Life? well-being database",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HSL%40DF_HSL_CWB&df[ag]=OECD.WISE.WDP"
+      }
+    },
+    "li-housingLeft": {
+      "title": "Share of income left after housing costs",
+      "short": "How much of household income is left once housing is paid for.",
+      "what": "The share of all household income that remains after housing costs.",
+      "contains": "Costs include rent, upkeep, water and energy. Home owners are counted as if they paid rent to themselves.",
+      "goodFor": "Comparing how much housing takes from household budgets in different countries.",
+      "notTell": "What renters or people with home loans have left. It is one figure for all households together.",
+      "risesFalls": "It rises when incomes grow faster than housing costs. It falls when rents and housing bills grow faster.",
+      "official": {
+        "text": "Housing affordability; Percentage of household gross adjusted disposable income",
+        "source": "OECD, How's Life? well-being database",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HSL%40DF_HSL_CWB&df[ag]=OECD.WISE.WDP"
+      }
+    },
+    "li-housingStress": {
+      "title": "High housing costs",
+      "short": "Lower-income people who spend more than 40% of their income on housing.",
+      "what": "The share of the 40% of people with the lowest incomes whose housing takes more than 40% of their income.",
+      "contains": "Rent or home loan costs and other housing bills, compared with income after tax.",
+      "goodFor": "Seeing how many people with lower incomes are under pressure from housing.",
+      "notTell": "How people with higher incomes are doing, or how good the housing is.",
+      "risesFalls": "It rises when rents or interest rates grow faster than lower incomes. It falls when incomes or support catch up.",
+      "official": {
+        "text": "Housing cost overburden; Percentage of population",
+        "source": "OECD, How's Life? well-being database",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HSL%40DF_HSL_CWB&df[ag]=OECD.WISE.WDP"
+      }
+    },
+    "li-food": {
+      "title": "Spending on food",
+      "short": "How much of every dollar households spend goes on food.",
+      "what": "Spending on food and drinks for home, plus meals and drinks out, as a share of all household spending.",
+      "contains": "Groceries, soft drinks, restaurants, cafes and takeaway. Alcohol bought for home is left out.",
+      "goodFor": "Comparing how much of the budget food takes. Richer countries usually spend a smaller share.",
+      "notTell": "Whether food is cheap or healthy. A higher share can also mean people eat out more.",
+      "risesFalls": "It rises when food prices grow faster than other prices. It falls when incomes grow, because people spend more on other things.",
+      "official": {
+        "text": "final consumption expenditure of households broken down by the Classification of Individual Consumption According to Purpose",
+        "source": "OECD, Household spending by purpose",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE5A_T501&df[ag]=OECD.SDD.NAD"
+      }
+    },
+    "li-inequality": {
+      "title": "Income inequality",
+      "short": "One number for how evenly income is shared, from 0 to 100.",
+      "what": "The Gini coefficient. At 0 everyone has the same income. At 100 one person has it all.",
+      "contains": "Household income after tax and benefits, adjusted for household size.",
+      "goodFor": "Comparing how evenly income is shared in different countries.",
+      "notTell": "How high incomes are, or what people own. Two countries can have the same number but share income differently.",
+      "risesFalls": "It rises when higher incomes grow faster than lower ones. It falls when lower incomes grow faster, or taxes and benefits share out more.",
+      "official": {
+        "text": "Gini (disposable income); Post taxes and transfers",
+        "source": "OECD, Income distribution database",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE"
+      }
+    },
+    "li-employment": {
+      "title": "People with a job",
+      "short": "The share of people aged 25 to 54 who have a job.",
+      "what": "People in these ages with a job, divided by everyone in these ages.",
+      "contains": "Full-time, part-time and casual workers, and people who work for themselves.",
+      "goodFor": "Comparing countries fairly. At these ages, most people have finished study and have not retired.",
+      "notTell": "Whether people have enough hours, or are paid well.",
+      "risesFalls": "It rises when jobs grow and more people look for work. It falls when jobs are lost.",
+      "official": {
+        "text": "the number of employed persons as a percentage of the working age population",
+        "source": "OECD, Employment rate",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_EMP_WAP_Q&df[ag]=OECD.SDD.TPS"
+      }
+    },
+    "li-youth": {
+      "title": "Young people not in work or study",
+      "short": "People aged 15 to 24 who do not have a job and are not in education or training.",
+      "what": "The share of people aged 15 to 24 who are not working, studying or training.",
+      "contains": "People looking for work, and people who are not, such as those who are caring for someone or unwell.",
+      "goodFor": "Seeing how many young people may be missing out on skills and experience.",
+      "notTell": "Why they are not working or studying. Some choose a short break.",
+      "risesFalls": "It tends to rise when jobs are scarce. It falls when more young people work or stay in education.",
+      "official": {
+        "text": "Youth not in employment, education or training; Percentage of population aged 15-24 years",
+        "source": "OECD, How's Life? well-being database",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HSL%40DF_HSL_CWB&df[ag]=OECD.WISE.WDP"
+      }
+    },
+    "li-longHours": {
+      "title": "Long working hours",
+      "short": "Employees who usually work 50 hours a week or more.",
+      "what": "The share of employees whose usual week in paid work is 50 hours or longer.",
+      "contains": "Paid work by employees. People who work for themselves are left out.",
+      "goodFor": "Seeing how many people have little time left for other things.",
+      "notTell": "Unpaid work at home, or whether people chose the hours.",
+      "risesFalls": "It can rise when workers are in short supply. It can fall when laws, habits or the kinds of jobs change.",
+      "official": {
+        "text": "Long hours in paid work; Percentage of employees",
+        "source": "OECD, How's Life? well-being database",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HSL%40DF_HSL_CWB&df[ag]=OECD.WISE.WDP"
+      }
+    },
+    "li-lifeExpectancy": {
+      "title": "Life expectancy",
+      "short": "How long a baby born now would live on average if today's death rates stayed the same.",
+      "what": "The average age a newborn would reach if death rates at every age never changed.",
+      "contains": "Deaths at every age, for everyone in the country.",
+      "goodFor": "Comparing overall health between countries and over time.",
+      "notTell": "How long any one person will live, or how many of those years are in good health.",
+      "risesFalls": "It rises when fewer people die young or older people live longer. It fell in many countries during the pandemic.",
+      "official": {
+        "text": "Life expectancy at birth; Years",
+        "source": "OECD, How's Life? well-being database",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HSL%40DF_HSL_CWB&df[ag]=OECD.WISE.WDP"
+      }
+    },
+    "li-deaths": {
+      "title": "Avoidable deaths",
+      "short": "Deaths before age 75 that good prevention or health care could mostly have avoided.",
+      "what": "The number of these deaths for every 100,000 people, adjusted for how old each country's people are.",
+      "contains": "Deaths that could be prevented, such as from smoking or crashes, and deaths that could be treated in time.",
+      "goodFor": "Comparing how well countries prevent and treat illness and injury.",
+      "notTell": "Whether any single death could have been avoided.",
+      "risesFalls": "It falls when fewer people smoke, roads get safer or treatment improves. It rose in many countries during the pandemic.",
+      "official": {
+        "text": "This dataset presents data on preventable, treatable and avoidable (preventable + treatable) causes of mortality.",
+        "source": "OECD, Avoidable mortality",
+        "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HEALTH_STAT%40DF_AM&df[ag]=OECD.ELS.HD"
+      }
+    },
+    "li-score": {
+      "title": "Why is there no overall score?",
+      "short": "Because any score depends on how much weight each measure gets.",
+      "body": [
+        "To add up income, health and working hours, someone has to decide how much each one counts. People reasonably disagree about that.",
+        "A different choice of measures or weights can change which country comes first. So this page shows each measure on its own.",
+        "Even \"better\" is a judgement. For example, a higher share spent on food can mean food is dear, or that people like eating out."
+      ]
+    },
+    "li-old": {
+      "title": "Why are some figures several years old?",
+      "short": "Some come from large surveys that are not run every year.",
+      "body": [
+        "Figures on income, wealth and housing costs come from detailed surveys of households. They take time to run and check.",
+        "This page shows the latest year the OECD has for Australia, and compares other countries in the same year where it can.",
+        "These figures do not show what has happened since then, including the rise in prices and interest rates after 2021."
+      ]
+    },
+    "li-space": {
+      "title": "Why isn't the size of homes included?",
+      "short": "We could not find an official figure for all homes in Australia.",
+      "body": [
+        "Figures for new homes are not a good guide to all homes, because many homes are decades old and differ in size.",
+        "Estimates exist, but this site shows official figures only. The share of income left after housing costs is shown instead."
+      ]
     }
   }
 }

@@ -47,6 +47,7 @@ try {
     'og-trade.png': { page: 'Trade & the dollar', question: 'Are we selling more to the world than we buy?', covers: 'Exports and imports, the Australian dollar, trade prices, the current account, and other countries.' },
     'og-building.png': { page: 'Building & population', question: 'Are homes being built as fast as the population is growing?', covers: 'Homes approved, homes and people, spending on building, and other countries.' },
     'og-business.png': { page: 'Business', question: 'Are businesses investing and staying afloat?', covers: 'Business investment, company insolvencies, and other countries.' },
+    'og-life.png': { page: 'Quality of life', question: 'How does life in Australia compare?', covers: 'Income, wealth, housing costs, work and health in Australia and the G7.' },
     'og-jobs.png': { page: 'Jobs', question: 'How many people are out of work?', covers: 'Unemployment since 1978, unemployed people for every job vacancy, who is in the workforce, and other countries.' },
     'og-productivity.png': { page: 'Productivity', question: 'Are we producing more for each hour worked?', covers: 'How fast output per hour has grown, whether pay has kept up, and how Australia compares with other countries.' },
     'og-rates.png': { page: 'Interest rates', question: "What's happening to interest rates?", covers: 'The cash rate, home loan rate and government bond yields, what is left after inflation, and other countries.' },

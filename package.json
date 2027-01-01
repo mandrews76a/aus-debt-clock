@@ -16,6 +16,7 @@
     "update:building": "node scripts/fetch-building.mjs",
     "update:business": "node scripts/fetch-business.mjs",
     "update:living": "node scripts/fetch-living.mjs",
+    "update:life": "node scripts/fetch-life.mjs",
     "update:households": "node scripts/fetch-households.mjs",
     "serve": "node scripts/serve.mjs"
   },

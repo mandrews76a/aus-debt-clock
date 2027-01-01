@@ -111,7 +111,7 @@ export function renderLineChart(box, opts) {
   }
   labels.sort((a, b) => a.y - b.y);
   for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
-  const maxChars = W < 500 ? 9 : 14;
+  const maxChars = W < 500 ? 10 : 14;
   for (const l of labels) {
     const t = svg('text', { x: l.x + 8, y: l.y + 4, class: 'end-label', style: `fill:${l.col}` });
     t.textContent = l.text.length > maxChars ? l.text.slice(0, maxChars - 1) + '…' : l.text;

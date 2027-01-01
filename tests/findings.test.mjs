@@ -41,9 +41,9 @@ test('states: every measure, with the real data', () => {
   const got = Object.keys(STATE_MEASURES).map((m) => stateFinding(m, stateRows(states, pop, m).rows).text);
   assert.deepEqual(got, [
     'Victoria owes the most of any state or territory',
-    'Northern Territory owes the most per person of any state or territory',
-    'Northern Territory owes the most per taxpayer of any state or territory',
-    'Northern Territory owes the most relative to the size of its economy',
+    'The Northern Territory owes the most per person of any state or territory',
+    'The Northern Territory owes the most per taxpayer of any state or territory',
+    'The Northern Territory owes the most relative to the size of its economy',
   ]);
   assert.equal(stateFinding('total', [{ name: 'X', value: null }]), null);
 });

@@ -94,36 +94,78 @@ test('compare: group members include rank for Australia', () => {
 });
 
 // ---------- phase 4 ----------
-import { personalShare } from '../js/personal.js';
+import { personalShare, incomeTax } from '../js/personal.js';
 const federal = load('federal');
 const history = load('history');
 const spending = load('spending');
 
-test('personal share matches a hand-worked example', () => {
-  // $100,000 / $1,295,674,406,714 national taxable income = 7.7180e-8
-  //   x $29,011m interest           = $2,239.07
-  //   x $584,453m federal net debt  = $45,108.01
-  // NSW: $100,000 / $417,911,448,036 = 2.39285e-7 x $129,348m = $30,951.05
-  const r = personalShare(100000, 'NSW', { federal, states, pop });
-  assert.ok(Math.abs(r.interest - 2239.07) < 0.01, r.interest);
-  assert.ok(Math.abs(r.federalNetDebt - 45108.01) < 0.01, r.federalNetDebt);
-  assert.ok(Math.abs(r.stateNetDebt - 30951.05) < 0.01, r.stateNetDebt);
-  assert.ok(Math.abs(r.totalNetDebt - (r.federalNetDebt + r.stateNetDebt)) < 1e-6);
+const rules = load('personal-tax');
+const { receipts } = load('budget');
+const share = (income, code = 'NSW', more = {}) => personalShare(income, code, { federal, states, pop, rules, receipts, ...more });
+const near = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) < tol, `${a}, expected ${b}`);
+
+test('income tax and Medicare levy match hand-worked figures', { skip: rules.year !== '2026-27' }, () => {
+  assert.equal(incomeTax(18000, rules), 0);
+  // $45,000: 15% of $26,800 = $4,020, less offset ($700 - 5% of $7,500 = $325), plus 2% levy $900
+  near(incomeTax(45000, rules), 4595);
+  // $80,000: $4,020 + 30% of $35,000 = $14,520; no offset left; plus levy $1,600
+  near(incomeTax(80000, rules), 16120);
+  // $200,000: $51,370 + 45% of $10,000 = $55,870; plus levy $4,000
+  near(incomeTax(200000, rules), 59870);
 });
 
-test('personal share: unavailable state debt and bad input are handled', () => {
+test('income tax: every threshold', { skip: rules.year !== '2026-27' }, () => {
+  const noLevy = { ...rules, medicareLevy: { rate: 0, threshold: 0, phaseInRate: 0 } };
+  // Base amounts published for the start of each bracket (the offset has run out by $135,000)
+  near(incomeTax(45000, noLevy) + 325, 4020);
+  near(incomeTax(135000, noLevy), 31020);
+  near(incomeTax(190000, noLevy), 51370);
+  // The offset clears all tax up to $18,200 + $700 / 15% = $22,866
+  assert.equal(incomeTax(22866, rules), 0);
+  assert.ok(incomeTax(22870, rules) > 0);
+  near(incomeTax(37500, noLevy), 19300 * 0.15 - 700);
+  near(incomeTax(66667, noLevy), 4020 + 21667 * 0.3, 0.02);
+  // The levy starts at $28,011 and reaches 2% of income at $35,013.75
+  const levy = (x) => incomeTax(x, rules) - incomeTax(x, noLevy);
+  near(levy(28011), 0);
+  near(levy(30011), 200);
+  near(levy(35014), 700.28);
+  // More income never means less tax
+  for (let x = 0, last = 0; x <= 250000; x += 250) {
+    const t = incomeTax(x, rules);
+    assert.ok(t >= last - 1e-9, `tax falls at $${x}`);
+    last = t;
+  }
+});
+
+test('personal share: $18,000, $45,000, $80,000 and $200,000', { skip: rules.year !== '2026-27' }, () => {
+  // tax / $387,100m x $584,453m net debt and x $29,011m interest
+  const want = { 18000: [0, 0], 45000: [6937.6, 344.37], 80000: [24338.27, 1208.1], 200000: [90393.18, 4486.94] };
+  for (const [income, [debt, interest]] of Object.entries(want)) {
+    const r = share(Number(income));
+    near(r.federalNetDebt, debt, 0.5);
+    near(r.interest, interest, 0.5);
+    near(r.stateNetDebt, 14899.56); // $129,348m / 8,681,330 people, the same at every income
+  }
+  assert.equal(share(18000).tax, 0);
+  assert.equal(share(80000).totalNetDebt, undefined, 'the two shares use different methods and are never added');
+});
+
+test('personal share: missing data, mismatched years and bad input are handled', () => {
   const partial = { ...states, states: states.states.map((s) => (s.code === 'ACT' ? { ...s, netDebt: null } : s)) };
-  const r = personalShare(80000, 'ACT', { federal, states: partial, pop });
+  const r = share(80000, 'ACT', { states: partial });
   assert.equal(r.stateNetDebt, null);
-  assert.equal(r.totalNetDebt, null);
   assert.ok(r.federalNetDebt > 0);
-  assert.ok(personalShare(0, 'NSW', { federal, states, pop }).error);
-  assert.ok(personalShare(NaN, 'NSW', { federal, states, pop }).error);
+  assert.ok(share(0).error);
+  assert.ok(share(NaN).error);
+  assert.ok(share(80000, 'NSW', { rules: { ...rules, year: '2025-26' } }).error, 'tax rules and the national total must be for the same year');
+  assert.ok(share(80000, 'NSW', { receipts: null }).error);
 });
 
-test('state taxable incomes plus overseas add up to the national total', () => {
-  const sum = Object.values(pop.states).reduce((a, s) => a + s.taxableIncome, 0);
-  assert.equal(sum + 4875311895, pop.taxableIncome.value); // overseas residents: ATO Table 2A
+test('the tax file has a source and date, and matches the year of the debt and interest figures', () => {
+  assert.ok(rules.source && rules.sourceUrl && rules.definition && rules.asAt && rules.lastChecked);
+  assert.equal(rules.year, receipts.estimateYear);
+  assert.equal(rules.year, federal.figures.interestAgs.period);
 });
 
 test('history: continuous financial years, estimates flagged, matches MYEFO 2025-26', () => {

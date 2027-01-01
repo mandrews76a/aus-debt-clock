@@ -66,6 +66,7 @@
       <p class="otp-label">On this page</p>
       <ul>
         <li><a href="#balance">Money in and out</a></li>
+        <li><a href="#balances">Two balances</a></li>
         <li><a href="#receipts">Where it comes from</a></li>
         <li><a href="#spending">Where it goes</a></li>
         <li><a href="#tax">Tax over time</a></li>
@@ -86,7 +87,7 @@
       <div class="controls-block">
         <p class="ctl-label" id="bb-starts-label">Years shown</p>
         <div class="seg" role="group" aria-labelledby="bb-starts-label" id="bb-starts"></div>
-        <p class="small-note">Applies to both line charts on this page.</p>
+        <p class="small-note">Applies to every line chart on this page.</p>
       </div>
       <details class="dets">
         <summary>Details and sources</summary>
@@ -96,6 +97,24 @@
         <div class="table-wrap" id="bb-table"></div>
       </details>
       <p class="house-link"><a class="compare-link" href="debt.html">See how much the government owes</a></p>
+    </section>
+
+    <section class="sec housing" id="balances" aria-labelledby="b2-finding">
+      <p class="sec-label">Two ways to measure the balance</p>
+      <h2 class="finding" id="b2-finding">What is the difference between the headline and underlying balance?</h2>
+      <p class="summary" id="b2-finding-detail"></p>
+      <div data-explainer="bg-headline"></div>
+      <h3 class="chart-title">The budget balance, measured two ways, as a share of the economy</h3>
+      <div class="btn-row" role="group" aria-label="Lines shown" id="b2-lines"></div>
+      <div class="chart-box" id="b2-chart"></div>
+      <p class="small-note">Below zero is a deficit. Above zero is a surplus. Dashed lines are official estimates.</p>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p>Federal government only, on a cash basis, for financial years ending 30 June. The headline cash balance is money in minus money out, plus what the government receives from loans and investments it makes for policy purposes, minus what it puts into them. Before 1999-00 the official tables called these "net advances".</p>
+        <p id="b2-source"></p>
+        <h3>The chart as a table</h3>
+        <div class="table-wrap" id="b2-table"></div>
+      </details>
     </section>
 
     <section class="sec housing" id="receipts" aria-labelledby="br-finding">

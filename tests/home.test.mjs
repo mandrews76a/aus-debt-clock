@@ -14,13 +14,23 @@ test('debt finding: every version', () => {
   assert.equal(debtFinding(rows(33.1, 33.6)).kind, 'rise');
   assert.equal(debtFinding(rows(33.1, 32.6)).kind, 'fall');
   assert.match(debtFinding(rows(33.1, 36.2)).detail, /^It was 33.1% in 2025-26, the latest actual year\. .*federal government only\.$/);
+  // A peak before the last year
+  const h = (...v) => debtFinding({ rows: [{ year: '2025-26', estimate: false, grossPctGdp: 33.1 }, ...v.map((grossPctGdp, i) => ({ year: `${2026 + i}-${27 + i}`, estimate: true, grossPctGdp }))] });
+  assert.equal(h(33.2, 35.1, 36.3, 36.2).headline, 'Federal gross debt is forecast to peak at 36.3% of the economy in 2028-29');
+  assert.equal(h(33.2, 35.1, 36.3, 36.2).detail, 'It is then forecast to be 36.2% by 2029-30. It was 33.1% in 2025-26, the latest actual year. Figures are for 30 June each year. Official budget estimates, federal government only.');
+  assert.equal(h(34, 32).kind, 'peak', 'a peak is reported even if debt ends lower');
+  assert.equal(h(33.3, 31).kind, 'fall', 'a small rise first is not a peak');
+  assert.equal(h(35, 36.3, 36.3).headline, 'Federal gross debt is forecast to rise to 36.3% of the economy by 2028-29');
+  assert.equal(h(35, 36.34, 36.31).kind, 'rise', 'years that look the same when rounded are not a peak');
   assert.equal(debtFinding(null), null);
   assert.equal(debtFinding({ rows: [{ year: '2025-26', estimate: false, grossPctGdp: 30 }] }), null);
 });
 
 test('debt finding with the real data', () => {
   const h = JSON.parse(fs.readFileSync('data/history.json', 'utf8'));
-  assert.match(debtFinding(h).headline, /^Federal gross debt is forecast to (rise|fall|stay)/);
+  assert.match(debtFinding(h).headline, /^Federal gross debt is forecast to (rise|fall|stay|peak)/);
+  const top = Math.max(...h.rows.filter((r) => r.estimate).map((r) => r.grossPctGdp));
+  assert.ok(debtFinding(h).headline.includes(`${top}%`), 'the highest forecast year is the one reported');
 });
 
 test('world finding: every version, from the numbers shown', () => {

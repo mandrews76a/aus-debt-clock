@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "label": "Income tax, low income tax offset and Medicare levy for an Australian resident",
+  "year": "2026-27",
+  "asAt": "2026-27 income year",
+  "unit": "AUD",
+  "definition": "For a single resident under pension age with no dependants. Income tax from the rates, minus the low income tax offset (never below zero), plus the Medicare levy. The $1,000 instant deduction is left out because it comes off before taxable income. The Working Australians Tax Offset is left out because it starts in 2027-28.",
+  "brackets": [
+    { "over": 18200, "rate": 0.15 },
+    { "over": 45000, "rate": 0.3 },
+    { "over": 135000, "rate": 0.37 },
+    { "over": 190000, "rate": 0.45 }
+  ],
+  "lowIncomeOffset": {
+    "max": 700,
+    "reductions": [
+      { "over": 37500, "rate": 0.05 },
+      { "over": 45000, "rate": 0.015 }
+    ]
+  },
+  "medicareLevy": {
+    "rate": 0.02,
+    "threshold": 28011,
+    "phaseInRate": 0.1,
+    "note": "The latest threshold, set from 2025-26."
+  },
+  "source": "Australian Government, Budget 2026-27 tax cut calculator (rates, low income tax offset and Medicare levy thresholds)",
+  "sourceUrl": "https://budget.gov.au/content/calculator.htm",
+  "checkedAgainst": {
+    "source": "ASIC Moneysmart, Income tax (2026-27 rates, and the 2% Medicare levy)",
+    "sourceUrl": "https://moneysmart.gov.au/work-and-tax/income-tax"
+  },
+  "levyInTotal": {
+    "note": "The Budget says Medicare levy revenue is included in its totals for income tax withholding, other individuals and refunds. That statement is from 2005-06; no newer one was found.",
+    "source": "Budget 2005-06, Budget Paper No. 1, Statement 5, Appendix B",
+    "sourceUrl": "https://reference-budget.tspace.gov.au/2005-06/bp1/html/bst5-06.htm"
+  },
+  "lastChecked": "2027-01-02"
+}

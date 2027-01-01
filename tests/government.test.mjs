@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { parseReceipts, parseHistory } from '../scripts/lib/budget-build.mjs';
 import { parseBisFlat } from '../scripts/lib/economy-build.mjs';
 import { at, points } from '../js/economy.js';
-import { balanceFinding, taxFinding, receiptRows, receiptFinding, spendingRows, areasFinding } from '../js/budget.js';
+import { balanceFinding, twoBalancesFinding, taxFinding, receiptRows, receiptFinding, spendingRows, areasFinding } from '../js/budget.js';
 import { tradeFinding, termsFinding, dollarFinding, currentAccountFinding, totalChange } from '../js/trade.js';
 
 const load = (f) => JSON.parse(fs.readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
@@ -19,6 +19,8 @@ test('budget file: every year since 1970-71, parts add up, and it agrees with th
     assert.equal(Number(r.year.slice(0, 4)), 1970 + i);
     assert.equal(paid[r.year], r.paymentsPct, r.year);
     assert.ok(r.taxPct < r.receiptsPct, r.year);
+    assert.ok(Math.abs(r.receipts - r.payments + r.investments - r.headline) <= 2, `${r.year}: headline balance`);
+    assert.ok(r.headlinePct === 0 || Math.sign(r.headlinePct) === Math.sign(r.headline), r.year);
   });
   const { items, total, actualYear, estimateYear } = budget.receipts;
   for (const k of ['actual', 'estimate']) assert.ok(Math.abs(items.reduce((a, x) => a + x[k], 0) - total[k]) <= 2, k);
@@ -45,6 +47,27 @@ Total receipts 108 112 116 120 124`;
   assert.throws(() => parseReceipts(t.replace('Company tax', 'Firm tax')), /Company tax/);
   assert.throws(() => parseReceipts(t.replace('Actual ', '')), /columns/);
   assert.throws(() => parseHistory('1970-71 1 1 1 na 1 - 0 0'), /expected every year/);
+});
+
+test('Tables E.1, E.2 and E.3 are told apart by their titles and must agree', () => {
+  const years = Array.from({ length: 56 }, (_, i) => `${1970 + i}-${String((71 + i) % 100).padStart(2, '0')}`);
+  const t = (e1, e2, e3) => ['Table E.1: receipts', ...years.map((y) => `${y} ${e1}`), 'Table E.2: headline', ...years.map((y) => `${y} ${e2}`), 'Table E.3: tax', ...years.map((y) => `${y} ${e3}`)].join('\n');
+  const good = ['100 20.0 110 1.0 22.0 - -10 -2.0', '100 110 -5 -1.0 -15 -3.0', '90 18.0 10 2.0 100 20.0'];
+  const r = parseHistory(t(...good))[0];
+  assert.deepEqual([r.balance, r.investments, r.headline, r.headlinePct], [-10, -5, -15, -3]);
+  assert.throws(() => parseHistory(t(good[0], '100 110 -5 -1.0 -25 -3.0', good[2])), /E.1 and E.2 disagree/);
+  assert.throws(() => parseHistory(t(...good).replace('Table E.2', 'Table E.9')), /Table E.2 has no/);
+});
+
+test('two balances: MYEFO figures and every version of the wording', () => {
+  const row = (o) => [{ year: '2025-26', estimate: false }, { year: '2026-27', estimate: true, ...o }];
+  const f = (o) => twoBalancesFinding(row(o));
+  assert.equal(f({ balance: -25062, headline: -60393, investments: -35330 }).headline, 'The federal government expects a headline deficit of $60.4 billion in 2026-27, and an underlying deficit of $25.1 billion');
+  assert.match(f({ balance: -25062, headline: -60393, investments: -35330 }).detail, /\$35\.3 billion more going out than coming in/);
+  assert.match(f({ balance: -1000, headline: 2000, investments: 3000 }).headline, /headline surplus of .*, and an underlying deficit of/);
+  assert.match(f({ balance: -1000, headline: 2000, investments: 3000 }).detail, /more coming in than going out/);
+  const real = budget.years.find((r) => r.year === '2026-27');
+  if (/MYEFO 2026-27/.test(budget.source)) assert.deepEqual([real.balance, real.headline, real.investments], [-25062, -60393, -35330]);
 });
 
 test('BIS files: only matching rows are read, and repeats are refused', () => {

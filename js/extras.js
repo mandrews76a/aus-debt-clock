@@ -5,6 +5,7 @@ import { personalShare } from './personal.js';
 import { renderLineChart, onResize } from './linechart.js';
 import { drawSnapshot, snapshotFacts } from './snapshot.js';
 import { valueAt } from './compare.js';
+import { spendingRows } from './budget.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -15,10 +16,11 @@ const el = (tag, props = {}, ...kids) => {
 };
 
 // ---------- What does this mean for me? ----------
-export function setupPersonal(federal, states, pop) {
+export function setupPersonal(federal, states, pop, rules, budget) {
+  const receipts = budget?.receipts;
   const form = $('me-form');
   const out = $('me-result');
-  if (!federal || !states || !pop?.taxableIncome) {
+  if (!federal || !states || !pop || !rules || !receipts) {
     out.replaceChildren(el('p', { className: 'unavailable', textContent: 'Data unavailable.' }));
     form.hidden = true;
     return;
@@ -26,30 +28,37 @@ export function setupPersonal(federal, states, pop) {
   const sel = $('me-state');
   for (const s of states.states) sel.append(el('option', { value: s.code, textContent: s.name }));
   const F = federal.figures;
+  const allTax = receipts.items.find((x) => x.key === 'personal').estimate;
+  const link = (x, text) => el('a', { href: x.sourceUrl, textContent: text });
   $('me-assumptions').replaceChildren(
     ...[
-      'Illustration only: you will not receive a bill, and government debt is not repaid by individuals directly.',
-      `Your share is your taxable income as a fraction of the taxable income of everyone who lodged a tax return (${audWords(pop.taxableIncome.value)} in Australia, ${pop.taxableIncome.asAt}, the latest ATO year). Incomes have grown since then, so this somewhat overstates your share.`,
-      'Your state share uses the taxable income of people in your state.',
-      `Interest: the federal government's estimated interest payments on its securities in ${F.interestAgs.period} (${audWords(F.interestAgs.value)}). State interest is not included.`,
-      `Debt: federal net debt (${audWords(F.netDebtForecast.value)}) and your state's net debt, both forecast for ${dateLabel(F.netDebtForecast.asAt)}. Net debt is used for both so they are measured the same way.`,
-      'Everything is calculated in your browser. Nothing you enter is stored or sent anywhere.',
-    ].map((t) => el('li', { textContent: t })),
+      ['Illustration only: you will not receive a bill, and government debt is not repaid by individuals directly.'],
+      [`Your federal share is your estimated income tax and Medicare levy for ${rules.year}, divided by all the personal income tax the federal government expects to collect that year (${audWords(allTax * 1e6)}, `, link(budget, 'MYEFO'), ').'],
+      [`Income tax is ${Math.round((allTax / receipts.total.estimate) * 100)}% of the money the federal government expects to receive in ${rules.year}. The rest comes from company tax, GST, fuel tax and other sources. People help pay many of those too, so this is only part of the picture.`],
+      [`Your tax is for a single resident under pension age with no dependants. It uses ${rules.year} rates, the low income tax offset and the Medicare levy (`, link(rules, 'Budget tax calculator'), '). Other offsets are not counted.'],
+      ['The Medicare levy is counted for you and in the national total. The clearest official statement that the total includes it is from ', link(rules.levyInTotal, 'the 2005-06 Budget'), '.'],
+      [`Your state or territory share is its net debt divided by everyone who lives there (${dateLabel(pop.stateSources.population.asAt)}), because states and territories do not charge income tax. It is the same at every income. It is worked out differently from the federal share, so the two are not added together.`],
+      [`Interest: the federal government's estimated interest payments on its securities in ${F.interestAgs.period} (${audWords(F.interestAgs.value)}). State interest is not included.`],
+      [`Debt: federal net debt (${audWords(F.netDebtForecast.value)}) and your state or territory's net debt, both forecast for ${dateLabel(F.netDebtForecast.asAt)}.`],
+      ['Everything is calculated in your browser. Nothing you enter is stored or sent anywhere.'],
+    ].map((t) => el('li', {}, ...t)),
   );
   const calc = (e) => {
     e?.preventDefault();
     const income = Number(String($('me-income').value).replace(/[^0-9.]/g, ''));
-    const r = personalShare(income, sel.value, { federal, states, pop });
+    const r = personalShare(income, sel.value, { federal, states, pop, rules, receipts });
     if (r.error) {
       out.replaceChildren(el('p', { className: 'error-msg', textContent: r.error }));
       return;
     }
-    const row = (label, value) => el('div', { className: 'me-row' }, el('span', { textContent: label }), el('strong', { className: 'big', textContent: value }));
+    const row = (label, value) => el('div', { className: 'me-row' }, el('span', { textContent: label }), el('strong', { className: 'big', textContent: value != null ? aud(value) : 'Data unavailable' }));
+    const none = Math.round(r.tax) === 0;
     out.replaceChildren(
-      row(`Share of federal interest in ${F.interestAgs.period}`, r.interest != null ? aud(r.interest) : 'Data unavailable'),
-      row('Share of federal net debt', r.federalNetDebt != null ? aud(r.federalNetDebt) : 'Data unavailable'),
-      row(`Share of ${r.stateName} net debt`, r.stateNetDebt != null ? aud(r.stateNetDebt) : 'Data unavailable'),
-      row('Federal plus state net debt', r.totalNetDebt != null ? aud(r.totalNetDebt) : 'Data unavailable'),
+      row(`Estimated income tax and Medicare levy, ${rules.year}`, r.tax),
+      ...(none
+        ? [el('p', { className: 'me-zero', textContent: `No income tax is due on this income in ${rules.year}, so this method gives you no share of federal debt or interest. You still help fund the government in other ways, such as GST on things you buy.` })]
+        : [row(`Share of federal interest in ${F.interestAgs.period}`, r.interest), row('Share of federal net debt', r.federalNetDebt)]),
+      row(`${r.stateName} net debt per person`, r.stateNetDebt),
     );
   };
   form.addEventListener('submit', calc);
@@ -100,8 +109,8 @@ export function setupSpending(spending, federal) {
     return;
   }
   $('spending-heading').textContent = `Interest compared with major federal spending areas, ${spending.year} (estimates)`;
-  const items = [...spending.items].sort((a, b) => b.value - a.value);
-  const max = items[0].value;
+  const items = spendingRows(spending);
+  const max = Math.max(...items.map((i) => i.value));
   box.replaceChildren(
     ...items.map((i) => {
       const row = el('div', { className: `bar${i.isInterest ? ' au' : ''}` });
@@ -116,7 +125,7 @@ export function setupSpending(spending, federal) {
   );
   const interest = spending.items.find((i) => i.isInterest);
   $('spending-note').replaceChildren(
-    `Public debt interest is ${pct((interest.value / spending.totalExpenses) * 100)} of total federal expenses (${audWords(spending.totalExpenses)}). ${spending.definition} Source: `,
+    `Public debt interest is ${pct((interest.value / spending.totalExpenses) * 100)} of total federal expenses (${audWords(spending.totalExpenses)}). "Everything else" is calculated by this site: the official total minus the areas shown. ${spending.definition} Source: `,
     el('a', { href: spending.sourceUrl, textContent: spending.source }),
     '.',
   );

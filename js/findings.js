@@ -56,7 +56,7 @@ const STATE_WORDS = {
 export function stateFinding(measure, rows) {
   const top = rows?.find((r) => r.value != null);
   if (!top || !STATE_WORDS[measure]) return null;
-  return { text: STATE_WORDS[measure](top.name) };
+  return { text: STATE_WORDS[measure](top.name.endsWith('Territory') ? `The ${top.name}` : top.name) };
 }
 
 // ---------- World ----------

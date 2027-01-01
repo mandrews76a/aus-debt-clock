@@ -276,3 +276,15 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 - [x] Menu, Home card, explainers, sources and share image
 - [x] Separate recheck of every stored figure against the OECD files: 11,577 checked, no differences
 - [x] All tests, then screenshots for approval
+
+## Improvements, stage 1: data fixes (2 Jan 2027)
+- [x] Headline cash balance beside the underlying one on `budget.html`, from MYEFO Table E.2
+- [x] Calculator: federal share from income tax and levy, state share per person, no combined total
+- [x] Debt headline reports the peak; interest clocks labelled as estimates
+- [x] State chart opens on per person; "Everything else" added to the spending chart on `debt.html`
+- [x] All tests, then screenshots for approval
+
+### Review
+- MYEFO Table E.2 reread separately: 300 figures, no differences. Tax checked against a second version at 2,190 incomes.
+- Against `main`, only the spending chart, the calculator and its assumptions differ, as intended (plus the default state view and the new wording).
+- The browser checks found a broken MYEFO link in the calculator's assumptions. Fixed, with a check added.

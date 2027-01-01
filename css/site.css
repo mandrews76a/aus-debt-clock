@@ -163,7 +163,8 @@ tr.au td { color: var(--accent); font-weight: 700; }
 input.text-input { font: inherit; font-size: 1rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: .45rem .9rem; min-height: 44px; width: 100%; }
 .me-result { display: grid; gap: .75rem; margin: 1rem 0; }
 .me-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; border-bottom: 1px solid var(--surface-2); padding-bottom: .5rem; }
-.me-row .big { font-size: 1.25rem; }
+.me-row .big { font-size: 1.25rem; margin-left: auto; }
+.me-zero { margin: 0; }
 .small-list { font-size: .85rem; color: var(--text-2); padding-left: 1.25rem; margin: .5rem 0; }
 .small-list li { margin-bottom: .25rem; }
 .history-key { columns: 1; }

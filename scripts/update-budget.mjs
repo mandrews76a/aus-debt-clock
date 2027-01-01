@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Builds data/budget.json from the text of three tables in the latest Budget or MYEFO:
-//   the table of cash receipts by type (MYEFO Table 3.6), Table E.1 and Table E.3.
+// Builds data/budget.json from the text of four tables in the latest Budget or MYEFO:
+//   the table of cash receipts by type (MYEFO Table 3.6), Tables E.1, E.2 and E.3.
 // Usage: node scripts/update-budget.mjs <tables.txt> "<document name>" <pdf url>
 //   tables.txt: those pages as text, one after another (`pdftotext -layout -f <page> -l <page>`).
 import fs from 'node:fs';
@@ -40,7 +40,7 @@ fs.writeFileSync(out, `${JSON.stringify({
   definition: 'Australian Government general government sector (federal only), cash basis, $ million and % of GDP, financial years ending 30 June.',
   years,
   receipts: { actualYear: receipts.years[0], estimateYear: receipts.years[1], items, total: { actual: R.total[0], estimate: R.total[1] } },
-  source: `${doc}, Table 3.6 (receipts by type) and Appendix E, Tables E.1 and E.3`,
+  source: `${doc}, Table 3.6 (receipts by type) and Appendix E, Tables E.1, E.2 and E.3`,
   sourceUrl: url,
   lastChecked: new Date().toISOString().slice(0, 10),
 }, null, 1)}\n`);

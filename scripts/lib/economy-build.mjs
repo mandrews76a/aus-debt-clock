@@ -102,6 +102,7 @@ const quarterAt = (s, i) => addQuarters(s.first, i);
 // Limits are from 2000 on, where high-inflation economies have settled.
 export const CHECKS = {
   unemployment: { kind: 'level', min: 0, max: 45, maxMove: 12, maxRevision: 1.5 },
+  employment: { kind: 'level', min: 30, max: 97, maxMove: 15, maxRevision: 2 },
   participation: { kind: 'level', min: 40, max: 90, maxMove: 5, maxRevision: 1 },
   vacancies: { kind: 'level', min: 0, max: 10, maxMove: 1.5, maxRevision: 0.5 },
   gdpGrowth: { kind: 'level', min: -40, max: 60, maxMove: 45, maxRevision: 6 },
@@ -174,13 +175,13 @@ export function levelErrors(key, s, prev) {
 }
 
 /** A yearly series { first, values }: range, jumps in one year, and end year. */
-export function yearlyErrors(key, s, prev, { min, max, maxMovePct, minYears = 5 }) {
+export function yearlyErrors(key, s, prev, { min, max, maxMovePct = Infinity, maxMove = Infinity, minYears = 5 }) {
   const errs = [];
   if ((s?.values ?? []).filter((v) => v != null).length < minYears) return [`${key}: fewer than ${minYears} years`];
   s.values.forEach((v, i, a) => {
     if (v == null) return;
     if (v < min || v > max) errs.push(`${key} ${s.first + i} = ${v} is outside ${min}..${max}`);
-    if (i && a[i - 1] != null && Math.abs(v / a[i - 1] - 1) * 100 > maxMovePct) errs.push(`${key} ${s.first + i}: moved from ${a[i - 1]} to ${v} in one year`);
+    if (i && a[i - 1] != null && (Math.abs(v / a[i - 1] - 1) * 100 > maxMovePct || Math.abs(v - a[i - 1]) > maxMove)) errs.push(`${key} ${s.first + i}: moved from ${a[i - 1]} to ${v} in one year`);
   });
   if (prev?.values && s.first + s.values.length < prev.first + prev.values.length) errs.push(`${key}: ends earlier than the last good file`);
   return errs;

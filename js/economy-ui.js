@@ -141,9 +141,9 @@ export function bars(box, rows, { full = null, room = '6rem' } = {}) {
 
 /**
  * The country comparison. measures: [{ key, label, subject, heading, seriesOf(code), yearly, dp, fmt, note, source }].
- * Expects the shared ids w-finding, w-showing, w-notes, w-heading, w-bars, w-measures, w-quick...
+ * onShow(measure), if given, runs each time the page redraws. Expects the shared ids w-finding, w-showing, w-notes, w-heading, w-bars, w-measures, w-quick...
  */
-export function initWorld({ areas, measures, state, save }) {
+export function initWorld({ areas, measures, state, save, onShow }) {
   const picker = initPicker({
     housing: areas, quick: QUICK, labels: QUICK_LABELS, idPrefix: 'w-opt', euroNote: 'shared figure; not the EU',
     els: { quick: $('w-quick'), chips: $('w-chips'), input: $('w-input'), list: $('w-list'), error: $('w-error'), more: $('w-more') },
@@ -179,6 +179,7 @@ export function initWorld({ areas, measures, state, save }) {
       ...[].concat(typeof m.note === 'function' ? m.note(res) : m.note || []),
     ].filter(Boolean).map((t) => el('p', { className: 'small-note', textContent: t })));
     $('w-source').replaceChildren(...[].concat(m.source));
+    onShow?.(m);
   }
   render();
 }

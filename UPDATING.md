@@ -135,6 +135,16 @@ Credit: "Sources: National sources; BIS long consumer prices database, www.bis.o
 - **The OECD limits how often it can be asked.** `scripts/lib/download.mjs` fetches its files one at a time, and waits and retries if told to slow down. Do not run several OECD updates at once.
 - Migration waits for the ABS site.
 
+## Quality of life (`data/life.json`)
+- `node scripts/fetch-life.mjs`. The Action `.github/workflows/life-monthly.yml` runs it on the 28th of each month.
+- Everything is from the OECD: the How's Life? well-being database, income distribution database, purchasing power parities, household spending, employment rates and avoidable mortality. Middle income and food's share of spending are calculated from OECD figures.
+- **Put OECD filters in the address, not after the "?"** On 1 Jan 2027 the server answered a request for one measure with a stored copy of another. The script checks every row against what it asked for. The household spending address must also name the sector (`S14`), or the server can return an error.
+- The OECD limits how many files it sends. If the script reports "HTTP 429", wait about an hour before trying again.
+- The newest version of the well-being dataset (1.2) had no data on 1 Jan 2027, so the script asks for the latest version that does ("+").
+- Measures, wording, and which end counts as better are in `LIFE` in `js/life.js`. There is no overall score on purpose.
+- Japan has no figure for long working hours: the OECD's Japanese figure counts all workers, not only employees.
+- Not used: UBS figures for wealth (a private bank), and estimates of home sizes (no official Australian figure covers all homes).
+
 ## What moves together? (`links.html`)
 - Nothing to download: it uses the files above. After a big data change, run `node tests/tools/links-review.mjs` and read `tasks/links-review.md`.
 - `data/link-reasons.json` holds the reasons in "Clues about cause", one entry for each way an official source says one measure may affect another. Add an entry only after reading the source, in plain English, with its link. A pair with no entry says that no official source was found.

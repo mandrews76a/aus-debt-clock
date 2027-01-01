@@ -269,3 +269,10 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 - [x] World and Money & prices: per-person amounts converted at BIS rates, not RBA Table F11.1 (WM/Reuters)
 - [x] `scripts/fetch-fx.mjs` for the World page rate; the monthly update uses month-end rates
 - [x] Review: 182 rates rechecked independently; no other figure changed
+
+## Quality of life page (1 Jan 2027)
+- [x] Data script with checks, and a monthly update (`scripts/fetch-life.mjs`, `life-monthly.yml`)
+- [x] Page `life.html`: table of 11 measures for Australia and the G7, and each measure in detail
+- [x] Menu, Home card, explainers, sources and share image
+- [x] Separate recheck of every stored figure against the OECD files: 11,577 checked, no differences
+- [x] All tests, then screenshots for approval

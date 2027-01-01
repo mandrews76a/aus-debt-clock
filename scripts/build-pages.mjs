@@ -128,6 +128,14 @@ export const PAGES = [
     script: 'js/page-business.js',
   },
   {
+    file: 'life.html', key: 'life', nav: 'Quality of life', href: 'life.html', icon: 'life', group: true,
+    title: 'Quality of life: how does Australia compare with the G7? | The Public Purse',
+    description: 'Income, wealth, housing costs, work, health and more: how living standards in Australia compare with the G7 and other countries, using OECD figures.',
+    ogTitle: 'How does life in Australia compare?',
+    ogImage: 'og-life.png', ogAlt: 'The Public Purse: how does life in Australia compare?',
+    script: 'js/page-life.js',
+  },
+  {
     file: 'explained.html', key: 'explained', nav: 'Explained', href: 'explained.html', icon: 'explained', phoneMore: true,
     title: 'Explained: what do these words mean? | The Public Purse',
     description: 'Plain-English explanations of gross debt, net debt, money supply, inflation and house prices, common questions, whether this level of debt is a problem, and every source and method.',
@@ -152,6 +160,7 @@ const ICONS = {
   trade: '<path d="M4 8h15"/><path d="m15 4 4 4-4 4"/><path d="M20 16H5"/><path d="m9 12-4 4 4 4"/>',
   building: '<path d="M4 20V9l6-5 6 5v11"/><path d="M8 20v-6h4v6"/><path d="M19 11v6"/><path d="M16 14h6"/><path d="M3 20h18"/>',
   business: '<path d="M4 20V8h10v12"/><path d="M14 12h6v8"/><path d="M7 12h1"/><path d="M10 12h1"/><path d="M7 16h1"/><path d="M10 16h1"/><path d="M3 20h18"/>',
+  life: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.3 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M8 12h2l1.5-2.5L13.5 14l1-2H16"/>',
   links: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1.2-1.2"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   explained: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/>',
@@ -226,6 +235,7 @@ export const GLOSSARY = [
   { id: 'words-trade', title: 'Trade and the dollar', keys: ['tr-balance', 'tr-dollar', 'tr-terms', 'tr-current', 'tr-falls', 'tr-why', 'tr-real'] },
   { id: 'words-building', title: 'Building and population', keys: ['bd-approvals', 'bd-homes', 'bd-spend', 'bd-built'] },
   { id: 'words-business', title: 'Business', keys: ['bz-invest', 'bz-insolvency', 'bz-why', 'bz-closed'] },
+  { id: 'words-life', title: 'Quality of life', keys: ['li-income', 'li-wealth', 'li-housingLeft', 'li-housingStress', 'li-food', 'li-inequality', 'li-employment', 'li-youth', 'li-longHours', 'li-lifeExpectancy', 'li-deaths', 'li-score', 'li-old', 'li-space'] },
   { id: 'words-links', title: 'What moves together?', keys: ['xl-cause', 'xl-first', 'xl-allow', 'xl-delay', 'xl-changes'] },
   { id: 'words-housing', title: 'Housing', keys: ['hp-index', 'hp-average', 'hp-real', 'hp-nominal', 'hp-wages', 'hp-cpi', 'hp-why-up', 'hp-money', 'hp-cpi-why', 'hl-growth', 'hl-cash', 'hl-policy', 'hl-homeloan', 'hl-rates-why', 'hl-rates-whynot', 'hl-rates-reverse', 'hl-inflation-why', 'hl-inflation-whynot', 'hl-inflation-reverse', 'hl-money-why', 'hl-money-whynot', 'hl-money-reverse', 'hl-debt-why', 'hl-debt-whynot', 'hl-debt-reverse', 'hl-spending', 'hl-govdebt', 'hl-spending-why', 'hl-spending-whynot', 'hl-spending-reverse', 'hl-delay', 'hl-changes', 'hl-research'] },
 ];

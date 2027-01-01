@@ -12,6 +12,7 @@ import { balanceFinding } from './budget.js';
 import { tradeFinding } from './trade.js';
 import { homesFinding } from './building.js';
 import { investmentFinding } from './business.js';
+import { lifeTable, lifeFinding } from './life.js';
 import { audWords, dateLabel, pct } from './format.js';
 
 const $ = (id) => document.getElementById(id);
@@ -79,7 +80,7 @@ async function main() {
   if (au?.status === 'ok') setFinding('find-prices', pricesFinding(analyse(au)));
 
   // These files are only for the last cards, so they load after everything above.
-  loadData(['economy', 'house-links', 'households', 'budget', 'trade', 'building', 'business']).then((e) => {
+  loadData(['economy', 'house-links', 'households', 'budget', 'trade', 'building', 'business', 'life']).then((e) => {
     const A = e.economy?.australia;
     if (A) {
       setFinding('find-jobs', unemploymentFinding(A.unemployment.monthly));
@@ -91,6 +92,7 @@ async function main() {
     if (e.trade) setFinding('find-trade', tradeFinding(e.trade.australia));
     if (e.building) setFinding('find-building', homesFinding(e.building.australia.people, e.building.australia.homes));
     if (e.business) setFinding('find-business', investmentFinding(e.business.australia.share, e.business.australia.growth));
+    if (e.life) setFinding('find-life', lifeFinding(lifeTable(e.life)));
     const H = e.households?.measures;
     if (H?.income.countries.AU && H.gdpPerPerson.countries.AU) setFinding('find-households', incomeFinding(H.income.countries.AU, H.gdpPerPerson.countries.AU));
   });

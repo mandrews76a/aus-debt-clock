@@ -32,7 +32,7 @@ export async function rbaTable(get, table, series) {
 
 /** One OECD measure -> { countries: {code: series}, groups: {code: series} }. make({obs, breaks}) -> series. */
 export async function oecdMeasure(get, f, iso, make) {
-  const all = byArea(parseOecd(await get(f.file, f.url), f), iso);
+  const all = byArea(parseOecd(await get(f.file, f.url), f), iso, { dp: f.dp ?? 2 });
   const out = { countries: {}, groups: {} };
   for (const code of Object.keys(all).sort()) if (Object.keys(all[code].obs).length) out[Object.values(OECD_GROUPS).includes(code) ? 'groups' : 'countries'][code] = make(all[code]);
   return out;

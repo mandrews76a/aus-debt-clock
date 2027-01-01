@@ -49,7 +49,7 @@ else {
       renderExplainer($('lf-explain'), `li-${key}`, d.explainers, {});
     }
     renderLineChart($('lf-chart'), {
-      series: [{ name: 'Australia', endLabel: 'Australia', ...STYLES[0], points }],
+      series: [{ name: 'Australia', endLabel: 'Australia', ...STYLES[0], color: 'var(--au)', points }],
       formatY: (v) => (m.dp === -2 ? (v ? `$${Math.round(v / 1000)}k` : '$0') : m.fmt(v).replace(/ years| per 100,000/, '').replace(/\.0(?=%?$)/, '')),
       formatValue: m.fmt,
       ariaLabel: `Line chart: Australia, ${m.heading}. The same data is in a table under Details and sources.`,

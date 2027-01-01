@@ -301,3 +301,16 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 - 247 unit tests and 340 browser checks pass; every existing figure compared with `main` matches.
 - The checks found the longer "Compare trends" label pushed the menu 9px past the edge at 720px wide. Fixed.
 - Two headlines stay above 16 words (`hl-finding`, `lk-finding`): their hedging ("only slightly", "on average") is part of the meaning.
+
+## Improvements, stage 3: visual design (2 Jan 2027)
+- [x] Federal gross debt chart under the Home clock, forecasts dashed
+- [x] Small charts on eight Home cards, using data Home already loads
+- [x] Separate colours for debt and for Australia on every chart, checked for contrast and colour blindness
+- [x] Light theme that follows the device, with a switch in the header
+- [x] All tests, then screenshots for approval
+
+### Review
+- 258 unit tests and 394 browser checks pass; every existing figure compared with `main` matches.
+- A new check reads every visible word on all 16 pages in both themes: all have at least 4.5:1 contrast.
+- Found and fixed along the way: the header button made the page 21px too wide at 768px; "United Kingdom" was cut off on the World chart; "Brighter means closer" was wrong in the light theme.
+- No extra data is downloaded. Home loads about 8 KB more script before compression (`js/sparks.js`, `js/theme.js`).

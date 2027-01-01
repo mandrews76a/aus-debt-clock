@@ -19,7 +19,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 export const STYLES = [
   { color: 'var(--s1)', dash: null, width: 3, pattern: 'solid line' },
   { color: 'var(--s2)', dash: '10 3 2 3', width: 2, pattern: 'dash-dot line' },
-  { color: 'var(--s3)', dash: '7 4', width: 2, pattern: 'dashed line' },
+  { color: 'var(--s4)', dash: '7 4', width: 2, pattern: 'dashed line' },
 ];
 function swatch(st) {
   const s = document.createElementNS(SVGNS, 'svg');
@@ -65,11 +65,12 @@ export function startButtons(box, state, onChange) {
 export const chartPoints = (s, from = '') => points(s, from).map((p) => ({ x: quarterX(p.quarter), label: quarterLabel(p.quarter), value: p.value }));
 
 /**
- * A line chart with switchable lines. lines: [{ key, name, short, points(from) }]. ids: { chart, table, lines? }.
+ * A line chart with switchable lines. lines: [{ key, name, short, points(from), color? }]. ids: { chart, table, lines? }.
  * opts: { fmt, axis, label, xHeading?, fitY?, projectionFrom?, projectedNote? }. Returns draw(from).
  */
 export function lineTool({ chart, table, lines: linesId }, lines, { fmt, axis, label, xHeading = 'Quarter', fitY = false, projectionFrom, projectedNote }) {
   const off = new Set();
+  const styleOf = (l) => ({ ...STYLES[lines.indexOf(l)], ...(l.color && { color: l.color }) }); // a line about debt brings its own colour
   let from = '';
   const draw = (f = from) => {
     from = f;
@@ -83,7 +84,7 @@ export function lineTool({ chart, table, lines: linesId }, lines, { fmt, axis, l
     const narrow = ($(chart).clientWidth || 720) < 500;
     renderLineChart($(chart), {
       series: shown.map((l) => {
-        const st = STYLES[lines.indexOf(l)];
+        const st = styleOf(l);
         return { name: l.name, endLabel: narrow ? l.short : l.mid || l.short, ...st, points: l.points(from) };
       }),
       formatY: axis,
@@ -99,7 +100,7 @@ export function lineTool({ chart, table, lines: linesId }, lines, { fmt, axis, l
   };
   if (linesId) {
     for (const [i, l] of lines.entries()) {
-      const b = el('button', { type: 'button', className: 'btn hp-line' }, swatch(STYLES[i]), ` ${l.name}`, el('span', { className: 'visually-hidden', textContent: ` (${STYLES[i].pattern})` }));
+      const b = el('button', { type: 'button', className: 'btn hp-line' }, swatch(styleOf(l)), ` ${l.name}`, el('span', { className: 'visually-hidden', textContent: ` (${styleOf(l).pattern})` }));
       b.dataset.k = l.key;
       b.addEventListener('click', () => { off.has(l.key) ? off.delete(l.key) : off.add(l.key); draw(); });
       $(linesId).append(b);

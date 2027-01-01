@@ -40,8 +40,8 @@ else {
   if (A.housingDebt && A.debtToAssets) {
     setFinding('hd-finding', debtFinding(A.debt, A.housingDebt, A.debtToAssets));
     draws.push(lineTool({ chart: 'hd-chart', table: 'hd-table', lines: 'hd-lines' }, [
-      { key: 'd', name: 'All debt', short: 'All', mid: 'All debt', points: (f) => chartPoints(A.debt, f) },
-      { key: 'h', name: 'Housing loans', short: 'Homes', mid: 'Housing', points: (f) => chartPoints(A.housingDebt, f) },
+      { key: 'd', name: 'All debt', color: 'var(--debt)', short: 'All', mid: 'All debt', points: (f) => chartPoints(A.debt, f) },
+      { key: 'h', name: 'Housing loans', color: 'var(--debt-2)', short: 'Homes', mid: 'Housing', points: (f) => chartPoints(A.housingDebt, f) },
     ], { ...percent, label: 'household debt compared with a year\'s income' }));
   } else unavailable('hd-finding');
   if (A.repayments && A.interest) {

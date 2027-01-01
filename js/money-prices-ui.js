@@ -18,8 +18,8 @@ const el = (tag, props = {}, ...kids) => {
   return e;
 };
 const pctS = (v) => (v == null ? '–' : `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`);
-const MONEY = { color: 'var(--s2)', dash: '7 4' };
-const INFL = { color: 'var(--s3)' };
+const MONEY = { color: 'var(--s1)', dash: '7 4' };
+const INFL = { color: 'var(--s2)' };
 // Shown beside their terms on Money & prices (correlation, pandemic, inflation, delay) and all on Explained.
 export const PRICES_EXPLAINERS = ['mp-inflation', 'mp-correlation', 'mp-why-up', 'mp-why-not', 'mp-delay', 'mp-pandemic', 'mp-research'];
 

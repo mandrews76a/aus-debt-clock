@@ -200,7 +200,9 @@ export function headHtml(p) {
     `<meta name="viewport" content="width=device-width, initial-scale=1">`,
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}">`,
-    `<meta name="theme-color" content="#020617">`,
+    `<meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">`,
+    `<meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)">`,
+    `<script>/* A stored theme choice, applied before the page is drawn (js/theme.js) */try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>`,
     `<link rel="icon" href="favicon.svg" type="image/svg+xml">`,
     `<link rel="canonical" href="${url}">`,
     `<meta property="og:type" content="website">`,
@@ -217,6 +219,7 @@ export function headHtml(p) {
     `<link rel="stylesheet" href="css/site.css">`,
     `<script type="module" src="${p.script}"></script>`,
     `<script type="module" src="js/menu.js"></script>`,
+    `<script type="module" src="js/theme.js"></script>`,
   ].map((l) => `  ${l}`).join('\n');
 }
 

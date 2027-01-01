@@ -3,7 +3,7 @@ import { loadData } from './data.js';
 import { legacyTarget, ANCHORS } from './legacy.js';
 import { defaultYear, valueAt, yearStatus } from './compare.js';
 import { setupFederal, startClock, tick, sourceLink, unavailable } from './federal-ui.js';
-import { setupPersonal, setupShare } from './extras.js';
+import { setupPersonal, setupShare, setupHomeHistory } from './extras.js';
 import { analyse, DEFAULT_COUNTRY } from './money-prices.js';
 import { debtFinding, worldFinding, pricesFinding } from './home.js';
 import { unemploymentFinding, productivityFinding, cashRateFinding } from './economy.js';
@@ -14,6 +14,7 @@ import { homesFinding } from './building.js';
 import { investmentFinding } from './business.js';
 import { lifeTable, lifeFinding } from './life.js';
 import { audWords, dateLabel, pct } from './format.js';
+import { homeSparks, renderSpark } from './sparks.js';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -72,6 +73,8 @@ async function main() {
     world = worldFinding(au, g7, y, yearStatus(y, imf));
   } else unavailable('t-g7-au', 't-g7');
 
+  setupHomeHistory(history);
+
   // ----- calculator and findings -----
   setupPersonal(federal, states, population, d['personal-tax'], d.budget);
   setFinding('find-debt', debtFinding(history));
@@ -93,6 +96,7 @@ async function main() {
     if (e.building) setFinding('find-building', homesFinding(e.building.australia.people, e.building.australia.homes));
     if (e.business) setFinding('find-business', investmentFinding(e.business.australia.share, e.business.australia.growth));
     if (e.life) setFinding('find-life', lifeFinding(lifeTable(e.life)));
+    for (const [id, spark] of Object.entries(homeSparks({ budget: d.budget, economy: e.economy, links: e['house-links'], households: e.households, trade: e.trade, building: e.building, business: e.business }))) renderSpark($(`${id}-spark`), spark);
     const H = e.households?.measures;
     if (H?.income.countries.AU && H.gdpPerPerson.countries.AU) setFinding('find-households', incomeFinding(H.income.countries.AU, H.gdpPerPerson.countries.AU));
   });

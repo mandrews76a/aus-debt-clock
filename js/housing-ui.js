@@ -20,10 +20,10 @@ const el = (tag, props = {}, ...kids) => {
 const SVGNS = 'http://www.w3.org/2000/svg';
 // Each line has its own colour and its own dash pattern, so colour is never the only clue.
 const STYLE = {
-  house: { color: 'var(--s1)', dash: null, width: 3, pattern: 'solid line' },
-  cpi: { color: 'var(--s3)', dash: '7 4', width: 2, pattern: 'dashed line' },
-  wages: { color: 'var(--s4)', dash: '2 3', width: 2, pattern: 'dotted line' },
-  money: { color: 'var(--s2)', dash: '10 3 2 3', width: 2, pattern: 'dash-dot line' },
+  house: { color: 'var(--s4)', dash: null, width: 3, pattern: 'solid line' },
+  cpi: { color: 'var(--s2)', dash: '7 4', width: 2, pattern: 'dashed line' },
+  wages: { color: 'var(--s3)', dash: '2 3', width: 2, pattern: 'dotted line' },
+  money: { color: 'var(--s1)', dash: '10 3 2 3', width: 2, pattern: 'dash-dot line' },
 };
 // End labels on narrow charts.
 const SHORT = { house: 'Houses', cpi: 'Prices', wages: 'Wages', money: 'Money' };

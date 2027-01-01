@@ -11,7 +11,7 @@ import { initCombo } from './combo.js';
 const $ = (id) => document.getElementById(id);
 // Quick buttons: G7, G20, EU, USA, UK and New Zealand.
 const QUICK = ['MAE', 'G20', 'EU', 'USA', 'GBR', 'NZL'];
-const COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)'];
+const COLORS = ['var(--au)', 'var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)']; // Australia always first
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
   Object.assign(e, props);

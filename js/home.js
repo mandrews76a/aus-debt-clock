@@ -12,13 +12,25 @@ export function debtFinding(history) {
   const a = Math.round(actual.grossPctGdp * 10) / 10;
   const b = Math.round(last.grossPctGdp * 10) / 10;
   const diff = Math.round((b - a) * 10) / 10;
+  const was = `It was ${pct(a)} in ${actual.year}, the latest actual year.`;
+  const basis = 'Figures are for 30 June each year. Official budget estimates, federal government only.';
+  // The highest forecast year, when it comes before the last one and is clearly above today's level.
+  const peak = rows.filter((r) => r.estimate).reduce((x, y) => (y.grossPctGdp > x.grossPctGdp ? y : x));
+  const top = Math.round(peak.grossPctGdp * 10) / 10;
+  if (top > b && top - a >= 0.5) {
+    return {
+      headline: `Federal gross debt is forecast to peak at ${pct(top)} of the economy in ${peak.year}`,
+      detail: `It is then forecast to be ${pct(b)} by ${last.year}. ${was} ${basis}`,
+      kind: 'peak',
+    };
+  }
   let headline;
   if (Math.abs(diff) < 0.5) headline = `Federal gross debt is forecast to stay at about ${pct(b)} of the economy until ${last.year}`;
   else if (diff > 0) headline = `Federal gross debt is forecast to rise to ${pct(b)} of the economy by ${last.year}`;
   else headline = `Federal gross debt is forecast to fall to ${pct(b)} of the economy by ${last.year}`;
   return {
     headline,
-    detail: `It was ${pct(a)} in ${actual.year}, the latest actual year. Official budget estimates, federal government only.`,
+    detail: `${was} ${basis}`,
     kind: Math.abs(diff) < 0.5 ? 'steady' : diff > 0 ? 'rise' : 'fall',
   };
 }

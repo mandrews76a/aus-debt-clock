@@ -46,7 +46,7 @@ const STEPS = [
   ['comparison basis note', 'world', '#compare-basis'],
   ['comparison, G20 + USA, net debt', 'world?', '#compare-bars, #compare-summary', async () => { await page.selectOption('#measure-select', 'net'); }],
   ['comparison line table', 'world', '#line-table'],
-  ['states: total', 'debt', '#state-list'],
+  ['states: total', 'debt', '#state-list', click('#state-toggle button[data-m="total"]')],
   ['states: per person', 'debt', '#state-list', click('#state-toggle button[data-m="perPerson"]')],
   ['states: per taxpayer', 'debt', '#state-list', click('#state-toggle button[data-m="perTaxpayer"]')],
   ['states: % of economy', 'debt', '#state-list', click('#state-toggle button[data-m="pctEconomy"]')],

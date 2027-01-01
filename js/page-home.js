@@ -25,7 +25,7 @@ function setFinding(id, finding) {
 }
 
 async function main() {
-  const pending = loadData(['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices']);
+  const pending = loadData(['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices', 'personal-tax', 'budget']);
 
   // Old single-page links: send them to the page that now holds the tool.
   if (root.classList.contains('legacy')) {
@@ -56,7 +56,7 @@ async function main() {
       sourceLink(F.grossDebtActual, `Source: ${F.grossDebtActual.source.split(',')[0]}`),
     );
     $('t-gdp').textContent = F.grossDebtForecast.pctGdp != null ? pct(F.grossDebtForecast.pctGdp) : 'Data unavailable';
-    $('t-interest-label').textContent = `Interest the federal government has paid lenders so far in ${F.interestAgs.period}`;
+    $('t-interest-label').textContent = `Estimated interest on federal debt so far in ${F.interestAgs.period}`;
     $('t-interest-note').textContent = `Estimate for the whole year: ${audWords(F.interestAgs.value)}.`;
   } else unavailable('t-gdp');
 
@@ -73,14 +73,15 @@ async function main() {
   } else unavailable('t-g7-au', 't-g7');
 
   // ----- calculator and findings -----
-  setupPersonal(federal, states, population);
+  setupPersonal(federal, states, population, d['personal-tax'], d.budget);
   setFinding('find-debt', debtFinding(history));
   setFinding('find-world', world);
+  if (d.budget) setFinding('find-budget', balanceFinding(d.budget.years));
   const au = prices?.countries?.[DEFAULT_COUNTRY];
   if (au?.status === 'ok') setFinding('find-prices', pricesFinding(analyse(au)));
 
   // These files are only for the last cards, so they load after everything above.
-  loadData(['economy', 'house-links', 'households', 'budget', 'trade', 'building', 'business', 'life']).then((e) => {
+  loadData(['economy', 'house-links', 'households', 'trade', 'building', 'business', 'life']).then((e) => {
     const A = e.economy?.australia;
     if (A) {
       setFinding('find-jobs', unemploymentFinding(A.unemployment.monthly));
@@ -88,7 +89,6 @@ async function main() {
     }
     const L = e['house-links']?.australia;
     if (L) setFinding('find-rates', cashRateFinding(L.today, L.decisions));
-    if (e.budget) setFinding('find-budget', balanceFinding(e.budget.years));
     if (e.trade) setFinding('find-trade', tradeFinding(e.trade.australia));
     if (e.building) setFinding('find-building', homesFinding(e.building.australia.people, e.building.australia.homes));
     if (e.business) setFinding('find-business', investmentFinding(e.business.australia.share, e.business.australia.growth));

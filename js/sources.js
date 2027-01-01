@@ -34,21 +34,32 @@ function table(title, rows) {
 }
 
 /** Every figure, with its definition, date and source, written into `out`. */
-export function renderSources(out, { federal, pop, states, fx, imf, history, spending, money, prices }) {
+export function renderSources(out, { federal, pop, states, fx, imf, history, spending, money, prices, tax }) {
   if (federal) {
     out.append(...table('Federal debt and interest', Object.values(federal.figures).filter((f) => f.value !== 0)));
     out.append(...table('Facts used in the explainers', Object.entries(federal.facts || {}).map(([k, f]) => ({ label: k, ...f }))));
   }
   if (states) out.append(...table('State and territory net debt, 30 June 2027', states.states.map((s) => ({ label: s.name, value: s.netDebt, ...s }))));
   if (pop) {
-    out.append(...table('Population, taxpayers and income', [pop.population, pop.taxpayers, pop.taxableIncome]));
+    out.append(...table('Population and taxpayers', [pop.population, pop.taxpayers]));
     const S = pop.stateSources;
-    out.append(...table('State population, taxpayers, taxable income and economy', Object.entries(pop.states).flatMap(([code, s]) => [
+    out.append(...table('State population, taxpayers and economy', Object.entries(pop.states).flatMap(([code, s]) => [
       { label: `${code} population`, value: s.population, unit: 'persons', ...S.population },
       { label: `${code} taxable individuals`, value: s.taxpayers, unit: 'persons', ...S.taxpayers },
-      { label: `${code} taxable income`, value: s.taxableIncome, unit: 'AUD', ...S.taxableIncome },
       { label: `${code} gross state product`, value: s.gsp, unit: 'AUD', ...S.gsp },
     ])));
+  }
+  if (tax) {
+    const row = (label, value, unit = 'AUD') => ({ ...tax, label, value, unit });
+    const over = (x) => `$${int(x.over)}`;
+    const per = (r) => +(r * 100).toFixed(1);
+    out.append(...table(`Income tax used in "What does this mean for me?", ${tax.year}`, [
+      ...tax.brackets.map((b) => row(`Income tax rate on income over ${over(b)}`, per(b.rate), '%')),
+      row('Low income tax offset, most', tax.lowIncomeOffset.max),
+      ...tax.lowIncomeOffset.reductions.map((b) => row(`Low income tax offset falls for income over ${over(b)}, by`, per(b.rate), '%')),
+      row('Medicare levy', per(tax.medicareLevy.rate), '%'),
+      { ...row('Medicare levy threshold, single person', tax.medicareLevy.threshold), definition: `${tax.medicareLevy.note} Above it, the levy is ${per(tax.medicareLevy.phaseInRate)}% of the income over the threshold until that reaches the full rate.` },
+    ]));
   }
   if (fx) out.append(...table('Exchange rate', [{ label: 'A$1 in US$', value: fx.usdPerAud, unit: 'USD', ...fx }]));
   if (spending) out.append(...table(`Federal expenses by function, ${spending.year}`, spending.items.map((i) => ({ ...i, unit: 'AUD', asAt: spending.year, definition: i.isInterest ? spending.definition : '', source: spending.source, sourceUrl: spending.sourceUrl, lastChecked: spending.lastChecked }))));

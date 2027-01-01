@@ -11,7 +11,10 @@
    "payments": 7389,
    "paymentsPct": 18.2,
    "balance": 901,
-   "balancePct": 2.2
+   "balancePct": 2.2,
+   "investments": -851,
+   "headline": 50,
+   "headlinePct": 0.1
   },
   {
    "year": "1971-72",
@@ -22,7 +25,10 @@
    "payments": 8249,
    "paymentsPct": 18.4,
    "balance": 886,
-   "balancePct": 2
+   "balancePct": 2,
+   "investments": -987,
+   "headline": -101,
+   "headlinePct": -0.2
   },
   {
    "year": "1972-73",
@@ -33,7 +39,10 @@
    "payments": 9388,
    "paymentsPct": 18.8,
    "balance": 348,
-   "balancePct": 0.7
+   "balancePct": 0.7,
+   "investments": -977,
+   "headline": -629,
+   "headlinePct": -1.3
   },
   {
    "year": "1973-74",
@@ -44,7 +53,10 @@
    "payments": 11078,
    "paymentsPct": 18.3,
    "balance": 1150,
-   "balancePct": 1.9
+   "balancePct": 1.9,
+   "investments": -1275,
+   "headline": -125,
+   "headlinePct": -0.2
   },
   {
    "year": "1974-75",
@@ -55,7 +67,10 @@
    "payments": 15463,
    "paymentsPct": 21.6,
    "balance": 181,
-   "balancePct": 0.3
+   "balancePct": 0.3,
+   "investments": -2648,
+   "headline": -2467,
+   "headlinePct": -3.4
   },
   {
    "year": "1975-76",
@@ -66,7 +81,10 @@
    "payments": 20225,
    "paymentsPct": 24.2,
    "balance": -1499,
-   "balancePct": -1.8
+   "balancePct": -1.8,
+   "investments": -2040,
+   "headline": -3539,
+   "headlinePct": -4.2
   },
   {
    "year": "1976-77",
@@ -77,7 +95,10 @@
    "payments": 23157,
    "paymentsPct": 24,
    "balance": -1266,
-   "balancePct": -1.3
+   "balancePct": -1.3,
+   "investments": -1530,
+   "headline": -2796,
+   "headlinePct": -2.9
   },
   {
    "year": "1977-78",
@@ -88,7 +109,10 @@
    "payments": 26057,
    "paymentsPct": 24.7,
    "balance": -2037,
-   "balancePct": -1.9
+   "balancePct": -1.9,
+   "investments": -1324,
+   "headline": -3361,
+   "headlinePct": -3.2
   },
   {
    "year": "1978-79",
@@ -99,7 +123,10 @@
    "payments": 28272,
    "paymentsPct": 23.7,
    "balance": -2142,
-   "balancePct": -1.8
+   "balancePct": -1.8,
+   "investments": -1074,
+   "headline": -3216,
+   "headlinePct": -2.7
   },
   {
    "year": "1979-80",
@@ -110,7 +137,10 @@
    "payments": 31642,
    "paymentsPct": 23.4,
    "balance": -1322,
-   "balancePct": -1
+   "balancePct": -1,
+   "investments": -702,
+   "headline": -2024,
+   "headlinePct": -1.5
   },
   {
    "year": "1980-81",
@@ -121,7 +151,10 @@
    "payments": 36176,
    "paymentsPct": 23.6,
    "balance": -184,
-   "balancePct": -0.1
+   "balancePct": -0.1,
+   "investments": -962,
+   "headline": -1146,
+   "headlinePct": -0.7
   },
   {
    "year": "1981-82",
@@ -132,7 +165,10 @@
    "payments": 41151,
    "paymentsPct": 23.3,
    "balance": 348,
-   "balancePct": 0.2
+   "balancePct": 0.2,
+   "investments": -1008,
+   "headline": -660,
+   "headlinePct": -0.4
   },
   {
    "year": "1982-83",
@@ -143,7 +179,10 @@
    "payments": 48810,
    "paymentsPct": 25.6,
    "balance": -3348,
-   "balancePct": -1.8
+   "balancePct": -1.8,
+   "investments": -1363,
+   "headline": -4711,
+   "headlinePct": -2.5
   },
   {
    "year": "1983-84",
@@ -154,7 +193,10 @@
    "payments": 56990,
    "paymentsPct": 26.5,
    "balance": -7008,
-   "balancePct": -3.3
+   "balancePct": -3.3,
+   "investments": -1136,
+   "headline": -8144,
+   "headlinePct": -3.8
   },
   {
    "year": "1984-85",
@@ -165,7 +207,10 @@
    "payments": 64853,
    "paymentsPct": 27.4,
    "balance": -6037,
-   "balancePct": -2.6
+   "balancePct": -2.6,
+   "investments": -922,
+   "headline": -6959,
+   "headlinePct": -2.9
   },
   {
    "year": "1985-86",
@@ -176,7 +221,10 @@
    "payments": 71328,
    "paymentsPct": 27.2,
    "balance": -5122,
-   "balancePct": -2
+   "balancePct": -2,
+   "investments": -810,
+   "headline": -5932,
+   "headlinePct": -2.3
   },
   {
    "year": "1986-87",
@@ -187,7 +235,10 @@
    "payments": 77158,
    "paymentsPct": 26.8,
    "balance": -2434,
-   "balancePct": -0.8
+   "balancePct": -0.8,
+   "investments": -545,
+   "headline": -2979,
+   "headlinePct": -1
   },
   {
    "year": "1987-88",
@@ -198,7 +249,10 @@
    "payments": 82039,
    "paymentsPct": 25.2,
    "balance": 1452,
-   "balancePct": 0.4
+   "balancePct": 0.4,
+   "investments": 657,
+   "headline": 2109,
+   "headlinePct": 0.6
   },
   {
    "year": "1988-89",
@@ -209,7 +263,10 @@
    "payments": 85326,
    "paymentsPct": 23.1,
    "balance": 5421,
-   "balancePct": 1.5
+   "balancePct": 1.5,
+   "investments": 168,
+   "headline": 5589,
+   "headlinePct": 1.5
   },
   {
    "year": "1989-90",
@@ -220,7 +277,10 @@
    "payments": 92684,
    "paymentsPct": 22.8,
    "balance": 5942,
-   "balancePct": 1.5
+   "balancePct": 1.5,
+   "investments": 1217,
+   "headline": 7159,
+   "headlinePct": 1.8
   },
   {
    "year": "1990-91",
@@ -231,7 +291,10 @@
    "payments": 100665,
    "paymentsPct": 24.1,
    "balance": -438,
-   "balancePct": -0.1
+   "balancePct": -0.1,
+   "investments": 1563,
+   "headline": 1125,
+   "headlinePct": 0.3
   },
   {
    "year": "1991-92",
@@ -242,7 +305,10 @@
    "payments": 108472,
    "paymentsPct": 25.5,
    "balance": -12631,
-   "balancePct": -3
+   "balancePct": -3,
+   "investments": 2156,
+   "headline": -10475,
+   "headlinePct": -2.5
   },
   {
    "year": "1992-93",
@@ -253,7 +319,10 @@
    "payments": 115751,
    "paymentsPct": 25.9,
    "balance": -18118,
-   "balancePct": -4.1
+   "balancePct": -4.1,
+   "investments": 2471,
+   "headline": -15647,
+   "headlinePct": -3.5
   },
   {
    "year": "1993-94",
@@ -264,7 +333,10 @@
    "payments": 122009,
    "paymentsPct": 26,
    "balance": -18185,
-   "balancePct": -3.9
+   "balancePct": -3.9,
+   "investments": 3447,
+   "headline": -14738,
+   "headlinePct": -3.1
   },
   {
    "year": "1994-95",
@@ -275,7 +347,10 @@
    "payments": 127619,
    "paymentsPct": 25.6,
    "balance": -14160,
-   "balancePct": -2.8
+   "balancePct": -2.8,
+   "investments": 1546,
+   "headline": -12614,
+   "headlinePct": -2.5
   },
   {
    "year": "1995-96",
@@ -286,7 +361,10 @@
    "payments": 135538,
    "paymentsPct": 25.5,
    "balance": -11109,
-   "balancePct": -2.1
+   "balancePct": -2.1,
+   "investments": 5188,
+   "headline": -5921,
+   "headlinePct": -1.1
   },
   {
    "year": "1996-97",
@@ -297,7 +375,10 @@
    "payments": 139689,
    "paymentsPct": 25,
    "balance": -6099,
-   "balancePct": -1.1
+   "balancePct": -1.1,
+   "investments": 7241,
+   "headline": 1142,
+   "headlinePct": 0.2
   },
   {
    "year": "1997-98",
@@ -308,7 +389,10 @@
    "payments": 140587,
    "paymentsPct": 23.8,
    "balance": 149,
-   "balancePct": 0
+   "balancePct": 0,
+   "investments": 15154,
+   "headline": 15303,
+   "headlinePct": 2.6
   },
   {
    "year": "1998-99",
@@ -319,7 +403,10 @@
    "payments": 148175,
    "paymentsPct": 23.8,
    "balance": 3889,
-   "balancePct": 0.6
+   "balancePct": 0.6,
+   "investments": 6948,
+   "headline": 10837,
+   "headlinePct": 1.7
   },
   {
    "year": "1999-00",
@@ -330,7 +417,10 @@
    "payments": 153192,
    "paymentsPct": 23.1,
    "balance": 13007,
-   "balancePct": 2
+   "balancePct": 2,
+   "investments": 9500,
+   "headline": 22507,
+   "headlinePct": 3.4
   },
   {
    "year": "2000-01",
@@ -341,7 +431,10 @@
    "payments": 177123,
    "paymentsPct": 25,
    "balance": 5872,
-   "balancePct": 0.8
+   "balancePct": 0.8,
+   "investments": 5673,
+   "headline": 11545,
+   "headlinePct": 1.6
   },
   {
    "year": "2001-02",
@@ -352,7 +445,10 @@
    "payments": 188655,
    "paymentsPct": 24.9,
    "balance": -1067,
-   "balancePct": -0.1
+   "balancePct": -0.1,
+   "investments": 3422,
+   "headline": 2355,
+   "headlinePct": 0.3
   },
   {
    "year": "2002-03",
@@ -363,7 +459,10 @@
    "payments": 197243,
    "paymentsPct": 24.5,
    "balance": 7370,
-   "balancePct": 0.9
+   "balancePct": 0.9,
+   "investments": -229,
+   "headline": 7141,
+   "headlinePct": 0.9
   },
   {
    "year": "2003-04",
@@ -374,7 +473,10 @@
    "payments": 209785,
    "paymentsPct": 24.2,
    "balance": 7990,
-   "balancePct": 0.9
+   "balancePct": 0.9,
+   "investments": -452,
+   "headline": 7538,
+   "headlinePct": 0.9
   },
   {
    "year": "2004-05",
@@ -385,7 +487,10 @@
    "payments": 222407,
    "paymentsPct": 24,
    "balance": 13577,
-   "balancePct": 1.5
+   "balancePct": 1.5,
+   "investments": -1139,
+   "headline": 12438,
+   "headlinePct": 1.3
   },
   {
    "year": "2005-06",
@@ -396,7 +501,10 @@
    "payments": 240136,
    "paymentsPct": 24,
    "balance": 15757,
-   "balancePct": 1.6
+   "balancePct": 1.6,
+   "investments": -1647,
+   "headline": 14160,
+   "headlinePct": 1.4
   },
   {
    "year": "2006-07",
@@ -407,7 +515,10 @@
    "payments": 253321,
    "paymentsPct": 23.2,
    "balance": 17190,
-   "balancePct": 1.6
+   "balancePct": 1.6,
+   "investments": 7403,
+   "headline": 26720,
+   "headlinePct": 2.4
   },
   {
    "year": "2007-08",
@@ -418,7 +529,10 @@
    "payments": 271843,
    "paymentsPct": 23,
    "balance": 19754,
-   "balancePct": 1.7
+   "balancePct": 1.7,
+   "investments": 5108,
+   "headline": 28181,
+   "headlinePct": 2.4
   },
   {
    "year": "2008-09",
@@ -429,7 +543,10 @@
    "payments": 316046,
    "paymentsPct": 25,
    "balance": -27013,
-   "balancePct": -2.1
+   "balancePct": -2.1,
+   "investments": -7889,
+   "headline": -31336,
+   "headlinePct": -2.5
   },
   {
    "year": "2009-10",
@@ -440,7 +557,10 @@
    "payments": 336900,
    "paymentsPct": 25.7,
    "balance": -54494,
-   "balancePct": -4.2
+   "balancePct": -4.2,
+   "investments": -4278,
+   "headline": -56516,
+   "headlinePct": -4.3
   },
   {
    "year": "2010-11",
@@ -451,7 +571,10 @@
    "payments": 346102,
    "paymentsPct": 24.3,
    "balance": -47463,
-   "balancePct": -3.3
+   "balancePct": -3.3,
+   "investments": -7028,
+   "headline": -51106,
+   "headlinePct": -3.6
   },
   {
    "year": "2011-12",
@@ -462,7 +585,10 @@
    "payments": 371032,
    "paymentsPct": 24.6,
    "balance": -43360,
-   "balancePct": -2.9
+   "balancePct": -2.9,
+   "investments": -5866,
+   "headline": -47023,
+   "headlinePct": -3.1
   },
   {
    "year": "2012-13",
@@ -473,7 +599,10 @@
    "payments": 367204,
    "paymentsPct": 23.7,
    "balance": -18834,
-   "balancePct": -1.2
+   "balancePct": -1.2,
+   "investments": -4802,
+   "headline": -20954,
+   "headlinePct": -1.4
   },
   {
    "year": "2013-14",
@@ -484,7 +613,10 @@
    "payments": 406430,
    "paymentsPct": 25.3,
    "balance": -48456,
-   "balancePct": -3
+   "balancePct": -3,
+   "investments": -6371,
+   "headline": -52479,
+   "headlinePct": -3.3
   },
   {
    "year": "2014-15",
@@ -495,7 +627,10 @@
    "payments": 412079,
    "paymentsPct": 25.2,
    "balance": -37867,
-   "balancePct": -2.3
+   "balancePct": -2.3,
+   "investments": -5158,
+   "headline": -38936,
+   "headlinePct": -2.4
   },
   {
    "year": "2015-16",
@@ -506,7 +641,10 @@
    "payments": 423328,
    "paymentsPct": 25.3,
    "balance": -39606,
-   "balancePct": -2.4
+   "balancePct": -2.4,
+   "investments": -12684,
+   "headline": -49088,
+   "headlinePct": -2.9
   },
   {
    "year": "2016-17",
@@ -517,7 +655,10 @@
    "payments": 439375,
    "paymentsPct": 24.8,
    "balance": -33151,
-   "balancePct": -1.9
+   "balancePct": -1.9,
+   "investments": -13501,
+   "headline": -43008,
+   "headlinePct": -2.4
   },
   {
    "year": "2017-18",
@@ -528,7 +669,10 @@
    "payments": 452742,
    "paymentsPct": 24.4,
    "balance": -10141,
-   "balancePct": -0.5
+   "balancePct": -0.5,
+   "investments": -20041,
+   "headline": -25878,
+   "headlinePct": -1.4
   },
   {
    "year": "2018-19",
@@ -539,7 +683,10 @@
    "payments": 478098,
    "paymentsPct": 24.4,
    "balance": -690,
-   "balancePct": 0
+   "balancePct": 0,
+   "investments": -14387,
+   "headline": -7199,
+   "headlinePct": -0.4
   },
   {
    "year": "2019-20",
@@ -550,7 +697,10 @@
    "payments": 549634,
    "paymentsPct": 27.5,
    "balance": -85272,
-   "balancePct": -4.3
+   "balancePct": -4.3,
+   "investments": -13632,
+   "headline": -93868,
+   "headlinePct": -4.7
   },
   {
    "year": "2020-21",
@@ -561,7 +711,10 @@
    "payments": 654084,
    "paymentsPct": 31.2,
    "balance": -134171,
-   "balancePct": -6.4
+   "balancePct": -6.4,
+   "investments": -3364,
+   "headline": -137535,
+   "headlinePct": -6.6
   },
   {
    "year": "2021-22",
@@ -572,7 +725,10 @@
    "payments": 616320,
    "paymentsPct": 26.3,
    "balance": -31962,
-   "balancePct": -1.4
+   "balancePct": -1.4,
+   "investments": -1340,
+   "headline": -33302,
+   "headlinePct": -1.4
   },
   {
    "year": "2022-23",
@@ -583,7 +739,10 @@
    "payments": 627413,
    "paymentsPct": 24.3,
    "balance": 22064,
-   "balancePct": 0.9
+   "balancePct": 0.9,
+   "investments": -7962,
+   "headline": 14103,
+   "headlinePct": 0.5
   },
   {
    "year": "2023-24",
@@ -594,7 +753,10 @@
    "payments": 672806,
    "paymentsPct": 25.1,
    "balance": 15779,
-   "balancePct": 0.6
+   "balancePct": 0.6,
+   "investments": -1816,
+   "headline": 13963,
+   "headlinePct": 0.5
   },
   {
    "year": "2024-25",
@@ -605,7 +767,10 @@
    "payments": 726941,
    "paymentsPct": 26.1,
    "balance": -9990,
-   "balancePct": -0.4
+   "balancePct": -0.4,
+   "investments": -11775,
+   "headline": -21765,
+   "headlinePct": -0.8
   },
   {
    "year": "2025-26",
@@ -616,7 +781,10 @@
    "payments": 786612,
    "paymentsPct": 26.8,
    "balance": -22254,
-   "balancePct": -0.8
+   "balancePct": -0.8,
+   "investments": -13832,
+   "headline": -36087,
+   "headlinePct": -1.2
   },
   {
    "year": "2026-27",
@@ -627,7 +795,10 @@
    "payments": 831951,
    "paymentsPct": 26.9,
    "balance": -25062,
-   "balancePct": -0.8
+   "balancePct": -0.8,
+   "investments": -35330,
+   "headline": -60393,
+   "headlinePct": -2
   },
   {
    "year": "2027-28",
@@ -638,7 +809,10 @@
    "payments": 855064,
    "paymentsPct": 26.9,
    "balance": -34189,
-   "balancePct": -1.1
+   "balancePct": -1.1,
+   "investments": -30202,
+   "headline": -64392,
+   "headlinePct": -2
   },
   {
    "year": "2028-29",
@@ -649,7 +823,10 @@
    "payments": 886990,
    "paymentsPct": 26.7,
    "balance": -46646,
-   "balancePct": -1.4
+   "balancePct": -1.4,
+   "investments": -25594,
+   "headline": -72240,
+   "headlinePct": -2.2
   },
   {
    "year": "2029-30",
@@ -660,7 +837,10 @@
    "payments": 921701,
    "paymentsPct": 26.3,
    "balance": -29760,
-   "balancePct": -0.9
+   "balancePct": -0.9,
+   "investments": -16046,
+   "headline": -45806,
+   "headlinePct": -1.3
   }
  ],
  "receipts": {
@@ -715,7 +895,7 @@
    "estimate": 806889
   }
  },
- "source": "MYEFO 2026-27, Table 3.6 (receipts by type) and Appendix E, Tables E.1 and E.3",
+ "source": "MYEFO 2026-27, Table 3.6 (receipts by type) and Appendix E, Tables E.1, E.2 and E.3",
  "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
- "lastChecked": "2026-12-30"
+ "lastChecked": "2027-01-01"
 }

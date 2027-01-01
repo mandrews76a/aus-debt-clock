@@ -231,7 +231,7 @@ export const GLOSSARY = [
   { id: 'words-productivity', title: 'Productivity', keys: ['pd-output', 'pd-unitcost', 'pd-ppp', 'pd-why', 'pd-slow'] },
   { id: 'words-rates', title: 'Interest rates', keys: ['rt-bond', 'rt-real', 'rt-why', 'rt-spread'] },
   { id: 'words-households', title: 'Households', keys: ['hh-income', 'hh-perperson', 'hh-saving', 'hh-debt', 'hh-repayments', 'hh-gap', 'hh-wealth', 'hh-energy', 'hh-feel', 'hh-risk'] },
-  { id: 'words-budget', title: 'Tax and spending', keys: ['bg-balance', 'bg-receipts', 'bg-spending', 'bg-share', 'bg-deficit'] },
+  { id: 'words-budget', title: 'Tax and spending', keys: ['bg-balance', 'bg-receipts', 'bg-spending', 'bg-share', 'bg-headline', 'bg-deficit'] },
   { id: 'words-trade', title: 'Trade and the dollar', keys: ['tr-balance', 'tr-dollar', 'tr-terms', 'tr-current', 'tr-falls', 'tr-why', 'tr-real'] },
   { id: 'words-building', title: 'Building and population', keys: ['bd-approvals', 'bd-homes', 'bd-spend', 'bd-built'] },
   { id: 'words-business', title: 'Business', keys: ['bz-invest', 'bz-insolvency', 'bz-why', 'bz-closed'] },

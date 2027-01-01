@@ -20,6 +20,18 @@ export function balanceFinding(years) {
   };
 }
 
+/** The next year's expected balance, measured both ways. */
+export function twoBalancesFinding(years) {
+  const r = firstEstimate(years) ?? latestActual(years);
+  const words = (v) => (v === 0 ? 'balance of zero' : `${v < 0 ? 'deficit' : 'surplus'} of ${audWords(Math.abs(v) * 1e6)}`);
+  const extra = r.investments;
+  return {
+    headline: `The federal government ${r.estimate ? 'expects' : 'had'} a headline ${words(r.headline)} in ${r.year}, and an underlying ${words(r.balance)}`,
+    detail: `The headline figure also counts ${audWords(Math.abs(extra) * 1e6)} ${extra < 0 ? 'more going out than coming in' : 'more coming in than going out'} for government loans and investments, such as student loans.`,
+    year: r.year,
+  };
+}
+
 export function taxFinding(years) {
   const now = latestActual(years);
   const real = years.filter((r) => !r.estimate);
@@ -47,7 +59,7 @@ export function receiptFinding(r) {
 
 /** Spending areas for the year, largest first, with everything not listed as one last row. */
 export function spendingRows({ items, totalExpenses }) {
-  const rows = items.map((x) => ({ label: x.label, value: x.value, share: share(x.value, totalExpenses) })).sort((a, b) => b.value - a.value);
+  const rows = items.map((x) => ({ label: x.label, value: x.value, share: share(x.value, totalExpenses), isInterest: Boolean(x.isInterest) })).sort((a, b) => b.value - a.value);
   const rest = totalExpenses - items.reduce((s, x) => s + x.value, 0);
   return [...rows, { label: 'Everything else', value: rest, share: share(rest, totalExpenses) }];
 }

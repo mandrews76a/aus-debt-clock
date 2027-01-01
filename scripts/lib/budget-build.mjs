@@ -1,4 +1,4 @@
-// Pure helpers for scripts/update-budget.mjs: reads three tables of a Budget or MYEFO from text.
+// Pure helpers for scripts/update-budget.mjs: reads four tables of a Budget or MYEFO from text.
 const num = (s) => (s === '-' ? 0 : Number(s.replace(/,/g, '')));
 const clean = (text) => text.replace(/\u2013/g, '-').split(/\r?\n/).map((l) => l.trim().replace(/\s+/g, ' '));
 
@@ -29,11 +29,14 @@ export function parseReceipts(text) {
   return { years: years.slice(0, 2), rows };
 }
 
-/** Tables E.1 (receipts, payments, balance) and E.3 (taxation receipts) -> one row per year. */
+/** Tables E.1 (receipts, payments, balance), E.2 (headline balance) and E.3 (taxation receipts) -> one row per year. */
 export function parseHistory(text) {
   const e1 = {};
+  const e2 = {};
   const e3 = {};
+  let table = null; // E.2 and E.3 both have six columns, so the title above the rows decides
   for (const l of clean(text)) {
+    table = l.match(/^Table (\w+\.\d+):/)?.[1] ?? table;
     const y = l.match(/^(\d{4}-\d{2})( ?\(e\))? (.+)$/);
     if (!y) continue;
     const v = y[3].split(' ');
@@ -42,7 +45,11 @@ export function parseHistory(text) {
     if (v.length === 8) {
       if (e1[y[1]]) throw new Error(`Table E.1: ${y[1]} appears twice`);
       e1[y[1]] = { estimate: Boolean(y[2]), receipts: num(v[0]), receiptsPct: num(v[1]), payments: num(v[2]), paymentsPct: num(v[4]), balance: num(v[6]), balancePct: num(v[7]) };
-    } else if (v.length === 6) {
+    } else if (v.length === 6 && table === 'E.2') {
+      // E.2: receipts $m, payments $m, investments $m, %, headline balance $m, %
+      if (e2[y[1]]) throw new Error(`Table E.2: ${y[1]} appears twice`);
+      e2[y[1]] = { receipts: num(v[0]), payments: num(v[1]), investments: num(v[2]), headline: num(v[4]), headlinePct: num(v[5]) };
+    } else if (v.length === 6 && table === 'E.3') {
       // E.3: tax $m, %, non-tax $m, %, total $m, %
       if (e3[y[1]]) throw new Error(`Table E.3: ${y[1]} appears twice`);
       e3[y[1]] = { tax: num(v[0]), taxPct: num(v[1]), nonTax: num(v[2]), total: num(v[4]) };
@@ -52,11 +59,13 @@ export function parseHistory(text) {
   if (years.length < 55 || years[0] !== '1970-71') throw new Error(`expected every year from 1970-71, got ${years.length} from ${years[0]}`);
   return years.map((y, i) => {
     if (Number(y.slice(0, 4)) !== 1970 + i) throw new Error(`a year is missing before ${y}`);
-    const [a, b] = [e1[y], e3[y]];
+    const [a, h, b] = [e1[y], e2[y], e3[y]];
+    if (!h) throw new Error(`Table E.2 has no ${y}`);
     if (!b) throw new Error(`Table E.3 has no ${y}`);
+    if (h.receipts !== a.receipts || h.payments !== a.payments || Math.abs(h.receipts - h.payments + h.investments - h.headline) > 2) throw new Error(`${y}: Tables E.1 and E.2 disagree`);
     if (b.total !== a.receipts || Math.abs(b.tax + b.nonTax - b.total) > 2) throw new Error(`${y}: Tables E.1 and E.3 disagree`);
     // From 2005-06 to 2019-20 the Future Fund's earnings are also taken off, so only a rough match is expected.
     if (Math.abs(a.receipts - a.payments - a.balance) > 9000) throw new Error(`${y}: balance does not fit receipts and payments`);
-    return { year: y, estimate: a.estimate, receipts: a.receipts, receiptsPct: a.receiptsPct, taxPct: b.taxPct, payments: a.payments, paymentsPct: a.paymentsPct, balance: a.balance, balancePct: a.balancePct };
+    return { year: y, estimate: a.estimate, receipts: a.receipts, receiptsPct: a.receiptsPct, taxPct: b.taxPct, payments: a.payments, paymentsPct: a.paymentsPct, balance: a.balance, balancePct: a.balancePct, investments: h.investments, headline: h.headline, headlinePct: h.headlinePct };
   });
 }

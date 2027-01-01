@@ -21,7 +21,7 @@ export function setupStates(statesData, popData) {
     return;
   }
   $('state-basis').textContent = statesData.basis;
-  let current = 'total';
+  let current = 'perPerson';
   const render = () => {
     const { heading, rows } = stateRows(statesData, popData, current);
     $('state-heading-text').textContent = heading;

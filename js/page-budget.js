@@ -2,7 +2,7 @@
 import { loadData } from './data.js';
 import { renderAllExplainers } from './explainer.js';
 import { startOf } from './economy.js';
-import { balanceFinding, taxFinding, receiptFinding, areasFinding, receiptRows, spendingRows, firstEstimate, latestActual, endYear } from './budget.js';
+import { balanceFinding, twoBalancesFinding, taxFinding, receiptFinding, areasFinding, receiptRows, spendingRows, firstEstimate, latestActual, endYear } from './budget.js';
 import { $, el, link, setFinding, unavailable, pageState, startButtons, lineTool, bars, initWorld, oecdCredit } from './economy-ui.js';
 import { pct, audShort, dateLabel } from './format.js';
 
@@ -14,26 +14,31 @@ const cited = (x) => [link(x.source, x.sourceUrl), ` (checked ${dateLabel(x.last
 const oneLine = (f) => ({ ...f, headline: f.headline.replace(/(\d{4})-(\d{2})/g, '$1\u2011$2') }); // years such as 2026-27 stay on one line
 const money = (r) => ({ label: r.label, value: r.value, text: `${audShort(r.value)} (${pct(r.share)})` });
 
-if (!d.budget) unavailable('bb-finding', 'br-finding', 'bt-finding');
+if (!d.budget) unavailable('bb-finding', 'b2-finding', 'br-finding', 'bt-finding');
 else {
   const { years, receipts } = d.budget;
   const est = firstEstimate(years);
   const pts = (key) => (from) => years.filter((r) => !from || endYear(r.year) >= Number(from.slice(0, 4))).map((r) => ({ x: endYear(r.year), label: r.year, value: r[key], projected: r.estimate }));
   const opts = { fmt: pct, axis: (v) => `${v}%`, xHeading: 'Financial year', projectionFrom: est ? endYear(est.year) : undefined, projectedNote: 'official estimate' };
   setFinding('bb-finding', oneLine(balanceFinding(years)));
+  setFinding('b2-finding', oneLine(twoBalancesFinding(years)));
   setFinding('bt-finding', oneLine(taxFinding(years)));
   setFinding('br-finding', oneLine(receiptFinding(receipts)));
   const drawBalance = lineTool({ chart: 'bb-chart', table: 'bb-table', lines: 'bb-lines' }, [
     { key: 'p', name: 'Money out (payments)', short: 'Out', mid: 'Money out', points: pts('paymentsPct') },
     { key: 'r', name: 'Money in (receipts)', short: 'In', mid: 'Money in', points: pts('receiptsPct') },
   ], { ...opts, fitY: true, label: 'federal payments and receipts as a share of the economy' });
+  const drawTwo = lineTool({ chart: 'b2-chart', table: 'b2-table', lines: 'b2-lines' }, [
+    { key: 'h', name: 'Headline balance', short: 'Headline', points: pts('headlinePct') },
+    { key: 'u', name: 'Underlying balance', short: 'Underlying', points: pts('balancePct') },
+  ], { ...opts, label: 'headline and underlying cash balance as a share of the economy' });
   const drawTax = lineTool({ chart: 'bt-chart', table: 'bt-table' }, [{ key: 't', name: 'Federal tax', short: 'Tax', points: pts('taxPct') }], { ...opts, fitY: true, label: 'federal tax as a share of the economy' });
   const mark = startButtons($('bb-starts'), state, () => draw());
   const draw = () => {
     save();
     mark();
     const from = startOf(state.start, `${endYear(latestActual(years).year)}-Q2`);
-    for (const f of [drawBalance, drawTax]) f(from);
+    for (const f of [drawBalance, drawTwo, drawTax]) f(from);
   };
   draw();
   const rows = receiptRows(receipts);
@@ -44,7 +49,7 @@ else {
     el('thead', {}, el('tr', {}, ...['Type', `${receipts.actualYear} (actual)`, `${receipts.estimateYear} (estimate)`].map((t) => cell('th', t)))),
     el('tbody', {}, ...rows.map((r) => el('tr', {}, cell('td', r.label), cell('td', audShort(r.actual)), cell('td', audShort(r.value)))),
       el('tr', {}, cell('td', 'Total'), cell('td', audShort(receipts.total.actual * 1e6)), cell('td', audShort(receipts.total.estimate * 1e6))))));
-  for (const id of ['bb-source', 'bt-source', 'br-source']) $(id).replaceChildren('Source: ', ...cited(d.budget));
+  for (const id of ['bb-source', 'b2-source', 'bt-source', 'br-source']) $(id).replaceChildren('Source: ', ...cited(d.budget));
 }
 if (!d.spending) unavailable('bs-finding');
 else {

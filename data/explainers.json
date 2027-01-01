@@ -1056,16 +1056,30 @@
         "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
       }
     },
+    "bg-headline": {
+      "title": "Headline cash balance",
+      "short": "The budget balance once money the government lends, invests or gets back is counted.",
+      "what": "Cash coming in minus cash going out, including loans and investments made for policy reasons.",
+      "contains": "Everything in the underlying balance, plus student loans, loans for energy projects and housing, and money put into government-owned businesses.",
+      "goodFor": "Seeing how much cash the government needs in a year. It is usually closer to the change in debt.",
+      "notTell": "Whether the loans and investments will be paid back or earn money. The government gets an asset in return, unlike with most payments.",
+      "risesFalls": "It worsens when the government lends or invests more. It improves when loans are repaid or government businesses are sold.",
+      "official": {
+        "text": "calculated by adding net cash flows from investments in financial assets for policy purposes to the underlying cash balance",
+        "source": "MYEFO 2026-27, Part 7",
+        "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
+      }
+    },
     "bg-deficit": {
       "title": "Does a deficit add to debt?",
       "short": "Usually, yes. The government borrows to cover most of the gap.",
       "body": [
         "When the government pays out more than it receives, it usually borrows the difference by selling bonds. That adds to gross debt.",
-        "When it receives more than it pays out, it can repay debt or save the money.",
-        "Debt can also change for other reasons. For example, money lent to students is not part of the underlying cash balance, but it still has to be found."
+        "The underlying balance leaves out money the government lends or invests. That money still has to be found, so the headline balance is usually the closer guide to how much the government needs to borrow.",
+        "Neither balance matches the change in debt exactly. The government can also use cash it already holds, and the amount of bonds it must sell depends on their price."
       ],
       "link": {
-        "text": "MYEFO 2026-27, Appendix E",
+        "text": "MYEFO 2026-27, Parts 3 and 4",
         "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
       }
     },

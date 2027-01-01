@@ -411,7 +411,9 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
     const { end, rows } = H.compareRows(data, state.selected, o);
     const w = H.words(state.measure, { code: 'XX' });
     const ok = rows.filter((r) => r.available);
-    $('hlw-finding').textContent = H.compareFinding(rows, state.measure, state.delay);
+    const found = H.compareFinding(rows, state.measure, state.delay);
+    $('hlw-finding').textContent = found.text;
+    $('hlw-finding-detail').textContent = found.detail;
     const yearly = H.isYearly(state.measure);
     const endText = !end ? '' : yearly ? `ends in ${end.slice(0, 4)} (house prices to the December quarter${ok.some((r) => r.m.endQ !== 4) ? ", or to the end of a country's own reporting year" : ''})` : `ends in the ${quarterLabel(end)}`;
     $('hlw-showing').replaceChildren('Showing: ', el('strong', { textContent: `${H.MEASURES[state.measure].label.toLowerCase()}${yearly ? ' (IMF figures)' : ''}, ${H.PERIODS[state.period].label.toLowerCase()}, ${state.delay ? `house prices ${H.delayShort(state.delay, yearly)} later` : 'no delay'}, house prices ${H.effectiveBasis(state.measure, state.basis) === 'real' ? 'after' : 'before'} inflation` }),

@@ -164,13 +164,15 @@ const fakeAu = (vals) => ({ quarters: ['2000-Q1', '2026-Q3'], lines: Object.from
 
 test('main finding: all rising', () => {
   const f = housingFinding(fakeAu({ house: [100, 515.3], cpi: [100, 214.1], wages: [100, 227.6], money: [100, 727.8] }), '2000-Q1', LINES);
-  assert.equal(f.text, 'Since the March quarter 2000, house prices have grown 415%, consumer prices 114%, wages 128% and the money supply 628%');
+  assert.equal(f.text, 'Since the March quarter 2000, house prices have grown 415%');
+  assert.equal(f.detail, 'Consumer prices have grown 114%, wages 128% and the money supply 628%.');
 });
 
 test('main finding: falls and no change get their own verbs', () => {
   const f = housingFinding(fakeAu({ house: [100, 96.5], cpi: [100, 105], wages: [100, 100.02], money: [100, 90] }), '2000-Q1', LINES);
   assert.equal(f.kind, 'mixed');
-  assert.equal(f.text, 'Since the March quarter 2000, house prices have fallen 3.5%, consumer prices have grown 5.0%, wages have not changed and the money supply has fallen 10%');
+  assert.equal(f.text, 'Since the March quarter 2000, house prices have fallen 3.5%');
+  assert.equal(f.detail, 'Consumer prices have grown 5.0%, wages have not changed and the money supply has fallen 10%.');
   const all = housingFinding(fakeAu({ house: [100, 90], cpi: [100, 95] }), '2000-Q1', ['house', 'cpi']);
   assert.equal(all.kind, 'down');
   const none = housingFinding(fakeAu({ house: [100, 100] }), '2000-Q1', ['house']);
@@ -179,7 +181,8 @@ test('main finding: falls and no change get their own verbs', () => {
 
 test('main finding: lines switched off are left out; with none on, it says so', () => {
   const d = fakeAu({ house: [100, 200], cpi: [100, 150], wages: [100, 160], money: [100, 300] });
-  assert.equal(housingFinding(d, '2000-Q1', ['house', 'wages']).text, 'Since the March quarter 2000, house prices have grown 100% and wages 60%');
+  assert.deepEqual(housingFinding(d, '2000-Q1', ['house', 'wages']), { kind: 'up', text: 'Since the March quarter 2000, house prices have grown 100%', detail: 'Wages have grown 60%.' });
+  assert.equal(housingFinding(d, '2000-Q1', ['cpi']).detail, '');
   assert.equal(housingFinding(d, '2000-Q1', ['cpi']).text, 'Since the March quarter 2000, consumer prices have grown 50%');
   assert.equal(housingFinding(d, '2000-Q1', []).kind, 'empty');
 });
@@ -188,7 +191,7 @@ test('main finding for each start year on the real data never says "cause"', () 
   for (const s of STARTS) {
     const f = housingFinding(au, startQuarter(au, s.key), LINES);
     assert.match(f.text, /^Since the (March|June|September|December) quarter \d{4}, house prices have/);
-    assert.ok(!/caus/i.test(f.text));
+    assert.ok(!/caus/i.test(f.text + f.detail));
   }
 });
 
@@ -208,27 +211,27 @@ const fakeCountries = (vals) => ({
 test('comparison finding: one other country, rise and fall', () => {
   const d = fakeCountries({ AU: [100, 124], NZ: [100, 106.5] });
   const res = compareRows(d, ['NZ'], 'real', 10);
-  assert.equal(housingCompareFinding(d, res, 'real', 10).text, 'Over the 10 years to the June quarter 2026, house prices in Australia grew 24% after inflation, compared with a rise of 6.5% in New Zealand');
+  assert.deepEqual(housingCompareFinding(d, res, 'real', 10), { kind: 'pair', text: 'House prices in Australia grew 24% over 10 years, after inflation', detail: 'In New Zealand they grew 6.5%, over the 10 years to the June quarter 2026.' });
   const d2 = fakeCountries({ AU: [100, 95], US: [100, 100] });
   const res2 = compareRows(d2, ['US'], 'real', 10);
-  assert.equal(housingCompareFinding(d2, res2, 'real', 10).text, 'Over the 10 years to the June quarter 2026, house prices in Australia fell 5.0% after inflation, compared with no change in the United States');
+  assert.deepEqual(housingCompareFinding(d2, res2, 'real', 10), { kind: 'pair', text: 'House prices in Australia fell 5.0% over 10 years, after inflation', detail: 'In the United States they did not change, over the 10 years to the June quarter 2026.' });
 });
 
 test('comparison finding: rank among several, and no data', () => {
   const d = fakeCountries({ AU: [100, 124], NZ: [100, 106], US: [100, 130], JP: [100, 120] });
   const res = compareRows(d, ['G7'], 'real', 10);
-  assert.equal(housingCompareFinding(d, res, 'real', 10).text, 'Over the 10 years to the June quarter 2026, house prices in Australia grew 24% after inflation: the 2nd highest of the 4 countries shown');
+  assert.equal(housingCompareFinding(d, res, 'real', 10).detail, 'That is the 2nd highest of the 4 countries shown, over the 10 years to the June quarter 2026.');
   const top = fakeCountries({ AU: [100, 200], NZ: [100, 106], US: [100, 130] });
-  assert.match(housingCompareFinding(top, compareRows(top, ['G7'], 'real', 10), 'real', 10).text, /: the highest of the 3 countries shown$/);
+  assert.match(housingCompareFinding(top, compareRows(top, ['G7'], 'real', 10), 'real', 10).detail, /^That is the highest of the 3 countries shown,/);
   const low = fakeCountries({ AU: [100, 101], NZ: [100, 106], US: [100, 130] });
-  assert.match(housingCompareFinding(low, compareRows(low, ['G7'], 'real', 10), 'real', 10).text, /: the lowest of the 3 countries shown$/);
+  assert.match(housingCompareFinding(low, compareRows(low, ['G7'], 'real', 10), 'real', 10).detail, /^That is the lowest of the 3 countries shown,/);
   const nd = { groups: {}, countries: { AU: fakeCountries({ AU: [100, 124] }).countries.AU } };
-  assert.equal(housingCompareFinding(nd, compareRows(nd, ['AR'], 'real', 10), 'real', 10).text, 'Over the 10 years to the June quarter 2026, house prices in Australia grew 24% after inflation; there is no figure for AR for that period'.replace('AR', 'Argentina'));
+  assert.equal(housingCompareFinding(nd, compareRows(nd, ['AR'], 'real', 10), 'real', 10).detail, 'That is over the 10 years to the June quarter 2026. There is no figure for Argentina for that period.');
 });
 
 test('comparison finding: before inflation, and a 1-year period', () => {
   const d = { groups: {}, countries: { AU: { name: 'Australia', nominal: { first: '2025-Q2', values: [100, null, null, null, 108] } } } };
-  assert.equal(housingCompareFinding(d, compareRows(d, [], 'nominal', 1), 'nominal', 1).text, 'Over the year to the June quarter 2026, house prices in Australia grew 8.0% before inflation');
+  assert.deepEqual(housingCompareFinding(d, compareRows(d, [], 'nominal', 1), 'nominal', 1), { kind: 'alone', text: 'House prices in Australia grew 8.0% over the year, before inflation', detail: 'That is over the year to the June quarter 2026.' });
 });
 
 // ---------- explainers ----------

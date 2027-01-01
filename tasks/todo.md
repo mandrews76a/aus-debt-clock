@@ -288,3 +288,16 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 - MYEFO Table E.2 reread separately: 300 figures, no differences. Tax checked against a second version at 2,190 incomes.
 - Against `main`, only the spending chart, the calculator and its assumptions differ, as intended (plus the default state view and the new wording).
 - The browser checks found a broken MYEFO link in the calculator's assumptions. Fixed, with a check added.
+
+## Improvements, stage 2: navigation and usability (2 Jan 2027)
+- [x] Phones: World in the bottom menu; "Compare trends" (was Links) under More, same address
+- [x] World: country, measure and year above the chart
+- [x] Home cards grouped: Government, Households, Economy
+- [x] Average home price section and its link hidden while there are no figures
+- [x] Headlines shortened; detail moved to the line below (`node tests/tools/headline-words.mjs 15` lists the long ones)
+- [x] All tests, then screenshots for approval
+
+### Review
+- 247 unit tests and 340 browser checks pass; every existing figure compared with `main` matches.
+- The checks found the longer "Compare trends" label pushed the menu 9px past the edge at 720px wide. Fixed.
+- Two headlines stay above 16 words (`hl-finding`, `lk-finding`): their hedging ("only slightly", "on average") is part of the meaning.

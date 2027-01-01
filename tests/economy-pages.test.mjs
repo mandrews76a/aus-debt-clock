@@ -44,15 +44,19 @@ test('countries are compared for one shared period; stopped and lagging series a
   assert.deepEqual(w.rows.map((r) => [r.code, r.value]), [['AU', 5], ['FR', null], ['JP', null], ['US', 7]]);
   assert.equal(w.rows[2].reason, 'figures stop in the March quarter 2020');
   assert.equal(w.groups[0].value, 4);
-  assert.equal(E.worldFinding(w, { subject: 'X', when: 'in P', fmt: (v) => `${v}%` }).text, "X was 5% in P, lower than the United States' 7%");
+  assert.deepEqual(E.worldFinding(w, { subject: 'X', when: 'in P', fmt: (v) => `${v}%` }), { headline: 'X was 5% in P', detail: "That is lower than the United States' 7%." });
 });
 
 test('the country sentence counts ties as neither higher nor lower', () => {
-  const f = (au, ...o) => E.worldFinding({ rows: [{ isAustralia: true, value: au }, ...o.map((value) => ({ value, name: 'Japan' }))] }, { subject: 'X', when: 'in P', fmt: String }).text;
-  assert.equal(f(5, 5.01, 6, 4), 'X was 5 in P, lower than in 1 and higher than in 1 of the 3 other countries shown');
-  assert.equal(f(5, 5, 6), 'X was 5 in P, lower than in 1 of the 2 other countries shown and the same as in the rest');
-  assert.equal(f(5, 6, 6), 'X was 5 in P, lower than in all 2 other countries shown');
-  assert.equal(f(5, 5.04), "X was 5 in P, the same as Japan's 5");
+  const f = (au, ...o) => E.worldFinding({ rows: [{ isAustralia: true, value: au }, ...o.map((value) => ({ value, name: 'Japan' }))] }, { subject: 'X', when: 'in P', fmt: String }).detail;
+  assert.equal(f(5, 5.01, 6, 4), 'That is lower than in 1 and higher than in 1 of the 3 other countries shown.');
+  assert.equal(f(5, 5, 6), 'That is lower than in 1 of the 2 other countries shown and the same as in the rest.');
+  assert.equal(f(5, 6, 6), 'That is lower than in all 2 other countries shown.');
+  assert.equal(f(5, 5.04), "That is the same as Japan's 5.");
+  // A long headline leaves out the period, which the page gives on its next line (checked in the browser).
+  const long = E.worldFinding({ rows: [{ isAustralia: true, value: 5 }, { value: 6, name: 'Japan' }] }, { subject: "Australia's average yearly growth in household income per person", when: 'over the 10 years to 2025', fmt: String });
+  assert.deepEqual(long, { headline: "Australia's average yearly growth in household income per person was 5", detail: "That is lower than Japan's 6." });
+  assert.equal(E.worldFinding({ rows: [{ isAustralia: true, value: null }] }, { subject: 'X', when: 'in P', fmt: String }).headline, 'Data unavailable for Australia in P');
 });
 
 test('address settings: bad values fall back, good ones survive a round trip', () => {
@@ -68,6 +72,9 @@ test('real data: every country and group in the measures has a name, and the hea
   for (const m of Object.values(d.measures)) for (const c of Object.keys(m.countries)) assert.ok(d.areas.countries[c]?.name, c);
   for (const g of Object.values(d.areas.groups)) for (const c of g.members) assert.ok(d.areas.countries[c]?.name, c);
   const A = d.australia;
+  const f = E.productivityFinding(A.productivity);
+  assert.match(f.headline, /^Output per hour worked has (grown|fallen|not changed).* on average (since|in the) \d{4}/);
+  assert.match(f.detail, /^In the \d{4}s it (grew|fell|did not change)/);
   const real = E.realRate(h.cash, h.cpi);
   for (const f of [E.unemploymentFinding(A.unemployment.monthly), E.vacancyFinding(E.perVacancy(A.unemployedCount, A.vacancyCount)), E.productivityFinding(A.productivity),
     E.payFinding({ earnings: A.earnings, output: E.yearGrowth(A.productivity), labourCosts: A.labourCosts }), E.cashRateFinding(h.today, h.decisions), E.realRateFinding(real, h.cash, h.cpi)]) {

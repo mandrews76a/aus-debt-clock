@@ -26,7 +26,7 @@ export function twoBalancesFinding(years) {
   const words = (v) => (v === 0 ? 'balance of zero' : `${v < 0 ? 'deficit' : 'surplus'} of ${audWords(Math.abs(v) * 1e6)}`);
   const extra = r.investments;
   return {
-    headline: `The federal government ${r.estimate ? 'expects' : 'had'} a headline ${words(r.headline)} in ${r.year}, and an underlying ${words(r.balance)}`,
+    headline: `${r.estimate ? 'Expected in' : 'In'} ${r.year}: a headline ${words(r.headline)} and an underlying ${words(r.balance)}`,
     detail: `The headline figure also counts ${audWords(Math.abs(extra) * 1e6)} ${extra < 0 ? 'more going out than coming in' : 'more coming in than going out'} for government loans and investments, such as student loans.`,
     year: r.year,
   };
@@ -52,8 +52,8 @@ export function receiptFinding(r) {
   const [a, b] = receiptRows(r).filter((x) => !['otherTax', 'nonTax'].includes(x.key));
   const low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
   return {
-    headline: `$${Math.round(a.share)} of every $100 the federal government expects to receive in ${r.estimateYear} is ${low(a.label)}`,
-    detail: `${b.label} is next, with $${Math.round(b.share)} of every $100.`,
+    headline: `$${Math.round(a.share)} of every $100 in expected federal receipts is ${low(a.label)}`,
+    detail: `This is the estimate for ${r.estimateYear}. ${b.label} is next, with $${Math.round(b.share)} of every $100.`,
   };
 }
 
@@ -67,7 +67,7 @@ export function areasFinding(spending) {
   const [a, b] = spendingRows(spending);
   const low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
   return {
-    headline: `$${Math.round(a.share)} of every $100 the federal government expects to spend in ${spending.year} goes on ${low(a.label)}`,
-    detail: `${b.label} is next, with $${Math.round(b.share)} of every $100.`,
+    headline: `$${Math.round(a.share)} of every $100 in expected federal spending goes on ${low(a.label)}`,
+    detail: `This is the estimate for ${spending.year}. ${b.label} is next, with $${Math.round(b.share)} of every $100.`,
   };
 }

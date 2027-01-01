@@ -18,8 +18,8 @@ export function incomeFinding(income, gdp) {
   const total = (s) => (at(s, start) == null || at(s, q) == null ? null : (at(s, q) / at(s, start) - 1) * 100);
   const [i, g] = [total(income), total(gdp)];
   return {
-    headline: `After inflation, household income per person was ${how} a year earlier in the ${quarterLabel(q)}`,
-    detail: i == null || g == null ? '' : `Since the ${quarterLabel(start)}, when these figures begin, it has ${moved(i)}. Output per person has ${moved(g)}.`,
+    headline: `Household income per person was ${how} a year earlier, after inflation`,
+    detail: `This is for the ${quarterLabel(q)}.${i == null || g == null ? '' : ` Since the ${quarterLabel(start)}, when these figures begin, it has ${moved(i)}. Output per person has ${moved(g)}.`}`,
     quarter: q,
   };
 }
@@ -30,8 +30,8 @@ export function growthFinding(growth, perPerson) {
   const verb = (v) => (v > 0 ? `grew ${pct(v)}` : v < 0 ? `shrank ${pct(-v)}` : 'did not grow');
   const each = b > 0 ? `up ${pct(b)}` : b < 0 ? `down ${pct(-b)}` : 'unchanged';
   return {
-    headline: `Australia's economy ${verb(a)} over the year to the ${quarterLabel(q)}. For each person, output was ${each}`,
-    detail: 'Inflation is removed from both. The gap between them is population growth.',
+    headline: `Australia's economy ${verb(a)} over the year. For each person, output was ${each}`,
+    detail: `Both are for the year to the ${quarterLabel(q)}, with inflation removed. The gap between them is population growth.`,
     quarter: q,
   };
 }

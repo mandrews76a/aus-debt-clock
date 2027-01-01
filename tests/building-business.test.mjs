@@ -69,10 +69,11 @@ test('building headlines', () => {
   assert.match(approvalsFinding(m).detail, /20\.0% more than the year before\. It is the most/);
   assert.match(approvalsFinding({ ...m, values: [...m.values].reverse() }).detail, /16\.7% fewer .*most in any 12 months was about 144,000, in the year to December 2024/);
   const slow = homesFinding(s([1000, 1000, 1000, 1000, 1020]), s([400, 400, 400, 400, 404]));
-  assert.match(slow.headline, /homes grew more slowly than the number of people over the year to the March quarter 2021/);
-  assert.match(slow.detail, /Homes grew 1\.0% and people 2\.0%\. There were 2\.52 people for each home, compared with 2\.50/);
+  assert.match(slow.headline, /homes grew more slowly than the number of people over the year$/);
+  assert.match(slow.detail, /Homes grew 1\.0% and people 2\.0% over the year to the March quarter 2021\. There were 2\.52 people for each home, compared with 2\.50/);
   assert.match(homesFinding(s([100, 100, 100, 100, 101]), s([40, 40, 40, 40, 42])).headline, /faster than/);
-  assert.match(homesFinding(s([100, 100, 100, 100, 101]), s([50, 50, 50, 50, 50.5])).headline, /both grew 1\.0%/);
+  assert.match(homesFinding(s([100, 100, 100, 100, 101]), s([50, 50, 50, 50, 50.5])).headline, /both grew 1\.0% over the year$/);
+  assert.match(homesFinding(s([100, 100, 100, 100, 101]), s([50, 50, 50, 50, 50.5])).detail, /^That is for the year to the March quarter 2021\. There were/);
   assert.match(spendingFinding(s([5, 5, 5, 5, 5.04])).detail, /the same as a year earlier/);
   assert.equal(Math.round(yearlyAverageGrowth(y([100, ...Array(9).fill(110), 121.9]), 10).values.at(-1) * 10) / 10, 2);
   assert.equal(yearlyAverageGrowth(y([1, 2]), 10), null);
@@ -82,8 +83,8 @@ test('building headlines', () => {
 });
 
 test('business headlines', () => {
-  assert.match(investmentFinding(s([12, 12, 12, 12, 13]), s([1, 1, 1, 1, -4])).headline, /13\.0% of the economy in the March quarter 2021, up from 12\.0% a year earlier/);
-  assert.match(investmentFinding(s([12, 12, 12, 12, 13]), s([1, 1, 1, 1, -4])).detail, /After inflation, it fell 4\.0%/);
+  assert.match(investmentFinding(s([12, 12, 12, 12, 13]), s([1, 1, 1, 1, -4])).headline, /13\.0% of the economy in the March quarter 2021$/);
+  assert.match(investmentFinding(s([12, 12, 12, 12, 13]), s([1, 1, 1, 1, -4])).detail, /^That is up from 12\.0% a year earlier\. After inflation, it fell 4\.0%/);
   const f = s([100, 100, 100, 100, 150, 150, 150, 150]);
   assert.match(insolvencyFinding(f).headline, /^600 companies became insolvent in the year to the December quarter 2021/);
   assert.match(insolvencyFinding(f).detail, /50\.0% more than the year before\. It is the most in any four quarters since these figures begin in 2020/);

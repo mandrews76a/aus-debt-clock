@@ -2,6 +2,7 @@
 // Usage: node tests/tools/links-review.mjs
 import fs from 'node:fs';
 import * as L from '../../js/links.js';
+const joined = (f) => `${f.text}. ${f.detail}`.trim();
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
 const data = { economy: read('economy'), housing: read('housing'), links: read('house-links'), money: read('money-prices'), history: read('history'), payments: read('federal-payments'), coverage: read('imf-coverage') };
 const reasons = read('link-reasons');
@@ -9,7 +10,7 @@ const out = ['# What moves together? Results to review', '', `Written by tests/t
 const cell = (c) => (!c ? '·' : c.blocked ? 'n/a' : !c.enough ? `(${c.n})` : c.flat ? 'flat' : c.strength === 'none' ? L.fmtR(c.r) : `**${L.fmtR(c.r)}**`);
 const grid = (code, period, delay) => {
   const g = L.grid(data, code, { period, delay });
-  out.push(L.gridText(g), '', `| First, then | ${g.keys.map((k) => L.MEASURES[k].label).join(' | ')} |`, `|---|${g.keys.map(() => '---').join('|')}|`, ...g.cells.map((r, i) => `| ${L.MEASURES[g.keys[i]].label} | ${r.map(cell).join(' | ')} |`), '');
+  out.push(joined(L.gridText(g)), '', `| First, then | ${g.keys.map((k) => L.MEASURES[k].label).join(' | ')} |`, `|---|${g.keys.map(() => '---').join('|')}|`, ...g.cells.map((r, i) => `| ${L.MEASURES[g.keys[i]].label} | ${r.map(cell).join(' | ')} |`), '');
 };
 out.push('## Part 1. Australia: every pair', '');
 for (const [p, { label }] of Object.entries(L.PERIODS)) for (const d of L.DELAYS_YEARLY) { out.push(`### ${label}, ${d ? `${L.delayShort(d, true)} later` : 'same time'}`, ''); grid('AU', p, d); }

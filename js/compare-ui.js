@@ -70,7 +70,7 @@ export function initCompare({ imf, fx, federal }) {
     render();
   });
 
-  // ----- presets: the six most used as quick buttons, the rest under "More options" -----
+  // ----- presets: the six most used as quick buttons, the rest under "More groups and countries" -----
   const presets = $('presets');
   const presetsMore = $('presets-more');
   for (const code of PRESETS) {
@@ -80,9 +80,8 @@ export function initCompare({ imf, fx, federal }) {
     b.addEventListener('click', () => select(code));
     (QUICK.includes(code) ? presets : presetsMore).append(b);
   }
-  // Arriving with settings that live under "More options": open it, so they can be seen.
-  const more = $('compare-more');
-  if (state.measure !== 'debt' || state.year !== defaultYear(imf, state.measure) || state.selected.some((c) => !QUICK.includes(c))) more.open = true;
+  // Arriving with a choice whose button is in that list: open it, so it can be seen.
+  if (state.selected.some((c) => PRESETS.includes(c) && !QUICK.includes(c))) $('compare-more').open = true;
 
   const errorEl = $('compare-error');
   function select(code) {
@@ -119,7 +118,6 @@ export function initCompare({ imf, fx, federal }) {
     for (const b of [...presets.children, ...presetsMore.children]) b.setAttribute('aria-pressed', String(selected.includes(b.dataset.code)));
     const f = compareFinding(imf, fx, measure, year, selected);
     $('compare-finding').textContent = f ? f.text : 'How does Australia compare?';
-    $('compare-showing').replaceChildren('Showing: ', el('strong', { textContent: imf.measures[measure].label }), `, ${year} (${yearStatus(year, imf)}). Change the measure or year under More options.`);
 
     // chips
     const chip = (code) => {

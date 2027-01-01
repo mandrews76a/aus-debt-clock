@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import * as H from '../../js/house-links.js';
 import { STRENGTHS, addQuarters } from '../../js/link.js';
 import { quarterLabel } from '../../js/housing.js';
+const joined = (f) => `${f.text}. ${f.detail}`.trim();
 
 const load = (n) => JSON.parse(fs.readFileSync(`data/${n}.json`, 'utf8'));
 const data = { housing: load('housing'), links: load('house-links'), money: load('money-prices') };
@@ -61,7 +62,7 @@ p();
 p('## Country comparison (G7, interest rates, since 2000, 12 months, before inflation)');
 p();
 const cmp = H.compareRows(data, ['G7'], { measure: 'rates' });
-p(`End quarter for everyone: ${quarterLabel(cmp.end)}. Finding: "${H.compareFinding(cmp.rows, 'rates', 12)}"`);
+p(`End quarter for everyone: ${quarterLabel(cmp.end)}. Finding: "${joined(H.compareFinding(cmp.rows, 'rates', 12))}"`);
 p();
 p('| Country | Correlation | Link | Direction | Quarters |');
 p('|---|---|---|---|---|');
@@ -111,8 +112,8 @@ for (const m of H.MEASURE_ORDER) p(`- Note under the ${m} chart: "${H.measureNot
 p('- Pandemic sentences: the same five forms as the money and prices tool (shared code in js/link.js).');
 p('- Comparison finding forms:');
 const fake = (dirs) => dirs.map((d) => (d === 'little' ? { available: true, res: { enough: false } } : { available: true, res: { enough: true, flat: false, direction: d } }));
-for (const dirs of [['opposite', 'opposite', null, 'little'], ['same', 'opposite'], [null, null], ['little']]) p(`  - "${H.compareFinding(fake(dirs), 'rates', 12)}"`);
-p(`  - "${H.compareFinding([], 'money', 12)}"`);
+for (const dirs of [['opposite', 'opposite', null, 'little'], ['same', 'opposite'], [null, null], ['little']]) p(`  - "${joined(H.compareFinding(fake(dirs), 'rates', 12))}"`);
+p(`  - "${joined(H.compareFinding([], 'money', 12))}"`);
 
 p();
 p('## Sources, series, date ranges and missing countries');

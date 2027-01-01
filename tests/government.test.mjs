@@ -62,9 +62,9 @@ test('Tables E.1, E.2 and E.3 are told apart by their titles and must agree', ()
 test('two balances: MYEFO figures and every version of the wording', () => {
   const row = (o) => [{ year: '2025-26', estimate: false }, { year: '2026-27', estimate: true, ...o }];
   const f = (o) => twoBalancesFinding(row(o));
-  assert.equal(f({ balance: -25062, headline: -60393, investments: -35330 }).headline, 'The federal government expects a headline deficit of $60.4 billion in 2026-27, and an underlying deficit of $25.1 billion');
+  assert.equal(f({ balance: -25062, headline: -60393, investments: -35330 }).headline, 'Expected in 2026-27: a headline deficit of $60.4 billion and an underlying deficit of $25.1 billion');
   assert.match(f({ balance: -25062, headline: -60393, investments: -35330 }).detail, /\$35\.3 billion more going out than coming in/);
-  assert.match(f({ balance: -1000, headline: 2000, investments: 3000 }).headline, /headline surplus of .*, and an underlying deficit of/);
+  assert.match(f({ balance: -1000, headline: 2000, investments: 3000 }).headline, /headline surplus of .* and an underlying deficit of/);
   assert.match(f({ balance: -1000, headline: 2000, investments: 3000 }).detail, /more coming in than going out/);
   const real = budget.years.find((r) => r.year === '2026-27');
   if (/MYEFO 2026-27/.test(budget.source)) assert.deepEqual([real.balance, real.headline, real.investments], [-25062, -60393, -35330]);
@@ -104,8 +104,10 @@ test('budget headlines cover deficits, surpluses and balance', () => {
   assert.match(balanceFinding([y('2024-25', 3000)]).headline, /\$3\.0 billion less than it received/);
   assert.match(balanceFinding([y('2024-25', 0)]).headline, /as much as it received/);
   assert.match(taxFinding([y('2000-01', 1, false, 22), y('2001-02', 1, false, 18), y('2002-03', 1, true, 30)]).detail, /from 18\.0% in 2001-02 to 22\.0% in 2000-01/);
-  assert.match(receiptFinding(budget.receipts).headline, /of every \$100 the federal government expects to receive in \d{4}-\d{2} is /);
-  assert.match(areasFinding(spending).headline, /of every \$100 the federal government expects to spend/);
+  assert.match(receiptFinding(budget.receipts).headline, /of every \$100 in expected federal receipts is /);
+  assert.match(areasFinding(spending).headline, /of every \$100 in expected federal spending goes on /);
+  assert.ok(receiptFinding(budget.receipts).detail.startsWith(`This is the estimate for ${budget.receipts.estimateYear}. `));
+  assert.ok(areasFinding(spending).detail.startsWith(`This is the estimate for ${spending.year}. `));
   assert.ok(Math.abs(receiptRows(budget.receipts).reduce((a, r) => a + r.share, 0) - 100) < 0.01);
   const rows = spendingRows(spending);
   assert.ok(Math.abs(rows.reduce((a, r) => a + r.value, 0) - spending.totalExpenses) < 1 && rows.at(-1).value > 0);
@@ -121,7 +123,8 @@ test('trade headlines cover both directions', () => {
   assert.match(termsFinding(s([100, 120, 100, 100, 90])).detail, /highest in the June quarter 2020, and are now 25\.0% below/);
   assert.match(termsFinding(s([100, 100, 100, 100, 130])).detail, /highest level in this series/);
   assert.match(currentAccountFinding(s([1.2, -2, -3])).detail, /last surplus was in the March quarter 2020/);
-  assert.match(currentAccountFinding(s([-1, 2])).headline, /surplus equal to 2\.0%/);
+  assert.match(currentAccountFinding(s([-1, 2])).headline, /surplus equal to 2\.0% of the economy$/);
+  assert.match(currentAccountFinding(s([-1, 2])).detail, /^This is for the June quarter 2020\. The last deficit was/);
   const m = { first: '2020-01', values: [70, ...Array(11).fill(80), 60] };
   assert.match(dollarFinding(m, s([100, 100, 100, 100, 95])).headline, /averaged 60\.0 US cents in January 2021/);
   assert.match(dollarFinding(m, s([100, 100, 100, 100, 95])).detail, /down from 70\.0 US cents .*it fell 5\.0% over the year/);

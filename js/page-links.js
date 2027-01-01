@@ -174,7 +174,9 @@ function init(data, reasons, explainers) {
   function renderGrid() {
     const g = L.grid(data, state.country, { period: state.period, delay: state.delay });
     const lbl = (k) => L.wordsFor(k, state.country).label;
-    $('lg-finding').textContent = L.gridText(g);
+    const found = L.gridText(g);
+    $('lg-finding').textContent = found.text;
+    $('lg-finding-detail').textContent = found.detail;
     $('lg-intro').textContent = `${country()}, ${L.PERIODS[state.period].label.toLowerCase()}. Each row's measure is compared with each column's measure ${g.delay ? `${L.delayShort(g.delay, true)} later` : 'at the same time'}. Choose a number to see that pair above.${g.missing.length ? ` No figures for: ${list(g.missing.map((k) => L.MEASURES[k].label.toLowerCase()))}.` : ''}`;
     const cell = (c, i, j) => {
       const td = el('td');
@@ -203,9 +205,11 @@ function init(data, reasons, explainers) {
     const why = L.blocked(a, b);
     const au = [a, b].find((k) => L.MEASURES[k].auOnly);
     $('lw-body').hidden = Boolean(why || au);
-    if (why || au) { $('lw-finding').textContent = why ? "This pair can't be compared" : `Other countries: this site covers ${L.midName(au)} for Australia only`; return; }
+    if (why || au) { $('lw-finding-detail').textContent = ''; $('lw-finding').textContent = why ? "This pair can't be compared" : `Other countries: this site covers ${L.midName(au)} for Australia only`; return; }
     const { rows, end, yearly } = L.compareRows(data, state.selected, a, b, { period: state.period, delay: state.delay });
-    $('lw-finding').textContent = L.compareText(rows, a, b);
+    const found = L.compareText(rows, a, b);
+    $('lw-finding').textContent = found.text;
+    $('lw-finding-detail').textContent = found.detail;
     const ok = rows.filter((r) => r.res);
     const longer = ok.some((r) => !r.res.enough) && state.period !== 'all';
     $('lw-showing').textContent = `${L.wordsFor(a, 'XX').label}, then ${L.wordsFor(b, 'XX').label.toLowerCase()} ${state.delay ? `${L.delayShort(state.delay, yearly).toLowerCase()} later` : 'at the same time'}, ${L.PERIODS[state.period].label.toLowerCase()}${end ? `, all ending in ${yearly ? end : `the ${quarterLabel(end)}`}` : ''}.${longer ? ' Choosing "All available" above gives more countries enough data.' : ''}`;

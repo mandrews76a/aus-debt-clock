@@ -165,7 +165,7 @@ export function initWorld({ areas, measures, state, save, onShow }) {
     for (const b of box.children) b.setAttribute('aria-pressed', String(b.dataset.m === m.key));
     const res = worldRows(areas, state.selected, m.seriesOf, { yearly: m.yearly, maxLag: m.maxLag });
     const when = res.period == null ? '' : m.when ? m.when(res) : m.yearly ? `in ${res.period}` : `in the ${quarterLabel(res.period)}`;
-    $('w-finding').textContent = worldFinding(res, { subject: m.subject, when, dp: m.dp, fmt: m.fmt }).text;
+    setFinding('w-finding', worldFinding(res, { subject: m.subject, when, dp: m.dp, fmt: m.fmt }));
     $('w-showing').textContent = res.period == null ? '' : m.showing ?? `Every figure is for ${m.when ? m.when(res).replace(/^over /, '') : m.yearly ? res.period : `the ${quarterLabel(res.period)}`}, the latest period that these countries have in common.`;
     $('w-heading').textContent = `${m.heading}${res.period == null ? '' : `, ${m.yearly ? res.period : quarterLabel(res.period)}`}`;
     const order = rankedRows([...res.rows, ...res.groups]);

@@ -49,7 +49,7 @@ export function renderLineChart(box, opts) {
   }
   const W = Math.max(280, Math.round(box.clientWidth || 720));
   const H = opts.height || Math.round(Math.max(240, Math.min(340, W * 0.55)));
-  const m = { l: 48, r: W < 500 ? 84 : 110, t: markers.length ? 26 : 12, b: 28 };
+  const m = { l: 48, r: W < 500 ? 84 : 122, t: markers.length ? 26 : 12, b: 28 };
   const xs = [...new Set(all.map((p) => p.x))].sort((a, b) => a - b);
   const x0 = opts.xDomain ? opts.xDomain[0] : xs[0];
   const x1 = opts.xDomain ? opts.xDomain[1] : xs.at(-1);

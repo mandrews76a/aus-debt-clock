@@ -98,7 +98,7 @@ function init(data, reasons, explainers) {
         const k = [a, b][i];
         const w = L.wordsFor(k, state.country);
         return {
-          series: [{ name: w.label, endLabel: narrow ? w.label.split(' ')[0] : w.label, color: i ? 'var(--s2)' : 'var(--s1)', width: 2.25, points: qs.map((q) => ({ x: quarterX(q), label: lab(q), value: s.x[q] ?? null })) }],
+          series: [{ name: w.label, endLabel: narrow ? w.label.split(' ')[0] : w.label, color: k === 'debt' ? 'var(--debt)' : i ? 'var(--s2)' : 'var(--s1)', width: 2.25, points: qs.map((q) => ({ x: quarterX(q), label: lab(q), value: s.x[q] ?? null })) }],
           formatY: (v) => (L.MEASURES[k].points ? `${v > 0 ? '+' : ''}${v}`.replace('-', '−') : `${v}%`.replace('-', '−')),
           formatValue: (v) => L.show(k, v),
           xDomain: [quarterX(qs[0]), quarterX(qs.at(-1))],

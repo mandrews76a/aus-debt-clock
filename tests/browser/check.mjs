@@ -2,7 +2,7 @@
 // state toggle, comparison, money and prices, keyboard and touch use.
 // Usage: node tests/browser/check.mjs [--shots]   (screenshots go to ./screenshots/)
 // The parts do not depend on each other, so they can run at the same time, each as its own command:
-//   node tests/browser/check.mjs --part=layout     (also: general, housing, links, links2, economy, together, households, government, life, pages)
+//   node tests/browser/check.mjs --part=layout     (also: general, housing, links, links2, economy, together, households, government, life, pages, theme)
 // Two at a time is enough for a computer with 4 GB of memory.
 // With no --part, everything runs.
 import { chromium } from 'playwright';
@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { serve } from '../../scripts/serve.mjs';
 
 const shots = process.argv.includes('--shots');
-const PARTS = ['layout', 'general', 'housing', 'links', 'links2', 'economy', 'together', 'households', 'government', 'life', 'pages'];
+const PARTS = ['layout', 'general', 'housing', 'links', 'links2', 'economy', 'together', 'households', 'government', 'life', 'pages', 'theme'];
 const only = process.argv.find((a) => a.startsWith('--part='))?.slice(7);
 if (only && !PARTS.includes(only)) throw new Error(`Unknown part "${only}": use ${PARTS.join(', ')}`);
 const runs = (part) => !only || only === part;
@@ -100,14 +100,22 @@ try {
   if (runs('life')) await lifeChecks();
 
   // The menu at the widths where its layout changes.
-  if (runs('layout')) for (const width of [719, 720, 899, 900, 1023, 1024]) {
+  if (runs('layout')) for (const width of [320, 719, 720, 768, 839, 840, 999, 1000, 1023, 1024]) {
     const { ctx, page } = await open(width, BASE + 'links.html');
     const over = await page.evaluate(() => { const b = document.querySelector('.main-nav').getBoundingClientRect(); return { page: document.documentElement.scrollWidth - innerWidth, nav: Math.round(b.right - innerWidth), hits: document.querySelector('.brand').getBoundingClientRect().right > b.left && innerWidth >= 720 }; });
+    const head = await page.evaluate(() => {
+      const r = (x) => document.querySelector(x).getBoundingClientRect();
+      const [brand, nav, btn] = [r('.brand'), r('.main-nav'), r('#theme-btn')];
+      const meet = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+      return { meet: meet(brand, nav) || meet(nav, btn) || meet(brand, btn), inside: btn.right <= innerWidth && btn.width >= 44 && btn.height >= 44 };
+    });
+    !head.meet && head.inside ? pass(`theme button has its own space at ${width}px`) : fail(`theme button at ${width}px: ${JSON.stringify(head)}`);
     over.page <= 0 && over.nav <= 0 && !over.hits ? pass(`menu fits at ${width}px`) : fail(`menu at ${width}px: ${JSON.stringify(over)}`);
     await ctx.close();
   }
 
   if (runs('pages')) await pageChecks();
+  if (runs('theme')) await themeChecks();
 } finally {
   await browser.close();
   server.close();
@@ -1192,5 +1200,89 @@ async function householdChecks() {
   const all = await page.evaluate(() => document.body.innerText);
   /NaN|undefined|\[object|null/.test(all) ? fail('households: broken text on the page') : pass('households: no broken text');
   errors.length ? fail(`households errors: ${errors.join(' | ')}`) : pass('households: no console errors');
+  await ctx.close();
+}
+
+// ---------- light and dark themes, and the small Home charts ----------
+async function themeChecks() {
+  // Every visible word on every page, against the colour behind it, in both themes.
+  const lowContrast = () => {
+    const cv = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const memo = new Map();
+    const rgba = (c) => {
+      if (!memo.has(c)) { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; memo.set(c, [d[0], d[1], d[2], d[3] / 255]); }
+      return memo.get(c);
+    };
+    const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3]));
+    const behind = (e) => {
+      const stack = [];
+      for (let n = e; n; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c[3]) stack.push(c); if (c[3] === 1) break; }
+      return stack.reverse().reduce((base, c) => over(c, base), [255, 255, 255]);
+    };
+    const lum = (c) => { const [r, g, b] = c.map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const bad = new Set();
+    let n = 0;
+    for (const d of document.querySelectorAll('details')) d.open = true;
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const t = walk.currentNode;
+      const e = t.parentElement;
+      if (!t.data.trim() || e.closest('script, style, noscript, [hidden], button:disabled') || !e.getClientRects().length) continue;
+      const st = getComputedStyle(e);
+      if (st.visibility === 'hidden') continue;
+      n += 1;
+      const bg = behind(e);
+      const fg = over(rgba(e instanceof SVGElement ? st.fill : st.color), bg);
+      const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+      const c = (hi + 0.05) / (lo + 0.05);
+      if (c < 4.5) bad.add(`${t.data.trim().slice(0, 30)} ${c.toFixed(2)}`);
+    }
+    return { n, bad: [...bad].slice(0, 5), theme: getComputedStyle(document.documentElement).colorScheme };
+  };
+  for (const colorScheme of ['light', 'dark']) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    for (const path of PAGES) {
+      await page.goto(BASE + path);
+      if (READY[path]) await page.waitForFunction(READY[path]);
+      const r = await page.evaluate(lowContrast);
+      r.theme === colorScheme && r.n > 20 && !r.bad.length ? pass(`${path || 'home'}: follows a ${colorScheme} device, and all ${r.n} pieces of text have enough contrast`) : fail(`${path || 'home'} ${colorScheme}: ${JSON.stringify(r)}`);
+    }
+    errors.length ? fail(`${colorScheme} theme errors: ${errors.join(' | ')}`) : pass(`${colorScheme} theme: no errors`);
+    await ctx.close();
+  }
+  // The switch: by keyboard, kept on the next page, then back to following the device.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+  const page = await ctx.newPage();
+  const state = () => page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, label: document.getElementById('theme-btn').getAttribute('aria-label'), stored: localStorage.getItem('theme'), bar: document.querySelector('meta[name="theme-color"]').content }));
+  await page.goto(BASE + 'debt.html');
+  await page.waitForSelector('#theme-btn:not([hidden])');
+  await page.focus('#theme-btn');
+  await page.keyboard.press('Enter');
+  let s = await state();
+  s.bg === 'rgb(248, 250, 252)' && s.label === 'Switch to the dark theme' && s.stored === 'light' && s.bar === '#f8fafc' ? pass('theme switch: a dark device can show the light theme') : fail(`theme switch: ${JSON.stringify(s)}`);
+  await page.goto(BASE + 'world.html');
+  await page.waitForSelector('#theme-btn:not([hidden])');
+  s = await state();
+  s.bg === 'rgb(248, 250, 252)' ? pass('theme switch: the choice is kept on the next page') : fail(`theme kept: ${JSON.stringify(s)}`);
+  await page.click('#theme-btn');
+  s = await state();
+  s.bg === 'rgb(2, 6, 23)' && s.stored === null ? pass('theme switch: switching back follows the device again') : fail(`theme back: ${JSON.stringify(s)}`);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.waitForFunction(() => document.getElementById('theme-btn').getAttribute('aria-label') === 'Switch to the dark theme', null, { timeout: 5000 }).catch(() => {});
+  s = await state();
+  s.bg === 'rgb(248, 250, 252)' && s.label === 'Switch to the dark theme' ? pass('theme: changes when the device setting changes') : fail(`theme device change: ${JSON.stringify(s)}`);
+  // Home: the chart under the clock and the small charts.
+  await page.goto(BASE);
+  await page.waitForFunction(READY['']);
+  await page.waitForSelector('#find-business-spark svg');
+  const h = await page.evaluate(() => ({
+    dashed: document.querySelectorAll('#home-history path[stroke-dasharray]').length, lines: document.querySelectorAll('#home-history path').length,
+    sparks: [...document.querySelectorAll('.find-spark')].map((e) => e.querySelectorAll('svg path').length > 0 && e.textContent.length > 20), note: document.getElementById('home-history-note').textContent,
+  }));
+  h.dashed === 1 && h.lines === 2 && /forecast to be [\d.]+%/.test(h.note) ? pass('home: debt chart under the clock, forecast dashed') : fail(`home chart: ${JSON.stringify(h)}`);
+  h.sparks.length === 8 && h.sparks.every(Boolean) ? pass('home: eight small charts, each with its figures in words') : fail(`home small charts: ${JSON.stringify(h.sparks)}`);
   await ctx.close();
 }

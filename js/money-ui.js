@@ -74,7 +74,7 @@ export function initMoney({ money, imf, pop, explainers, data }) {
     const markers = auBreaks(money, k);
     $('mg-heading').textContent = `${name}: growth over 12 months, since 2000`;
     renderLineChart($('money-chart'), {
-      series: [{ name, color: 'var(--s2)', points: auGrowthPoints(money, k) }],
+      series: [{ name, color: 'var(--s1)', points: auGrowthPoints(money, k) }],
       formatY: (v) => `${v}%`,
       formatValue: signed,
       markers,

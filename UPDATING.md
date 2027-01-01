@@ -151,6 +151,14 @@ Credit: "Sources: National sources; BIS long consumer prices database, www.bis.o
 - `data/link-reasons.json` holds the reasons in "Clues about cause", one entry for each way an official source says one measure may affect another. Add an entry only after reading the source, in plain English, with its link. A pair with no entry says that no official source was found.
 - Measures built from the same figure (the size of the economy) are never compared: see `blocked()` in `js/links.js`.
 
+## Colours, themes and the Home charts
+Nothing here needs updating with new figures.
+
+- **Colours** are set once, at the top of `css/site.css`: dark first, then the light theme twice (device setting, and the reader's own choice). Change both light copies together. `tests/theme.test.mjs` checks that they match and that text has enough contrast.
+- **Fixed meanings in charts:** `--debt` is debt (`--debt-2` is net debt, or part of a debt), and `--au` is Australia beside other countries. Use `--s1` to `--s5` for everything else. Pages never write a colour directly, because it would not change with the theme. The downloaded picture (`js/snapshot.js`) is always dark.
+- **The theme** follows the device until the reader presses the button in the header (`js/theme.js`). The choice is stored only in their browser.
+- **The chart under the Home clock** comes from `data/history.json`. **The small charts on the Home cards** (`js/sparks.js`) use files Home already loads, so they add no downloads of data and update by themselves.
+
 ## Explainers (`data/explainers.json`)
 Every figure on the page has a one-sentence explainer and an expanded one (under 120 words). The money-and-prices questions (`mp-…`) use short paragraphs (`body`) instead of the fixed headings. The tests fail if one is missing or too long. Debt explainers take their official definition from the data files (`officialFrom`), so update the definition there, not here. Keep the wording at about a reading age of 12, with no predictions, advice or opinion.
 

@@ -86,8 +86,8 @@ export function setupHistory(history) {
   const draw = () =>
     renderLineChart(box, {
       series: [
-        { name: 'Gross debt', color: 'var(--s1)', width: 3, points: pts('grossPctGdp') },
-        { name: 'Net debt', color: 'var(--s2)', points: pts('netPctGdp') },
+        { name: 'Gross debt', color: 'var(--debt)', width: 3, points: pts('grossPctGdp') },
+        { name: 'Net debt', color: 'var(--debt-2)', points: pts('netPctGdp') },
       ],
       formatY: (v) => `${v}%`,
       formatValue: (v) => pct(v),
@@ -97,6 +97,34 @@ export function setupHistory(history) {
       ariaLabel: 'Line chart of Australian Government gross and net debt as a percentage of GDP from 1970-71 to 2029-30, with numbered markers for events. The same data is in the table below.',
       tableEl: $('history-table'),
     });
+  draw();
+  onResize(draw);
+}
+
+/** Home: gross debt only, under the clock. The full chart, with a table, is on the Debt page. */
+export function setupHomeHistory(history) {
+  const box = $('home-history');
+  const rows = history?.rows?.filter((r) => r.grossPctGdp != null) ?? [];
+  const last = rows.at(-1);
+  const actual = rows.findLast((r) => !r.estimate);
+  if (!last || !actual) {
+    box.replaceChildren(el('p', { className: 'unavailable', textContent: 'Data unavailable.' }));
+    return;
+  }
+  const endYear = (fy) => Number(fy.slice(0, 4)) + 1;
+  const points = rows.map((r) => ({ x: endYear(r.year), label: r.year, value: r.grossPctGdp, projected: r.estimate }));
+  const words = `It was ${pct(actual.grossPctGdp)} in ${actual.year}${last.estimate ? ` and is forecast to be ${pct(last.grossPctGdp)} in ${last.year}` : ''}.`;
+  $('home-history-note').replaceChildren(
+    `${words} At 30 June each year.${last.estimate ? ' Dashed: official forecasts.' : ''} Source: `,
+    el('a', { href: history.sourceUrl, textContent: history.source.split(',')[0] }), '. ',
+    el('a', { href: 'debt.html#history', textContent: 'Full chart and table' }), '.');
+  const draw = () => renderLineChart(box, {
+    series: [{ name: 'Gross debt', endLabel: pct(last.grossPctGdp), color: 'var(--debt)', width: 2.5, points }],
+    formatY: (v) => `${v}%`, formatValue: (v) => pct(v),
+    projectionFrom: last.estimate ? endYear(history.estimatesFrom) : undefined, projectedNote: 'official estimate',
+    height: 180, keyboard: true,
+    ariaLabel: `Line chart: federal gross debt as a share of the economy, ${rows[0].year} to ${last.year}. ${words} The figures are in a table on the Debt page.`,
+  });
   draw();
   onResize(draw);
 }
@@ -113,7 +141,7 @@ export function setupSpending(spending, federal) {
   const max = Math.max(...items.map((i) => i.value));
   box.replaceChildren(
     ...items.map((i) => {
-      const row = el('div', { className: `bar${i.isInterest ? ' au' : ''}` });
+      const row = el('div', { className: `bar${i.isInterest ? ' debt' : ''}` });
       const area = el('div', { className: 'area' });
       const b = el('div', { className: 'b' });
       b.style.width = `calc((100% - 7.5rem) * ${(i.value / max).toFixed(4)})`;

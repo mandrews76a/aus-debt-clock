@@ -23,7 +23,7 @@ const svgEl = (tag, attrs = {}) => {
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
   return e;
 };
-const COLOR = { house: 'var(--s1)', rates: 'var(--s5)', inflation: 'var(--s3)', money: 'var(--s2)', debt: 'var(--s4)', spending: 'var(--s6)' };
+const COLOR = { house: 'var(--s4)', rates: 'var(--s3)', inflation: 'var(--s2)', money: 'var(--s1)', debt: 'var(--debt)', spending: 'var(--s5)' };
 const QUICK_LABELS = { G7: 'G7', G20: 'G20', EU: 'EU', US: 'USA', GB: 'UK', NZ: 'New Zealand' };
 const first = (m) => Object.keys(m).sort()[0];
 const last = (m) => Object.keys(m).sort().at(-1);

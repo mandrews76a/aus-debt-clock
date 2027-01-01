@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Public Purse: Australia's debt and money, explained</title>
   <meta name="description" content="How much do Australian governments owe? A live estimate of federal debt from official figures, with what it means per person and for you. Fully sourced and politically neutral.">
-  <meta name="theme-color" content="#020617">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)">
+  <script>/* A stored theme choice, applied before the page is drawn (js/theme.js) */try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://mandrews76a.github.io/aus-debt-clock/">
   <meta property="og:type" content="website">
@@ -23,6 +25,7 @@
   <link rel="stylesheet" href="css/site.css">
   <script type="module" src="js/page-home.js"></script>
   <script type="module" src="js/menu.js"></script>
+  <script type="module" src="js/theme.js"></script>
 <!-- /build:head -->
   <script>
     // Old links to the single-page site (with settings such as ?cmp= or #prices) are sent to the page
@@ -67,6 +70,7 @@
         <li class="nav-wide"><a href="explained.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/></svg><span class="nav-label" data-text="Explained">Explained</span></a></li>
       </ul>
     </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch between the light and dark themes" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
   </div>
 </header>
 <!-- /build:header -->
@@ -81,6 +85,11 @@
       <p id="gross-sr" class="visually-hidden"></p>
       <p class="hero-sentence" id="pp-sentence">&nbsp;</p>
       <p class="as-at" id="gross-asat"></p>
+      <figure class="hero-chart" id="hero-chart">
+        <figcaption>Federal gross debt as a share of the economy (GDP)</figcaption>
+        <div class="chart-box" id="home-history"></div>
+        <p id="home-history-note"></p>
+      </figure>
     </section>
 
     <!-- ===== Key facts ===== -->
@@ -145,6 +154,7 @@
     <!-- ===== Findings, linking to the other pages ===== -->
     <section class="block" aria-labelledby="more-title">
       <h2 id="more-title">Find out more</h2>
+      <p class="find-note">The small charts cover about the last 10 years. Each has its own scale, which may not start at zero.</p>
       <h3 class="find-group" id="find-government-group">Government</h3>
       <ul class="find-cards" aria-labelledby="find-government-group">
         <li class="find-card">
@@ -160,6 +170,7 @@
         <li class="find-card">
           <p class="find-page">Tax &amp; spending</p>
           <h4><a href="budget.html" id="find-budget">Where does the money come from, and where does it go?</a></h4>
+          <div class="find-spark" id="find-budget-spark"></div>
           <p class="find-detail" id="find-budget-detail"></p>
         </li>
       </ul>
@@ -168,11 +179,13 @@
         <li class="find-card">
           <p class="find-page">Households</p>
           <h4><a href="households.html" id="find-households">Are households better off?</a></h4>
+          <div class="find-spark" id="find-households-spark"></div>
           <p class="find-detail" id="find-households-detail"></p>
         </li>
         <li class="find-card">
           <p class="find-page">Jobs</p>
           <h4><a href="jobs.html" id="find-jobs">How many people are out of work?</a></h4>
+          <div class="find-spark" id="find-jobs-spark"></div>
           <p class="find-detail" id="find-jobs-detail"></p>
         </li>
         <li class="find-card">
@@ -183,6 +196,7 @@
         <li class="find-card">
           <p class="find-page">Building &amp; population</p>
           <h4><a href="building.html" id="find-building">Are homes being built as fast as the population is growing?</a></h4>
+          <div class="find-spark" id="find-building-spark"></div>
           <p class="find-detail" id="find-building-detail"></p>
         </li>
       </ul>
@@ -196,21 +210,25 @@
         <li class="find-card">
           <p class="find-page">Interest rates</p>
           <h4><a href="rates.html" id="find-rates">What's happening to interest rates?</a></h4>
+          <div class="find-spark" id="find-rates-spark"></div>
           <p class="find-detail" id="find-rates-detail"></p>
         </li>
         <li class="find-card">
           <p class="find-page">Productivity</p>
           <h4><a href="productivity.html" id="find-productivity">Are we producing more for each hour worked?</a></h4>
+          <div class="find-spark" id="find-productivity-spark"></div>
           <p class="find-detail" id="find-productivity-detail"></p>
         </li>
         <li class="find-card">
           <p class="find-page">Trade &amp; the dollar</p>
           <h4><a href="trade.html" id="find-trade">Are we selling more to the world than we buy?</a></h4>
+          <div class="find-spark" id="find-trade-spark"></div>
           <p class="find-detail" id="find-trade-detail"></p>
         </li>
         <li class="find-card">
           <p class="find-page">Business</p>
           <h4><a href="business.html" id="find-business">Are businesses investing and staying afloat?</a></h4>
+          <div class="find-spark" id="find-business-spark"></div>
           <p class="find-detail" id="find-business-detail"></p>
         </li>
         <li class="find-card">

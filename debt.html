@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Debt: where is it, and is it growing? | The Public Purse</title>
   <meta name="description" content="Australian federal gross and net debt, its history as a share of the economy, interest compared with spending, debt per person and per taxpayer, and every state and territory.">
-  <meta name="theme-color" content="#020617">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)">
+  <script>/* A stored theme choice, applied before the page is drawn (js/theme.js) */try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://mandrews76a.github.io/aus-debt-clock/debt.html">
   <meta property="og:type" content="website">
@@ -23,6 +25,7 @@
   <link rel="stylesheet" href="css/site.css">
   <script type="module" src="js/page-debt.js"></script>
   <script type="module" src="js/menu.js"></script>
+  <script type="module" src="js/theme.js"></script>
 <!-- /build:head -->
 </head>
 <body class="page-debt">
@@ -56,6 +59,7 @@
         <li class="nav-wide"><a href="explained.html"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/></svg><span class="nav-label" data-text="Explained">Explained</span></a></li>
       </ul>
     </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch between the light and dark themes" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
   </div>
 </header>
 <!-- /build:header -->
@@ -146,8 +150,8 @@
       <h3 class="chart-title" id="history-heading">Federal debt as a share of the economy (GDP)</h3>
       <div data-explainer="pct-gdp" data-term="history-heading"></div>
       <ul class="legend">
-        <li><span class="swatch" style="background:var(--s1)"></span>Gross debt</li>
-        <li><span class="swatch" style="background:var(--s2)"></span>Net debt</li>
+        <li><span class="swatch" style="background:var(--debt)"></span>Gross debt</li>
+        <li><span class="swatch" style="background:var(--debt-2)"></span>Net debt</li>
         <li><span class="dash"></span>Official estimate</li>
       </ul>
       <div class="chart-box" id="history-chart"></div>

@@ -23,7 +23,7 @@ function niceStep(raw) {
  * Both axes use the same scale, so equal growth rates sit on the diagonal.
  */
 export function renderScatter(box, opts) {
-  const { points, format, color = 'var(--s2)' } = opts;
+  const { points, format, color = 'var(--s1)' } = opts;
   if (!points.length) {
     box.replaceChildren(el('p', { className: 'unavailable', textContent: 'Data unavailable.' }));
     return;

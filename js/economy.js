@@ -95,12 +95,12 @@ export function productivityFinding(s) {
   const d = byDecade(s);
   const [now, before] = [d.at(-1), d.at(-2)];
   const [a, b] = [r1(now.value), r1(before.value)];
-  const verb = (v) => (v > 0 ? `grown by ${pct(v)} a year` : v < 0 ? `fallen by ${pct(-v)} a year` : 'not changed');
+  const verb = (v) => (v > 0 ? `grown ${pct(v)} a year` : v < 0 ? `fallen ${pct(-v)} a year` : 'not changed');
   const when = now.whole ? `in the ${now.label}` : `since ${now.from.slice(0, 4)}`;
-  const then = b > 0 ? `growing by ${pct(b)} a year` : b < 0 ? `falling by ${pct(-b)} a year` : 'no change';
+  const then = b > 0 ? `grew ${pct(b)} a year` : b < 0 ? `fell ${pct(-b)} a year` : 'did not change';
   return {
-    headline: `Output per hour worked has ${verb(a)} on average ${when}, after ${then} in the ${before.label}`,
-    detail: 'Outside farming, with inflation removed.',
+    headline: `Output per hour worked has ${verb(a)} on average ${when}`,
+    detail: `In the ${before.label} it ${then}. Outside farming, with inflation removed.`,
   };
 }
 const moved = (v) => { const x = r1(v); return x > 0 ? `rose ${pct(x)}` : x < 0 ? `fell ${pct(-x)}` : 'did not change'; };
@@ -172,30 +172,34 @@ const possessive = (n) => `${n}'${n.endsWith('s') ? '' : 's'}`;
 /** Rows with a figure, highest first. */
 export const rankedRows = (rows) => rows.filter((r) => r.value != null).sort((a, b) => b.value - a.value);
 
-/** "Australia's unemployment rate was 4.6%..., lower than in 3 and higher than in 3 of the 7 other countries shown". Uses the figures as shown. */
+const words = (t) => t.trim().split(/\s+/).length;
+/**
+ * Headline: "Australia's unemployment rate was 4.6% in the September quarter 2026". Detail: "That is lower than in 3
+ * and higher than in 3 of the 7 other countries shown." A long headline leaves out the period: the page's next line (w-showing) always gives it. Uses the figures as shown.
+ */
 export function worldFinding(res, { subject, when, dp = 1, fmt }) {
   const au = res.rows.find((r) => r.isAustralia);
   const others = res.rows.filter((r) => !r.isAustralia && r.value != null);
-  if (au?.value == null) return { text: `Data unavailable for Australia ${when}` };
+  if (au?.value == null) return { headline: `Data unavailable for Australia ${when}`, detail: '' };
   const rd = (v) => Math.round(v * 10 ** dp) / 10 ** dp;
-  const show = fmt(rd(au.value));
-  if (!others.length) return { text: `${subject} was ${show} ${when}` };
+  const short = `${subject} was ${fmt(rd(au.value))}`;
+  const full = `${short} ${when}`;
+  const fits = !others.length || words(full) <= 15;
+  const say = (how) => ({ headline: fits ? full : short, detail: `That is ${how}.` });
+  if (!others.length) return { headline: full, detail: '' };
   const lower = others.filter((o) => rd(o.value) > rd(au.value)).length;
   const higher = others.filter((o) => rd(o.value) < rd(au.value)).length;
   if (others.length === 1) {
     const o = others[0];
-    const word = lower ? 'lower than' : higher ? 'higher than' : 'the same as';
-    return { text: `${subject} was ${show} ${when}, ${word} ${possessive(o.inSentence ?? o.name)} ${fmt(rd(o.value))}`, lower, higher };
+    return say(`${lower ? 'lower than' : higher ? 'higher than' : 'the same as'} ${possessive(o.inSentence ?? o.name)} ${fmt(rd(o.value))}`);
   }
   const n = others.length;
   const all = `all ${n} other countries shown`;
-  let how;
-  if (lower === n) how = `lower than in ${all}`;
-  else if (higher === n) how = `higher than in ${all}`;
-  else if (!lower && !higher) how = `the same as in ${all}`;
-  else if (!lower || !higher) how = `${lower ? 'lower' : 'higher'} than in ${lower || higher} of the ${n} other countries shown and the same as in the rest`;
-  else how = `lower than in ${lower} and higher than in ${higher} of the ${n} other countries shown`;
-  return { text: `${subject} was ${show} ${when}, ${how}`, lower, higher };
+  if (lower === n) return say(`lower than in ${all}`);
+  if (higher === n) return say(`higher than in ${all}`);
+  if (!lower && !higher) return say(`the same as in ${all}`);
+  if (!lower || !higher) return say(`${lower ? 'lower' : 'higher'} than in ${lower || higher} of the ${n} other countries shown and the same as in the rest`);
+  return say(`lower than in ${lower} and higher than in ${higher} of the ${n} other countries shown`);
 }
 
 // ---------- address settings (each page keeps only its own) ----------

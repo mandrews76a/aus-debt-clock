@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import * as H from '../../js/house-links.js';
 import { STRENGTHS } from '../../js/link.js';
+const joined = (f) => `${f.text}. ${f.detail}`.trim();
 
 const load = (n) => JSON.parse(fs.readFileSync(`data/${n}.json`, 'utf8'));
 const data = { housing: load('housing'), links: load('house-links'), money: load('money-prices'), history: load('history'), payments: load('federal-payments') };
@@ -65,7 +66,7 @@ for (const measure of ['debt', 'spending']) {
   p();
   p(`### ${H.MEASURES[measure].label}: ends in ${c.end.slice(0, 4)}`);
   p();
-  p(`Finding: "${H.compareFinding(c.rows, measure, 12)}"`);
+  p(`Finding: "${joined(H.compareFinding(c.rows, measure, 12))}"`);
   p();
   p('| Country | Correlation | Link | Direction | Years |');
   p('|---|---|---|---|---|');
@@ -121,7 +122,7 @@ p(`- Delay changed on switching measure: "${H.delayFor('debt', 18).notice}"`);
 p(`- Note under the Australian debt chart: "${H.measureNote('debt', H.measureSeries(data, 'AU', 'debt'))}"`);
 p(`- Note under the Australian spending chart: "${H.measureNote('spending', H.measureSeries(data, 'AU', 'spending'))}"`);
 p(`- Note under another country's debt chart: "${H.measureNote('debt', H.measureSeries(data, 'US', 'debt'))}"`);
-p(`- Comparison finding: "${H.compareFinding(H.compareRows(data, ['G7'], { measure: 'spending', period: 'since2010' }).rows, 'spending', 12)}"`);
+p(`- Comparison finding: "${joined(H.compareFinding(H.compareRows(data, ['G7'], { measure: 'spending', period: 'since2010' }).rows, 'spending', 12))}"`);
 
 p();
 p('## Sources, series, date ranges and missing countries');

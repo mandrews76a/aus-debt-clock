@@ -151,7 +151,6 @@ export function analyse(data, code, a, b, opts = {}) {
 
 // ---------- wording ----------
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const later = (d, yearly) => (d === 0 ? (yearly ? 'in the same year' : 'at the same time') : d === 12 ? 'a year later' : d === 24 ? 'two years later' : `${d} months later`);
 export const delayShort = (d, yearly) => (d === 0 ? (yearly ? 'Same year' : 'Same time') : yearly ? (d === 12 ? '1 year' : '2 years') : `${d} months`);
 export function span(res) {
   if (!res.first) return '';
@@ -167,14 +166,13 @@ export function finding(data, res) {
   const where = sentenceName(data.housing, res.code);
   if (!res.enough) return { kind: 'little', text: `Too little data for a reliable answer: only ${res.n} ${res.unit} can be compared for ${where}, and at least ${res.min} are needed.` };
   if (res.flat) return { kind: 'flat', text: `One of these measures barely changed in ${where} in this period, so there is no pattern to measure.` };
-  const when = `In ${where} from ${span(res)}, `;
-  const after = later(res.delay, res.yearly);
-  if (res.strength === 'none') return { kind: 'none', text: `${when}${a.noun} and ${b.noun}${res.delay ? ` ${after}` : ''} showed no clear link.` };
+  const when = `In ${where}, `; // the years and the delay are on the line below the headline
+  if (res.strength === 'none') return { kind: 'none', text: `${when}${a.noun} and ${b.noun} showed no clear link` };
   const end = res.direction === 'same' ? b.up : b.down;
-  const link = res.delay ? `followed ${after} by ${end}` : `matched ${after} by ${end}`;
+  const link = `${res.delay ? 'followed' : 'matched'} by ${end}`;
   const were = a.up.startsWith('bigger rises') ? 'were' : 'was';
   const tail = { strong: ` ${were} usually ${link}`, moderate: ` tended to be ${link}, though often ${were === 'were' ? 'they were' : 'it was'} not`, weak: ` ${were} only slightly more likely to be ${link}` }[res.strength];
-  return { kind: res.strength, text: `${when}${a.up}${tail}.` };
+  return { kind: res.strength, text: `${when}${a.up}${tail}` };
 }
 
 export function resultLine(res) {
@@ -320,8 +318,12 @@ export function grid(data, code, { period = 'since2000', delay = 12 } = {}) {
 }
 export function gridText(g) {
   const { strong, moderate, weak, none } = g.counts;
-  if (!g.total) return 'No pair has enough data for a reliable answer.';
-  return `Of the ${g.total} comparisons with enough data, ${strong || 'none'} ${strong === 1 ? 'shows' : 'show'} a strong link, ${moderate || 'none'} a moderate one, ${weak || 'none'} a weak one and ${none || 'none'} no clear link.`;
+  if (!g.total) return { text: 'No pair has enough data for a reliable answer', detail: '' };
+  const show = (n) => `${n || 'None'} of ${g.total} comparisons ${n === 1 ? 'shows' : 'show'}`;
+  return {
+    text: strong || !moderate ? `${show(strong)} a strong link` : `${show(moderate)} a moderate link, and none a strong one`,
+    detail: `Of the ${g.total} with enough data, ${strong || 'none'} ${strong === 1 ? 'shows' : 'show'} a strong link, ${moderate || 'none'} a moderate one, ${weak || 'none'} a weak one and ${none || 'none'} no clear link.`,
+  };
 }
 
 // ---------- other countries ----------
@@ -346,17 +348,20 @@ export function compareRows(data, selected, a, b, opts = {}) {
   });
   return { rows, end, yearly };
 }
+/** The most common result leads; the others are on the line below. */
 export function compareText(rows, a, b) {
   const ok = rows.filter((r) => r.res && usable(r.res));
-  if (!ok.length) return 'None of the countries shown has enough data for a reliable answer.';
+  if (!ok.length) return { text: 'None of the countries shown has enough data for a reliable answer', detail: '' };
   const n = (f) => ok.filter((r) => f(r.res)).length;
-  const [same, opp, none] = [n((r) => r.direction === 'same'), n((r) => r.direction === 'opposite'), n((r) => !r.direction)];
-  const bits = [];
-  if (same) bits.push(`moved the same way in ${same}`);
-  if (opp) bits.push(`moved in opposite ways in ${opp}`);
-  if (none) bits.push(`showed no clear link in ${none}`);
-  const list = bits.length > 1 ? `${bits.slice(0, -1).join(', ')} and ${bits.at(-1)}` : bits[0];
-  return `${cap(midName(a, 'XX'))} and ${midName(b, 'XX')} ${list} of the ${ok.length} ${ok.length === 1 ? 'country' : 'countries'} with enough data`;
+  const [lead, ...rest] = [
+    { n: n((r) => r.direction === 'same'), say: 'moved the same way in' },
+    { n: n((r) => r.direction === 'opposite'), say: 'moved in opposite ways in' },
+    { n: n((r) => !r.direction), say: 'showed no clear link in' },
+  ].filter((x) => x.n).sort((x, y) => y.n - x.n);
+  return {
+    text: `${cap(midName(a, 'XX'))} and ${midName(b, 'XX')} ${lead.say} ${lead.n} of ${ok.length} ${ok.length === 1 ? 'country' : 'countries'}`,
+    detail: `${rest.length ? `They ${rest.map((x) => `${x.say} ${x.n}`).join(' and ')}. ` : ''}Only countries with enough data are counted.`,
+  };
 }
 
 // ---------- figures ----------

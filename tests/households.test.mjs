@@ -48,7 +48,8 @@ test('checks catch impossible values, jumps and lost years', () => {
 
 test('headlines cover rises, falls and no change', () => {
   const g = s([100, 100, 100, 100, 102]);
-  assert.match(incomeFinding(s([100, 100, 100, 100, 101]), g).headline, /was 1\.0% higher than a year earlier in the March quarter 2021/);
+  assert.match(incomeFinding(s([100, 100, 100, 100, 101]), g).headline, /was 1\.0% higher than a year earlier, after inflation$/);
+  assert.match(incomeFinding(s([100, 100, 100, 100, 101]), g).detail, /^This is for the March quarter 2021\. Since/);
   assert.match(incomeFinding(s([100, 100, 100, 100, 99]), g).headline, /1\.0% lower than/);
   assert.match(incomeFinding(s([100, 100, 100, 100, 100]), g).headline, /was the same as a year earlier/);
   assert.match(incomeFinding(s([100, 100, 100, 100, 99]), g).detail, /has fallen 1\.0%\. Output per person has risen 2\.0%/);

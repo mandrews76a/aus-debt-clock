@@ -126,3 +126,18 @@ test('address settings: bad values fall back and good ones survive a round trip'
   assert.equal(go(`?${q}`), q);
   assert.equal(go('?xa=wages&xb=inflation&xc=US'), 'xa=wages&xb=inflation');
 });
+
+test('the grid and country headlines keep every count, in the headline or on the line below', () => {
+  const g = (strong, moderate, weak, none) => L.gridText({ total: strong + moderate + weak + none, counts: { strong, moderate, weak, none } });
+  assert.equal(g(0, 15, 34, 49).text, '15 of 98 comparisons show a moderate link, and none a strong one');
+  assert.match(g(0, 15, 34, 49).detail, /^Of the 98 with enough data, none show a strong link, 15 a moderate one, 34 a weak one and 49 no clear link\.$/);
+  assert.equal(g(1, 2, 3, 4).text, '1 of 10 comparisons shows a strong link');
+  assert.equal(g(0, 0, 3, 4).text, 'None of 7 comparisons show a strong link');
+  assert.match(g(0, 0, 0, 0).text, /^No pair/);
+  const state = { ...L.parse('', data) };
+  const r = L.compareRows(data, ['G7'], state.a, state.b, state);
+  const t = L.compareText(r.rows, state.a, state.b);
+  const counts = [...`${t.text} ${t.detail}`.matchAll(/ in (\d+)/g)].map((m) => Number(m[1]));
+  assert.equal(counts.reduce((a, b) => a + b, 0), Number(t.text.match(/of (\d+) countries/)[1]));
+  assert.ok(counts.every((n) => n <= counts[0]), 'the most common result leads');
+});

@@ -29,9 +29,9 @@ test('per person: with and without taxpayers', () => {
 
 test('interest vs spending: most, least, between', () => {
   const sp = (vals) => ({ year: '2026-27', items: vals.map(([label, value, isInterest]) => ({ label, value, isInterest })) });
-  assert.equal(spendingFinding(sp([['Health', 1], ['Public debt interest', 5, true]])).text, 'In 2026-27, interest on federal debt is estimated to cost more than any of these spending areas');
-  assert.equal(spendingFinding(sp([['Health', 9], ['Public debt interest', 5, true]])).text, 'In 2026-27, interest on federal debt is estimated to cost less than any of these spending areas');
-  assert.equal(spendingFinding(load('spending')).text, 'In 2026-27, interest on federal debt is estimated to cost less than defence but more than fuel and energy');
+  assert.equal(spendingFinding(sp([['Health', 1], ['Public debt interest', 5, true]])).text, 'Federal debt interest is estimated to cost more than any of these spending areas');
+  assert.equal(spendingFinding(sp([['Health', 9], ['Public debt interest', 5, true]])).text, 'Federal debt interest is estimated to cost less than any of these spending areas');
+  assert.equal(spendingFinding(load('spending')).text, 'Federal debt interest is estimated to cost less than defence but more than fuel and energy');
   assert.equal(spendingFinding({ items: [] }), null);
 });
 
@@ -112,8 +112,10 @@ test('money comparison: every version', () => {
 
 test('compare all countries: every strength', () => {
   const R = (...s) => ({ ranked: s.map((k) => ({ result: { strength: k } })) });
-  assert.equal(compareAllFinding(R('moderate', 'moderate', 'weak', 'none')).text, '2 of the 4 countries showed a moderate link between money growth and inflation; none showed a stronger one');
-  assert.equal(compareAllFinding(R('weak', 'none')).text, 'One of the 2 countries showed a weak link between money growth and inflation; none showed a stronger one');
+  assert.equal(compareAllFinding(R('moderate', 'moderate', 'weak', 'none')).text, '2 of the 4 countries showed a moderate link between money growth and inflation');
+  assert.equal(compareAllFinding(R('moderate', 'moderate', 'weak', 'none')).detail, 'No country showed a stronger link.');
+  assert.equal(compareAllFinding(R('weak', 'none')).text, 'One of the 2 countries showed a weak link between money growth and inflation');
+  assert.equal(compareAllFinding(R('strong', 'weak')).detail, '');
   assert.equal(compareAllFinding(R('strong', 'weak')).text, 'One of the 2 countries showed a strong link between money growth and inflation');
   assert.equal(compareAllFinding(R('moderate', 'moderate')).text, 'All 2 countries showed a moderate link between money growth and inflation');
   assert.equal(compareAllFinding(R('none', 'none')).text, 'None of the 2 countries showed a clear link between money growth and inflation');

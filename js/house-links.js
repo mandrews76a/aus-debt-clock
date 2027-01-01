@@ -657,10 +657,10 @@ export function measureNote(measure, m, from = null) {
   return 'Banks create money when they make home loans, so the influence can run both ways: more money can push house prices up, and higher house prices mean bigger loans and so more money.';
 }
 
-/** The comparison finding: counts only, no ranking and no "winner". */
+/** The comparison finding: counts only, no ranking and no "winner". Countries are those shown with figures. */
 export function compareFinding(rows, measure, delay) {
   const ok = rows.filter((r) => r.available);
-  if (!ok.length) return `${MEASURES[measure].label}: Data unavailable for the countries chosen.`;
+  if (!ok.length) return { text: `${MEASURES[measure].label}: Data unavailable for the countries chosen.`, detail: '' };
   const labelled = ok.filter((r) => r.res.enough && !r.res.flat);
   const n = (f) => labelled.filter(f).length;
   const slower = n((r) => r.res.direction === 'opposite');
@@ -669,16 +669,18 @@ export function compareFinding(rows, measure, delay) {
   const little = ok.length - labelled.length;
   const w = words(measure, { code: 'XX' });
   const when = delay === 0 ? (isYearly(measure) ? 'in the same year as' : 'when') : 'after';
-  const of = `Of the ${ok.length} ${ok.length === 1 ? 'country' : 'countries'} shown with figures`;
-  const bits = [];
-  if (slower) bits.push(`slower ${when} ${w.short} in ${slower}`);
-  if (faster) bits.push(`faster ${when} ${w.short} in ${faster}`);
-  const sentences = [];
-  if (bits.length) sentences.push(`${of}, house price growth tended to be ${bits.join(' and ')}${none ? `, with no clear pattern in ${none}` : ''}.`);
-  else if (none) sentences.push(`${of}, house price growth showed no clear pattern ${when} ${w.short} in ${none}.`);
-  else sentences.push(`${of}, none had enough data for a reliable answer.`);
-  if (little && labelled.length) sentences.push(`${little} had too little data for a reliable answer.`);
-  return sentences.join(' ');
+  const all = ok.length;
+  const of = `of ${all} ${all === 1 ? 'country' : 'countries'}`;
+  const detail = [];
+  let text;
+  if (slower || faster) {
+    const bits = [slower && `slower ${when} ${w.short} in ${slower}`, faster && (slower ? `faster in ${faster}` : `faster ${when} ${w.short} in ${faster}`)].filter(Boolean);
+    text = `House price growth tended to be ${bits.join(' and ')} ${of}`;
+    if (none) detail.push(`${none} showed no clear pattern.`);
+  } else if (none) text = `House price growth showed no clear pattern ${when} ${w.short} in ${none} ${of}`;
+  else text = all === 1 ? 'The country shown does not have enough data for a reliable answer' : `None of the ${all} countries has enough data for a reliable answer`;
+  if (little && labelled.length) detail.push(`${little} had too little data for a reliable answer.`);
+  return { text, detail: detail.join(' ') };
 }
 
 // ---------- all five at a glance ----------

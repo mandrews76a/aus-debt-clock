@@ -98,6 +98,16 @@ label.field { display: flex; flex-direction: column; gap: .25rem; font-size: .85
 .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin: 1rem 0; }
 .controls > * { flex: 1 1 14rem; min-width: 0; }
 .controls > label[for="measure-select"] { flex: 2 1 22rem; }
+/* World: these sit above the chart, so keep them compact. */
+.world-controls .controls { display: grid; gap: .75rem; margin: 0; grid-template-columns: minmax(0, 1fr); align-items: end; }
+@media (min-width: 600px) {
+  .world-controls .controls { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .world-controls .combo { grid-column: 1 / -1; }
+}
+@media (min-width: 1000px) {
+  .world-controls .controls { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr) minmax(0, 1fr); }
+  .world-controls .combo { grid-column: auto; }
+}
 
 /* ----- state bars ----- */
 .state-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1rem; }
@@ -381,11 +391,12 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); }
 .find-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; }
 .find-card:hover { border-color: var(--link); }
 .find-card:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
-.find-card h3 { font-size: 1.125rem; line-height: 1.3; margin: .25rem 0 .4rem; }
-@media (min-width: 768px) { .find-card h3 { font-size: 1.25rem; } }
-.find-card h3 a { color: var(--text); text-decoration: none; }
-.find-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
-.find-card h3 a:focus-visible { outline: none; }
+.find-group { font-size: 1.25rem; margin: 1.5rem 0 .75rem; }
+.find-card h4 { font-size: 1.125rem; line-height: 1.3; margin: .25rem 0 .4rem; }
+@media (min-width: 768px) { .find-card h4 { font-size: 1.25rem; } }
+.find-card h4 a { color: var(--text); text-decoration: none; }
+.find-card h4 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.find-card h4 a:focus-visible { outline: none; }
 .find-page { margin: 0; font-size: var(--fs-note); color: var(--link); font-weight: 700; }
 .find-detail { margin: 0; color: var(--text-2); font-size: 1rem; }
 .share-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 1rem; }
@@ -403,6 +414,11 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); }
 }
 @media (min-width: 720px) and (max-width: 1023px) {
   .main-nav > ul > li > a, .nav-more { padding: .5rem .55rem; }
+}
+/* The narrowest tablets: a little less space beside each menu item, so all seven fit. */
+@media (min-width: 720px) and (max-width: 767px) {
+  .main-nav > ul { gap: 0; }
+  .main-nav > ul > li > a, .nav-more { padding: .5rem .45rem; }
 }
 
 /* =====================================================================

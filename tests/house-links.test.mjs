@@ -176,8 +176,15 @@ test('compare: same end quarter for everyone, groups never averaged, Australia f
   assert.ok(r.rows.filter((x) => ['FR', 'DE', 'IT'].includes(x.code)).every((x) => x.euro));
   const g20 = H.compareRows(real, ['G20'], { measure: 'money' });
   assert.ok(g20.rows.find((x) => x.code === 'CN' && !x.available));
-  assert.match(H.compareFinding(r.rows, 'rates', 12), /^Of the 8 countries shown with figures/);
-  assert.ok(!/highest|best|winner|explain/i.test(H.compareFinding(r.rows, 'rates', 12)));
+  const f = H.compareFinding(r.rows, 'rates', 12);
+  assert.match(f.text, /^House price growth .* of 8 countries$/);
+  assert.ok(!/highest|best|winner|explain/i.test(f.text + f.detail));
+  // Every country is counted once, in the headline or on the line below.
+  const fake = (...dirs) => H.compareFinding(dirs.map((d) => ({ available: true, res: d === 'few' ? { enough: false } : { enough: true, flat: false, direction: d } })), 'rates', 12);
+  assert.deepEqual(fake('opposite', 'opposite', 'same', null, 'few'), { text: 'House price growth tended to be slower after rates rose in 2 and faster in 1 of 5 countries', detail: '1 showed no clear pattern. 1 had too little data for a reliable answer.' });
+  assert.equal(fake(null, null).text, 'House price growth showed no clear pattern after rates rose in 2 of 2 countries');
+  assert.equal(fake('few', 'few').text, 'None of the 2 countries has enough data for a reliable answer');
+  assert.match(H.compareFinding([], 'rates', 12).text, /Data unavailable/);
 });
 
 // ---------- rate periods ----------

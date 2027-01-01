@@ -224,6 +224,7 @@ export function initPrices({ prices, explainers, data }) {
     const res = compareAll(prices, opts());
     const f = compareAllFinding(res);
     $('pr-compare-finding').textContent = f ? f.text : 'Too few countries have enough data for these choices';
+    $('pr-compare-finding-detail').textContent = f?.detail ?? '';
     const p = PERIODS[state.period].label.toLowerCase();
     $('pr-compare-intro').textContent = res.common
       ? `Same choices for every country: ${p}, inflation ${delayPhrase(state.delay)}${state.adjust ? ', allowing for economic growth' : ''}. Only the years all of them have in common are used: money growth from the ${quarterLabel(res.common.from)} to the ${quarterLabel(res.common.to)}. Ranked by correlation.`

@@ -51,8 +51,8 @@ export function currentAccountFinding(s) {
   const same = v < 0 ? (x) => x >= 0.05 : (x) => x <= -0.05;
   const other = points(s).findLast((p) => p.value != null && same(p.value));
   return {
-    headline: v === 0 ? `Australia's current account was in balance in the ${quarterLabel(q)}` : `Australia had a current account ${v < 0 ? 'deficit' : 'surplus'} equal to ${pct(Math.abs(v))} of the economy in the ${quarterLabel(q)}`,
-    detail: v && other ? `The last ${v < 0 ? 'surplus' : 'deficit'} was in the ${quarterLabel(other.quarter)}.` : '',
+    headline: v === 0 ? `Australia's current account was in balance in the ${quarterLabel(q)}` : `Australia had a current account ${v < 0 ? 'deficit' : 'surplus'} equal to ${pct(Math.abs(v))} of the economy`,
+    detail: `${v === 0 ? '' : `This is for the ${quarterLabel(q)}. `}${v && other ? `The last ${v < 0 ? 'surplus' : 'deficit'} was in the ${quarterLabel(other.quarter)}.` : ''}`.trim(),
     quarter: q,
   };
 }

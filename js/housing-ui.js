@@ -119,6 +119,7 @@ export function initHousing({ housing, coverage }) {
     for (const b of startBox.children) b.setAttribute('aria-pressed', String(b.dataset.k === state.start));
     const f = housingFinding(au, startQ, shown);
     $('hp-finding').textContent = f ? f.text : 'How have house prices grown?';
+    $('hp-finding-detail').textContent = f?.detail ?? '';
     const last = LINES.map((k) => au.lines[k].latest).sort().at(-1);
     $('hp-start').replaceChildren('Start: ', el('strong', { textContent: `${quarterLabel(startQ)} = 100` }), ` for every line. Latest: ${quarterLabel(last)}.`);
     const narrow = ($('hp-chart').clientWidth || 720) < 500;
@@ -199,6 +200,7 @@ export function initHousing({ housing, coverage }) {
     const res = compareRows(housing, selected, measure, years);
     const f = housingCompareFinding(housing, res, measure, years);
     $('hw-finding').textContent = f ? f.text : 'How does Australia compare?';
+    $('hw-finding-detail').textContent = f?.detail ?? '';
     const how = MEASURES[measure].toLowerCase();
     $('hw-showing').replaceChildren(
       'Showing: ', el('strong', { textContent: `${how}, ${years === 1 ? '1 year' : `${years} years`}` }),
@@ -272,15 +274,11 @@ export function initHousing({ housing, coverage }) {
 
 /** Average home price: shown only when the figures and their reuse terms are confirmed. */
 export function renderDwellings(d) {
+  // No figures: the section and its link on the page stay hidden.
+  const ok = d?.status === 'ok';
+  for (const id of ['hp-dollars', 'hd-link']) $(id).hidden = !ok;
+  if (!ok) return;
   const body = $('hd-body');
-  if (!d || d.status !== 'ok') {
-    body.replaceChildren(
-      el('p', { className: 'unavailable', textContent: 'Data unavailable.' }),
-      el('p', { className: 'small-note', textContent: d?.reason || 'The figures could not be loaded.' }),
-    );
-    $('hd-source').textContent = 'Source when available: Australian Bureau of Statistics, Total Value of Dwellings (quarterly).';
-    return;
-  }
   const ch = (v, when) => (v == null ? `no figure for the change over the ${when}` : v === 0 ? `no change over the ${when}` : `${v > 0 ? 'up' : 'down'} ${aud(Math.abs(v))} over the ${when}`);
   const states = [...d.states].filter((s) => s.mean != null).sort((a, b) => b.mean - a.mean);
   const max = Math.max(...states.map((s) => s.mean));

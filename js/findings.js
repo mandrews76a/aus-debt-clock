@@ -40,7 +40,7 @@ export function spendingFinding(spending) {
   const items = [...(spending?.items || [])].sort((a, b) => b.value - a.value);
   const i = items.findIndex((x) => x.isInterest);
   if (i < 0 || items.length < 2) return null;
-  const start = `In ${spending.year}, interest on federal debt is estimated to cost`;
+  const start = 'Federal debt interest is estimated to cost';
   if (i === 0) return { kind: 'most', text: `${start} more than any of these spending areas` };
   if (i === items.length - 1) return { kind: 'least', text: `${start} less than any of these spending areas` };
   return { kind: 'between', text: `${start} less than ${lcFirst(items[i - 1].label)} but more than ${lcFirst(items[i + 1].label)}` };
@@ -172,8 +172,7 @@ export function compareAllFinding(res) {
   const label = STRENGTHS.find((s) => s.key === top).label.toLowerCase();
   if (top === 'none') return { kind: 'none', text: `None of the ${N} countries showed a clear link between money growth and inflation` };
   const who = k === N ? `All ${N} countries` : `${k === 1 ? 'One' : k} of the ${N} countries`;
-  const rest = top === 'strong' || k === N ? '' : '; none showed a stronger one';
-  return { kind: top, text: `${who} showed a ${label} link between money growth and inflation${rest}` };
+  return { kind: top, text: `${who} showed a ${label} link between money growth and inflation`, detail: top === 'strong' || k === N ? '' : 'No country showed a stronger link.' };
 }
 
 // ---------- Housing ----------
@@ -191,7 +190,7 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
 
 /**
  * Main chart: how far each line shown has moved since the start quarter.
- * "Since the March quarter 2000, house prices have grown 415%, consumer prices 114% and wages 128%"
+ * Text: "Since the March quarter 2000, house prices have grown 415%". Detail: "Consumer prices have grown 114% and wages 128%."
  * If the lines move in different directions, each gets its own verb.
  */
 export function housingFinding(au, startQ, shown) {
@@ -200,18 +199,17 @@ export function housingFinding(au, startQ, shown) {
   if (!parts.length) return null;
   const items = parts.map(({ k, g }) => ({ ...LINE_WORDS[k], w: growthWords(g.growth) }));
   const since = `Since the ${quarterLabel(startQ)}`;
-  const allUp = items.every((x) => x.w.kind === 'up');
-  if (allUp) {
-    const xs = items.map((x, i) => (i === 0 ? `${x.name} ${x.plural ? 'have' : 'has'} grown ${x.w.num}` : `${x.name} ${x.w.num}`));
-    return { kind: 'up', text: `${since}, ${listJoin(xs)}` };
-  }
   const verb = (x) => {
     const h = x.plural ? 'have' : 'has';
     if (x.w.kind === 'none') return `${x.name} ${h} not changed`;
     return `${x.name} ${h} ${x.w.kind === 'up' ? 'grown' : 'fallen'} ${x.w.num}`;
   };
-  const kind = items.every((x) => x.w.kind === 'down') ? 'down' : items.every((x) => x.w.kind === 'none') ? 'none' : 'mixed';
-  return { kind, text: `${since}, ${listJoin(items.map(verb))}` };
+  const every = (k) => items.every((x) => x.w.kind === k);
+  const kind = ['up', 'down', 'none'].find(every) ?? 'mixed';
+  const [lead, ...rest] = items;
+  // When every line grew, say "have grown" once.
+  const list = rest.map((x, i) => (kind === 'up' && i > 0 ? `${x.name} ${x.w.num}` : verb(x)));
+  return { kind, text: `${since}, ${verb(lead)}`, detail: rest.length ? `${capFirst(listJoin(list))}.` : '' };
 }
 
 /**
@@ -225,24 +223,22 @@ export function housingCompareFinding(data, res, measure, years) {
   const period = years === 1 ? 'year' : `${years} years`;
   const w = growthWords(au.total);
   const did = (x) => (x.kind === 'none' ? 'did not change' : `${x.kind === 'up' ? 'grew' : 'fell'} ${x.num}`);
-  const head = `Over the ${period} to the ${quarterLabel(res.end)}, house prices in Australia ${did(w)} ${how}`;
+  const text = `House prices in Australia ${did(w)} over ${years === 1 ? 'the year' : period}, ${how}`;
+  const when = `over the ${period} to the ${quarterLabel(res.end)}`;
   const others = res.rows.filter((r) => !r.isAustralia);
   const withData = others.filter((r) => r.total != null);
-  if (!others.length) return { kind: 'alone', text: head };
+  if (!others.length) return { kind: 'alone', text, detail: `That is ${when}.` };
   if (!withData.length) {
     const names = listJoin(others.map((r) => houseName(data, r.code))).replace(/ and ([^,]+)$/, ' or $1');
-    return { kind: 'nodata', text: `${head}; there is no figure for ${names} for that period` };
+    return { kind: 'nodata', text, detail: `That is ${when}. There is no figure for ${names} for that period.` };
   }
   if (others.length === 1) {
     const o = withData[0];
-    const ow = growthWords(o.total);
-    const in_ = houseName(data, o.code);
-    const tail = ow.kind === 'none' ? `compared with no change in ${in_}` : `compared with ${ow.kind === 'down' ? 'a fall' : 'a rise'} of ${ow.num} in ${in_}`;
-    return { kind: 'pair', text: `${head}, ${tail}` };
+    return { kind: 'pair', text, detail: `In ${houseName(data, o.code)} they ${did(growthWords(o.total))}, ${when}.` };
   }
   const r = ranked(res.rows);
   const pos = r.rank === 1 ? 'the highest' : r.rank === r.of ? 'the lowest' : `the ${ordinal(r.rank)} highest`;
-  return { kind: 'rank', text: `${head}: ${pos} of the ${r.of} countries shown` };
+  return { kind: 'rank', text, detail: `That is ${pos} of the ${r.of} countries shown, ${when}.` };
 }
 
 export { capFirst };

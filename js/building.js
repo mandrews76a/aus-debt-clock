@@ -33,8 +33,8 @@ export function homesFinding(people, stock) {
   const each = peoplePerHome(people, stock);
   const start = points(each).find((x) => x.value != null);
   return {
-    headline: p === h ? `The number of homes and the number of people both grew ${pct(p)} over the year to the ${quarterLabel(q)}` : `The number of homes grew ${p > h ? 'more slowly' : 'faster'} than the number of people over the year to the ${quarterLabel(q)}`,
-    detail: `${p === h ? '' : `Homes grew ${pct(h)} and people ${pct(p)}. `}There were ${at(each, q).toFixed(2)} people for each home, compared with ${start.value.toFixed(2)} in the ${quarterLabel(start.quarter)}.`,
+    headline: p === h ? `The number of homes and people both grew ${pct(p)} over the year` : `The number of homes grew ${p > h ? 'more slowly' : 'faster'} than the number of people over the year`,
+    detail: `${p === h ? `That is for the year to the ${quarterLabel(q)}.` : `Homes grew ${pct(h)} and people ${pct(p)} over the year to the ${quarterLabel(q)}.`} There were ${at(each, q).toFixed(2)} people for each home, compared with ${start.value.toFixed(2)} in the ${quarterLabel(start.quarter)}.`,
     quarter: q,
   };
 }
@@ -45,8 +45,8 @@ export function spendingFinding(s) {
   const all = points(s).filter((p) => p.value != null).map((p) => p.value);
   const v = versus(at(s, q), before);
   return {
-    headline: `Spending on building and improving homes was equal to ${pct(at(s, q))} of the economy in the ${quarterLabel(q)}`,
-    detail: `That is ${v.text}${v.kind === 'same' ? '' : ''} a year earlier. The average since ${s.first.slice(0, 4)} is ${pct(all.reduce((a, b) => a + b, 0) / all.length)}.`,
+    headline: `Spending on building and improving homes was equal to ${pct(at(s, q))} of the economy`,
+    detail: `This is for the ${quarterLabel(q)}, and is ${v.text} a year earlier. The average since ${s.first.slice(0, 4)} is ${pct(all.reduce((a, b) => a + b, 0) / all.length)}.`,
     quarter: q,
   };
 }

@@ -32,7 +32,7 @@ export const PAGES = [
     script: 'js/page-debt.js',
   },
   {
-    file: 'world.html', key: 'world', nav: 'World', href: 'world.html', icon: 'world', phoneMore: true,
+    file: 'world.html', key: 'world', nav: 'World', href: 'world.html', icon: 'world',
     title: 'World: how does Australia compare? | The Public Purse',
     description: 'Compare Australia\'s government debt, deficit and interest with the G7, G20, EU and any country, using IMF figures.',
     ogTitle: 'How does Australia\'s debt compare with other countries?',
@@ -56,7 +56,7 @@ export const PAGES = [
     script: 'js/page-housing.js',
   },
   {
-    file: 'links.html', key: 'links', nav: 'Links', href: 'links.html', icon: 'links',
+    file: 'links.html', key: 'links', nav: 'Compare trends', href: 'links.html', icon: 'links', phoneMore: true,
     title: 'What moves together? | The Public Purse',
     description: 'Choose any two measures, such as interest rates and unemployment, and see whether they have moved together in Australia and other countries, with clues about cause.',
     ogTitle: 'What moves together?',
@@ -170,8 +170,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 /**
- * The menu. Wide screens: Home, Debt, World, Housing, Links, an "Economy" list, Explained. Phones have
- * room for five tabs, so the same list is called "More" there and also holds World and Explained
+ * The menu. Wide screens: Home, Debt, World, Housing, Compare trends, an "Economy" list, Explained. Phones have
+ * room for five tabs, so the same list is called "More" there and also holds Compare trends and Explained
  * (phoneMore). The list is a <details>, so it opens without JavaScript; js/menu.js only adds closing it.
  */
 export function navHtml(current) {
@@ -186,9 +186,8 @@ export function navHtml(current) {
     ...top.slice(0, -1).map(bar),
     `        <li class="nav-group"><details><summary class="nav-more${here}">${icon('more')}<span class="nav-label nav-wide" data-text="Economy">Economy</span><span class="nav-label nav-phone" data-text="More">More</span></summary>`,
     '          <ul>',
-    ...[more[0]].map((p) => `            ${item(p, 'nav-phone')}`),
     ...group.map((p) => `            ${item(p)}`),
-    ...more.slice(1).map((p) => `            ${item(p, 'nav-phone')}`),
+    ...more.map((p) => `            ${item(p, 'nav-phone')}`),
     '          </ul></details></li>',
     bar(top.at(-1)),
   ].join('\n');

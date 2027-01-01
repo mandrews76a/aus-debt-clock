@@ -11,8 +11,8 @@ export function investmentFinding(share, growth) {
   const top = all.reduce((a, b) => (r1(b.value) > r1(a.value) ? b : a));
   const g = growth && at(growth, q) != null ? r1(at(growth, q)) : null;
   return {
-    headline: `Business investment was equal to ${pct(at(share, q))} of the economy in the ${quarterLabel(q)}, ${versus(at(share, q), at(share, addQuarters(q, -4))).text} a year earlier`,
-    detail: `${g == null ? '' : g === 0 ? 'After inflation, it was unchanged over the year. ' : `After inflation, it ${g > 0 ? 'grew' : 'fell'} ${pct(Math.abs(g))} over the year. `}The highest share was ${pct(top.value)}, in the ${quarterLabel(top.quarter)}.`,
+    headline: `Business investment was equal to ${pct(at(share, q))} of the economy in the ${quarterLabel(q)}`,
+    detail: `That is ${versus(at(share, q), at(share, addQuarters(q, -4))).text} a year earlier. ${g == null ? '' : g === 0 ? 'After inflation, it was unchanged over the year. ' : `After inflation, it ${g > 0 ? 'grew' : 'fell'} ${pct(Math.abs(g))} over the year. `}The highest share was ${pct(top.value)}, in the ${quarterLabel(top.quarter)}.`,
     quarter: q,
   };
 }

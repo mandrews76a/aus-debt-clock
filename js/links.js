@@ -388,7 +388,8 @@ export function settle(data, s) {
   const out = { ...s };
   if (out.a === out.b) out.b = out.a === DEFAULTS.b ? DEFAULTS.a : DEFAULTS.b;
   const missing = [out.a, out.b].map((k) => series(data, out.country, k)).find((x) => !x.available);
-  if (missing && out.country !== 'AU') {
+  // If a measure has no Australian figures either, stay on the country chosen and say so.
+  if (missing && out.country !== 'AU' && [out.a, out.b].every((k) => series(data, 'AU', k).available)) {
     notice = `${missing.reason} Australia is shown instead.`;
     out.country = 'AU';
   }

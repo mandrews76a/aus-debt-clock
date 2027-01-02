@@ -160,7 +160,7 @@ export function measureSeries(data, code, measure, { rate = DEFAULT_RATE, source
   if (measure === 'rates') {
     if (code === 'AU') {
       const s = L?.australia?.[rate === 'homeLoan' ? 'homeLoan' : 'cash'];
-      if (!s) return { available: false, reason: 'Data unavailable.' };
+      if (!s?.values) return { available: false, reason: s?.reason ?? '' };
       const level = toMap(s);
       return { available: true, x: change12(level), level, kind: rate === 'homeLoan' ? 'homeLoan' : 'cash', series: s.series, stale: s.stale };
     }
@@ -312,7 +312,8 @@ export function pandemicCheck(data, code, opts = {}) {
 
 /** If the measure has no figures for the country, switch to Australia and say why. */
 export function resolveCountry(data, measure, country, opts = {}) {
-  if (hasMeasure(data, country, measure, opts)) return { country, notice: null };
+  // Nothing to fall back to from Australia itself: the page then says why its figures are missing.
+  if (country === 'AU' || hasMeasure(data, country, measure, opts)) return { country, notice: null };
   const m = measureSeries(data, country, measure, opts);
   return {
     country: 'AU',

@@ -82,7 +82,7 @@ export const PAGES = [
   {
     file: 'rates.html', key: 'rates', nav: 'Interest rates', href: 'rates.html', icon: 'rates', group: true,
     title: 'Interest rates: what\'s happening to them? | The Public Purse',
-    description: 'The cash rate, home loan rate and government bond yields in Australia, what is left after inflation, and how Australia\'s rates compare with other countries.',
+    description: 'The cash rate and government bond yields in Australia, what is left after inflation, and how Australia\'s rates compare with other countries.',
     ogTitle: 'What\'s happening to interest rates?',
     ogImage: 'og-rates.png', ogAlt: 'The Public Purse: what\'s happening to interest rates?',
     script: 'js/page-rates.js',

@@ -6,7 +6,7 @@ import { renderLineChart, onResize } from './linechart.js';
 import { renderExplainer } from './explainer.js';
 import { initPicker } from './picker.js';
 import { mergeQuery, LINK_KEYS, HOUSING_PAGE_KEYS } from './url.js';
-import { dateLabel, pct } from './format.js';
+import { dateLabel, pct, rbaYear } from './format.js';
 import { flag } from './compare.js';
 
 const $ = (id) => document.getElementById(id);
@@ -79,6 +79,7 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
     $('hlw-finding').textContent = 'Data unavailable.';
     return;
   }
+  $('hl-source').firstChild.textContent = rbaYear($('hl-source').firstChild.textContent, links.generatedAt);
   const data = { housing, links, money, history: debtHistory, payments, coverage };
   const state = H.parseLinkState(location.search, data);
   let notice = state.notice;
@@ -142,11 +143,14 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
   };
   const pressRate = seg('hl-rate', Object.entries(H.RATE_KINDS), 'rate', (k) => { state.rate = k; notice = null; renderAll(); });
 
+  // An old link to the hidden home loan rate: show the button that switches back to the cash rate.
+  if (state.rate === 'homeLoan' && !links.australia.homeLoan?.values) $('hl-more').open = true;
+
   const select = $('hl-country');
   function fillCountries() {
     const codes = Object.keys(housing.countries).filter((c) => c !== 'AU').sort((a, b) => nameIn(housing, a).localeCompare(nameIn(housing, b)));
     select.replaceChildren(...['AU', ...codes].map((c) => {
-      const ok = H.hasMeasure(data, c, state.measure, { rate: state.rate });
+      const ok = H.hasMeasure(data, c, state.measure);
       const o = el('option', { value: c, textContent: `${nameIn(housing, c)}${ok ? '' : ` (no ${H.MEASURES[state.measure].noun} figures)`}`, disabled: !ok });
       return o;
     }));
@@ -188,7 +192,8 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
     for (const b of $('hl-basis').children) b.disabled = inflation && b.dataset.k === 'real';
     $('hl-basis-why').textContent = inflation ? `"After inflation" is turned off for this measure. ${H.INFLATION_BASIS_REASON}` : '';
     $('hl-basis-why').hidden = !inflation;
-    $('hl-rate-row').hidden = !(state.measure === 'rates' && state.country === 'AU');
+    // The choice of rate is shown only when there is one, or when an old link asked for the hidden one.
+    $('hl-rate-row').hidden = !(state.measure === 'rates' && state.country === 'AU' && (links.australia.homeLoan?.values || state.rate === 'homeLoan'));
 
     // Explainers beside each chart, and the three questions for this measure.
     renderExplainer($('hl-measure-ex'), H.explainerKey(data, state.measure, state.country, state.rate), explainers, {});
@@ -310,7 +315,7 @@ export function initHouseLinks({ housing, links, money, history: debtHistory, pa
     const methods = [
       `House prices: 12-month growth of the BIS index ${res.basis === 'real' ? 'after inflation (Q:XX:R:628)' : 'before inflation (Q:XX:N:628)'}: index ÷ index a year earlier − 1.`,
     ];
-    if (state.measure === 'rates' && state.country === 'AU') methods.push(`${links.australia[state.rate === 'homeLoan' ? 'homeLoan' : 'cash'].name} (${links.australia[state.rate === 'homeLoan' ? 'homeLoan' : 'cash'].series}): ${links.australia[state.rate === 'homeLoan' ? 'homeLoan' : 'cash'].method} Change over 12 months = quarterly average − quarterly average a year earlier.`);
+    if (state.measure === 'rates' && state.country === 'AU' && m.available) methods.push(`${links.australia[state.rate === 'homeLoan' ? 'homeLoan' : 'cash'].name} (${links.australia[state.rate === 'homeLoan' ? 'homeLoan' : 'cash'].series}): ${links.australia[state.rate === 'homeLoan' ? 'homeLoan' : 'cash'].method} Change over 12 months = quarterly average − quarterly average a year earlier.`);
     else if (state.measure === 'rates' && m.available) methods.push(`Central bank rate (${m.series}): average over every calendar day of the quarter. A rate holds its value until the central bank changes it, so weekends and holidays take the last rate set. Change over 12 months = quarterly average − quarterly average a year earlier, never across a switch to a different rate${m.breaks?.length ? ` (switches: ${m.breaks.map(quarterLabel).join(', ')})` : ''}. What the BIS says about this series: ${m.note}`);
     if (state.measure === 'inflation' && m.available) methods.push(`Inflation (${m.series}): consumer price index, average of each quarter, compared with the same quarter a year earlier.`);
     if (state.measure === 'money' && m.available) methods.push(`Money supply (${m.series}): 12-month growth in the last month of each quarter, as on the Money & prices page.${m.shared ? ` Euro area figure, used from ${quarterLabel(m.euroFrom)}, when ${nameIn(housing, state.country)} joined the euro.` : ''}`);

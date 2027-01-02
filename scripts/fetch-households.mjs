@@ -48,7 +48,7 @@ await updateFile({
   outFile,
   note: 'Quarterly series: { first, values } with one value per quarter from "first" (null = gap); ended = last quarter of a series that has stopped. income: real gross disposable income per person of households and the charities that serve them, index. gdpPerPerson: real GDP per person, index. saving: gross saving, % of gross disposable income adjusted for the change in pension entitlements. debt: total gross debt, % of gross disposable income over the last four quarters. output: GDP per person in US dollars at purchasing power parity, current prices, yearly.',
   sources: {
-    rba: { name: 'Reserve Bank of Australia statistical tables H1, H2, E2 and E13', url: RBA_PAGE, terms: 'https://www.rba.gov.au/copyright/', credit: 'Source: RBA; ABS; APRA.' },
+    rba: { name: 'Reserve Bank of Australia statistical tables H1, H2, E2 and E13', url: RBA_PAGE, terms: 'https://www.rba.gov.au/copyright/', credit: `Source: RBA ${new Date().getUTCFullYear()}; ABS; APRA.` },
     dashboard: oecdSource('Household indicators dashboard', DASH, 'OECD.SDD.NAD'),
     output: oecdSource('Annual GDP per person, US dollars, current purchasing power parities', PERSON, 'OECD.SDD.NAD'),
   },

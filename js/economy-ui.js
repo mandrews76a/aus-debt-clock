@@ -5,7 +5,7 @@ import { QUICK, QUICK_LABELS } from './housing.js';
 import { renderLineChart, onResize } from './linechart.js';
 import { initPicker } from './picker.js';
 import { mergeQuery } from './url.js';
-import { dateLabel } from './format.js';
+import { dateLabel, rbaYear } from './format.js';
 import { bars } from './bars.js';
 
 export { bars };
@@ -116,7 +116,7 @@ export function lineTool({ chart, table, lines: linesId }, lines, { fmt, axis, l
 /** "Name: source (code; units). Method. Latest: ..." for each Australian series. */
 export function sourceItems(list, retrieved) {
   return list.map((s) => el('li', {}, el('strong', { textContent: `${s.name}: ` }),
-    `${s.series}; ${s.units.charAt(0).toLowerCase()}${s.units.slice(1)}. ${s.method} Latest: ${quarterLabel(last(s))}. Downloaded ${dateLabel(retrieved)}.${s.stale ? ` The last download failed its checks on ${dateLabel(s.lastAttempt)}, so these are the last good figures.` : ''}`));
+    `${rbaYear(s.series, retrieved)}; ${s.units.charAt(0).toLowerCase()}${s.units.slice(1)}. ${s.method} Latest: ${quarterLabel(last(s))}. Downloaded ${dateLabel(retrieved)}.${s.stale ? ` The last download failed its checks on ${dateLabel(s.lastAttempt)}, so these are the last good figures.` : ''}`));
 }
 
 /** A warning when any series shown is an older copy because its last download failed. */

@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Interest rates: what's happening to them? | The Public Purse</title>
-  <meta name="description" content="The cash rate, home loan rate and government bond yields in Australia, what is left after inflation, and how Australia's rates compare with other countries.">
+  <meta name="description" content="The cash rate and government bond yields in Australia, what is left after inflation, and how Australia's rates compare with other countries.">
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)">
   <script>/* A stored theme choice, applied before the page is drawn (js/theme.js) */try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Public Purse">
   <meta property="og:title" content="What's happening to interest rates?">
-  <meta property="og:description" content="The cash rate, home loan rate and government bond yields in Australia, what is left after inflation, and how Australia's rates compare with other countries.">
+  <meta property="og:description" content="The cash rate and government bond yields in Australia, what is left after inflation, and how Australia's rates compare with other countries.">
   <meta property="og:url" content="https://mandrews76a.github.io/aus-debt-clock/rates.html">
   <meta property="og:image" content="https://mandrews76a.github.io/aus-debt-clock/og-rates.png">
   <meta property="og:image:width" content="1200">
@@ -86,7 +86,7 @@
       <div class="chart-box" id="rt-chart"></div>
       <div class="hp-explainers">
         <div class="hp-ex"><p class="ex-label">Cash rate</p><div data-explainer="hl-cash"></div></div>
-        <div class="hp-ex"><p class="ex-label">Advertised home loan rate</p><div data-explainer="hl-homeloan"></div></div>
+        <div class="hp-ex"><p class="ex-label">Advertised home loan rate</p><p class="unavailable" id="rt-loan-status" hidden></p><div data-explainer="hl-homeloan"></div></div>
         <div class="hp-ex"><p class="ex-label">10-year government bond yield</p><div data-explainer="rt-bond"></div></div>
       </div>
       <div class="controls-block">

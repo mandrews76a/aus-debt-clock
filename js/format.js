@@ -38,3 +38,6 @@ export function ordinal(n) {
 
 /** "That's about $36,700 for every person in Australia." (rounded to the nearest $100) */
 export const perPersonSentence = (v) => `That's about $${int(Math.round(v / 100) * 100)} for every person in Australia.`;
+
+/** The Reserve Bank asks to be credited with the year: "RBA H5 ..." -> "RBA 2026, H5 ...". date: when the figures were downloaded. */
+export const rbaYear = (text, date) => text.replace(/\bRBA (?=(?:Tables? )?[A-I]\d)/g, `RBA ${String(date).slice(0, 4)}, `);

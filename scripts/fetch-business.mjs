@@ -48,7 +48,7 @@ await updateFile({
   outFile,
   note: 'Quarterly series: { first, values }; yearly: first is a year. insolvencies: companies entering insolvency each quarter, not seasonally adjusted; allBusinesses marks countries whose figure also covers businesses that are not companies. investment: all investment except homes (business and government), % of GDP, calculated by this site from two OECD shares.',
   sources: {
-    rba: { name: 'Reserve Bank of Australia statistical table H2 (ABS figures)', url: 'https://www.rba.gov.au/statistics/tables/', terms: 'https://www.rba.gov.au/copyright/', credit: 'Source: RBA; ABS.' },
+    rba: { name: 'Reserve Bank of Australia statistical table H2 (ABS figures)', url: 'https://www.rba.gov.au/statistics/tables/', terms: 'https://www.rba.gov.au/copyright/', credit: `Source: RBA ${new Date().getUTCFullYear()}; ABS.` },
     insolvencies: oecdSource('Timely indicators of entrepreneurship (business bankruptcies)', TIE, 'OECD.SDD.TPS'),
     investment: oecdSource('National accounts at a glance: investment by type', GFCF, 'OECD.SDD.NAD'),
   },

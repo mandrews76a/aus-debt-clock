@@ -29,7 +29,9 @@ function init(data, reasons, explainers) {
     $(id).replaceChildren(...entries.map(([v, t]) => el('option', { value: v, textContent: t })));
     $(id).addEventListener('change', () => onPick($(id).value));
   };
-  const measures = L.ORDER.map((k) => [k, L.MEASURES[k].label]);
+  // A measure with no figures at all is offered only when an old link asks for it.
+  const offered = (k) => L.series(data, 'AU', k).available || [state.a, state.b].includes(k);
+  const measures = L.ORDER.filter(offered).map((k) => [k, L.MEASURES[k].label]);
   // Choosing the measure already on the other side swaps the two.
   select('lk-a', measures, (v) => update(v === state.b ? { a: v, b: state.a } : { a: v }));
   select('lk-b', measures, (v) => update(v === state.a ? { b: v, a: state.b } : { b: v }));
@@ -242,6 +244,6 @@ function init(data, reasons, explainers) {
     renderGrid();
     renderWorld();
   }
-  $('lk-credit').textContent = `Australian figures: Reserve Bank of Australia and Australian Bureau of Statistics; federal debt and payments: ${data.history?.source ?? 'Budget papers'}. ${data.economy.sources.unemployment.credit} ${data.links.sources.bisCbpol.credit} ${data.housing.sources.bis.credit} Money supply: each central bank, listed on the Money & prices page. Downloaded ${dateLabel(data.economy.generatedAt)} and earlier.`;
+  $('lk-credit').textContent = `Australian figures: ${data.economy.sources.rba.credit} Federal debt and payments: ${data.history?.source ?? 'Budget papers'}. ${data.economy.sources.unemployment.credit} ${data.links.sources.bisCbpol.credit} ${data.housing.sources.bis.credit} Money supply: each central bank, listed on the Money & prices page. Downloaded ${dateLabel(data.economy.generatedAt)} and earlier.`;
   render();
 }

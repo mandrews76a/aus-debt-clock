@@ -3,7 +3,7 @@
 //   - Australia: ABS figures republished by the Reserve Bank (RBA tables H5, H4, H1)
 //   - Australia and other economies: OECD Data API (unemployment, GDP per person employed,
 //     GDP per hour worked, real GDP growth, long-term government bond yields)
-// Cash rate, home loan rate, central bank rates and consumer prices are in data/house-links.json.
+// Cash rate, central bank rates and consumer prices are in data/house-links.json.
 //
 // Every series is checked on its own. If one fails (download error, value out of range, large
 // revision), it keeps its last good figures, marked stale with the date; the others are still
@@ -77,7 +77,7 @@ const UNDEREMPLOYMENT = { status: 'unavailable', reason: 'The Australian Bureau 
 
 const oecdSource = (name, page) => ({ name: `OECD, ${name}`, url: `https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=${encodeURIComponent(page.flow)}&df[ag]=${page.agency}`, terms: 'https://www.oecd.org/en/about/terms-conditions.html', credit: `Source: OECD, ${name}.` });
 const SOURCES = {
-  rba: { name: 'Reserve Bank of Australia statistical tables H1, H4 and H5 (ABS figures)', url: 'https://www.rba.gov.au/statistics/tables/#output-and-labour', terms: 'https://www.rba.gov.au/copyright/', credit: 'Source: RBA; ABS.' },
+  rba: { name: 'Reserve Bank of Australia statistical tables H1, H4 and H5 (ABS figures)', url: 'https://www.rba.gov.au/statistics/tables/#output-and-labour', terms: 'https://www.rba.gov.au/copyright/', credit: `Source: RBA ${new Date().getUTCFullYear()}; ABS.` },
   unemployment: oecdSource('Monthly unemployment rates', { flow: FLOWS.unemployment.flow, agency: 'OECD.SDD.TPS' }),
   productivity: oecdSource('Productivity and unit labour costs (GDP per person employed)', { flow: FLOWS.productivity.flow, agency: 'OECD.SDD.TPS' }),
   perHour: oecdSource('Productivity database (GDP per hour worked)', { flow: FLOWS.perHour.flow, agency: 'OECD.SDD.TPS' }),

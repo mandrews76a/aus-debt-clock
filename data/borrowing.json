@@ -1,0 +1,297 @@
+{
+ "schemaVersion": 1,
+ "note": "Federal government borrowing. bonds: face value on issue at the end of a month, $ million, by the financial year it matures in; indexed = bonds whose value rises with inflation, counted before that rise; notes = Treasury Notes, short-term debt repaid within a year. cost: interest on long-term debt, $ billion, and the average rate paid, %. gdp: growth in nominal GDP (before taking out inflation) over each financial year, %, calculated by this site from quarterly figures.",
+ "bonds": {
+  "asAt": "2026-11-30",
+  "totalBonds": 911349,
+  "totalIndexed": 42042,
+  "notes": 49500,
+  "lastNote": "2027-06-11",
+  "years": [
+   {
+    "year": "2026-27",
+    "bonds": 39399,
+    "indexed": 0
+   },
+   {
+    "year": "2027-28",
+    "bonds": 73900,
+    "indexed": 7350
+   },
+   {
+    "year": "2028-29",
+    "bonds": 91400,
+    "indexed": 0
+   },
+   {
+    "year": "2029-30",
+    "bonds": 92000,
+    "indexed": 0
+   },
+   {
+    "year": "2030-31",
+    "bonds": 94300,
+    "indexed": 8392
+   },
+   {
+    "year": "2031-32",
+    "bonds": 95500,
+    "indexed": 0
+   },
+   {
+    "year": "2032-33",
+    "bonds": 64000,
+    "indexed": 7450
+   },
+   {
+    "year": "2033-34",
+    "bonds": 66000,
+    "indexed": 0
+   },
+   {
+    "year": "2034-35",
+    "bonds": 60950,
+    "indexed": 0
+   },
+   {
+    "year": "2035-36",
+    "bonds": 63100,
+    "indexed": 8050
+   },
+   {
+    "year": "2036-37",
+    "bonds": 54000,
+    "indexed": 0
+   },
+   {
+    "year": "2037-38",
+    "bonds": 34700,
+    "indexed": 0
+   },
+   {
+    "year": "2038-39",
+    "bonds": 12000,
+    "indexed": 0
+   },
+   {
+    "year": "2039-40",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2040-41",
+    "bonds": 15900,
+    "indexed": 6200
+   },
+   {
+    "year": "2041-42",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2042-43",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2043-44",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2044-45",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2045-46",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2046-47",
+    "bonds": 15100,
+    "indexed": 0
+   },
+   {
+    "year": "2047-48",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2048-49",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2049-50",
+    "bonds": 0,
+    "indexed": 4600
+   },
+   {
+    "year": "2050-51",
+    "bonds": 20600,
+    "indexed": 0
+   },
+   {
+    "year": "2051-52",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2052-53",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2053-54",
+    "bonds": 12500,
+    "indexed": 0
+   },
+   {
+    "year": "2054-55",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2055-56",
+    "bonds": 0,
+    "indexed": 0
+   },
+   {
+    "year": "2056-57",
+    "bonds": 6000,
+    "indexed": 0
+   }
+  ],
+  "lastChecked": "2027-01-02",
+  "definition": "Face value of Australian Government Securities on issue, by maturity date. It includes securities issued on behalf of the states and territories and those the Commonwealth holds itself, so the total differs a little from the gross debt figure.",
+  "source": "Australian Office of Financial Management, Data Hub, End of month positions (settlement basis)",
+  "sourceUrl": "https://www.aofm.gov.au/data-hub"
+ },
+ "cost": {
+  "years": [
+   {
+    "year": "2017-18",
+    "interest": 17.5,
+    "rate": 3.3
+   },
+   {
+    "year": "2018-19",
+    "interest": 17.9,
+    "rate": 3.26
+   },
+   {
+    "year": "2019-20",
+    "interest": 17,
+    "rate": 2.96
+   },
+   {
+    "year": "2020-21",
+    "interest": 17,
+    "rate": 2.2
+   },
+   {
+    "year": "2021-22",
+    "interest": 18.5,
+    "rate": 2.18
+   },
+   {
+    "year": "2022-23",
+    "interest": 21.4,
+    "rate": 2.43
+   },
+   {
+    "year": "2023-24",
+    "interest": 21.4,
+    "rate": 2.39
+   },
+   {
+    "year": "2024-25",
+    "interest": 22.4,
+    "rate": 2.47
+   },
+   {
+    "year": "2025-26",
+    "interest": 26.2,
+    "rate": 2.8
+   }
+  ],
+  "lastChecked": "2027-01-02",
+  "definition": "Debt servicing cost of the AOFM's long-term debt portfolio divided by the amount of that debt (the effective yield). Short-term Treasury Notes are not included.",
+  "source": "Australian Office of Financial Management, Data Hub (AOFM annual reports)",
+  "sourceUrl": "https://www.aofm.gov.au/data-hub"
+ },
+ "gdp": {
+  "years": [
+   {
+    "year": "2010-11",
+    "growth": 8.9
+   },
+   {
+    "year": "2011-12",
+    "growth": 5.8
+   },
+   {
+    "year": "2012-13",
+    "growth": 2.6
+   },
+   {
+    "year": "2013-14",
+    "growth": 4.1
+   },
+   {
+    "year": "2014-15",
+    "growth": 1.7
+   },
+   {
+    "year": "2015-16",
+    "growth": 2.1
+   },
+   {
+    "year": "2016-17",
+    "growth": 6
+   },
+   {
+    "year": "2017-18",
+    "growth": 4.9
+   },
+   {
+    "year": "2018-19",
+    "growth": 5.6
+   },
+   {
+    "year": "2019-20",
+    "growth": 1.9
+   },
+   {
+    "year": "2020-21",
+    "growth": 5.1
+   },
+   {
+    "year": "2021-22",
+    "growth": 11.9
+   },
+   {
+    "year": "2022-23",
+    "growth": 10
+   },
+   {
+    "year": "2023-24",
+    "growth": 3.9
+   },
+   {
+    "year": "2024-25",
+    "growth": 3.9
+   },
+   {
+    "year": "2025-26",
+    "growth": 5.5
+   }
+  ],
+  "lastChecked": "2027-01-02",
+  "definition": "Nominal GDP, seasonally adjusted, four quarters to June compared with the four quarters before.",
+  "source": "ABS National Accounts, from RBA Table H1 (GGDPECCPGDP)",
+  "sourceUrl": "https://www.rba.gov.au/statistics/tables/#output-and-labour"
+ }
+}

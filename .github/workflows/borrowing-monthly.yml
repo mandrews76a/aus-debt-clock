@@ -1,0 +1,60 @@
+name: Monthly federal borrowing update
+
+# Runs on the 12th, after the AOFM publishes its month-end positions.
+# A pull request opens only if the file changed.
+on:
+  schedule:
+    - cron: '0 22 12 * *'   # 12th of each month, 22:00 UTC (morning of the 13th in Australia)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Each part keeps its last good figures (marked stale) if its download or checks fail;
+      # the step then fails so the job goes red, but the other updates still reach the pull request.
+      - name: Download and validate borrowing figures
+        id: data
+        continue-on-error: true
+        run: node scripts/fetch-borrowing.mjs
+
+      - name: Unit tests
+        run: node --test tests/
+
+      - name: Open a pull request if the data changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DATA_OUTCOME: ${{ steps.data.outcome }}
+        run: |
+          if git diff --quiet -- data/borrowing.json; then
+            echo "No change in borrowing data."
+            exit 0
+          fi
+          month=$(date -u +%Y-%m)
+          branch="data/borrowing-$month"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/borrowing.json
+          git commit -m "Federal borrowing update ($month)"
+          git push --force origin "$branch"
+          if gh pr view "$branch" >/dev/null 2>&1; then
+            echo "Pull request already open for $branch; updated it."
+          else
+            gh pr create --base main --head "$branch" --title "Federal borrowing update ($month)" --body "Automated monthly download from the AOFM data hub and RBA Table H1. Step result: $DATA_OUTCOME. If this is 'failure', the affected parts kept their last good figures; see the workflow log. Please review the changes before merging."
+          fi
+
+      - name: Fail the job if the download failed
+        if: steps.data.outcome == 'failure'
+        run: |
+          echo "Federal borrowing data: ${{ steps.data.outcome }}. See the step above."
+          exit 1

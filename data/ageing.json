@@ -1,0 +1,38 @@
+{
+ "schemaVersion": 1,
+ "note": "Ageing and care costs, entered from the chart data of the 2026 Intergenerational Report. One value per financial year from \"first\".",
+ "estimatesFrom": "2025-26",
+ "source": "2026 Intergenerational Report (Treasury, September 2026), chart data",
+ "sourceUrl": "https://treasury.gov.au/publication/2026-intergenerational-report",
+ "lastChecked": "2027-01-02",
+ "series": {
+  "dependency": {
+   "name": "People aged 65 and over for every 100 people aged 15 to 64",
+   "chart": "Chart 4.3",
+   "definition": "The old-age dependency ratio measures the number of people aged 65 and over for every 100 people of working-age (15-64).",
+   "first": "1985-86",
+   "values": [15.8, 16, 16.2, 16.4, 16.6, 16.9, 17.2, 17.5, 17.7, 17.9, 18.1, 18.2, 18.4, 18.5, 18.6, 18.8, 18.9, 19, 19.1, 19.2, 19.3, 19.5, 19.6, 19.7, 20.1, 20.6, 21.1, 21.6, 22.1, 22.5, 23, 23.4, 23.9, 24.3, 25.1, 26, 26.4, 26.3, 26.5, 26.9, 27.4, 27.9, 28.4, 28.8, 29.2, 29.4, 29.7, 29.9, 30.2, 30.6, 31, 31.3, 31.6, 31.8, 31.9, 32, 32, 32.1, 32.2, 32.3, 32.5, 32.7, 33, 33.3, 33.7, 34, 34.3, 34.7, 35, 35.4, 35.8, 36.2, 36.6, 37, 37.5, 37.9, 38.4, 38.8, 39.3, 39.7, 40.2]
+  },
+  "health": {
+   "name": "Health",
+   "chart": "Chart 12.9",
+   "definition": "Commonwealth health spending, % of GDP.",
+   "first": "2005-06",
+   "values": [3.7, 3.7, 3.8, 3.9, 3.9, 3.9, 4.1, 4, 4, 4, 4.2, 4.2, 4.1, 4.1, 4.4, 4.4, 4.5, 4, 4, 4, 4, 4.1, 4.2, 4.1, 4, 4.1, 4.1, 4.1, 4.2, 4.2, 4.2, 4.3, 4.3, 4.4, 4.4, 4.5, 4.6, 4.6, 4.7, 4.8, 4.9, 4.9, 5, 5.1, 5.1, 5.2, 5.2, 5.3, 5.4, 5.4, 5.5, 5.5, 5.6, 5.7, 5.8, 5.8, 5.9, 6, 6.1, 6.1, 6.2]
+  },
+  "agedCare": {
+   "name": "Aged care",
+   "chart": "Chart 12.15",
+   "definition": "Aged care spending, % of GDP.",
+   "first": "2005-06",
+   "values": [0.6, 0.6, 0.6, 0.6, 0.6, 0.8, 0.8, 0.9, 0.9, 0.9, 0.9, 1, 1, 1, 1.1, 1.1, 1.1, 1.1, 1.3, 1.4, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.7, 1.7, 1.7, 1.8, 1.8, 1.8, 1.8, 1.8, 1.9, 1.9, 1.9, 1.9, 2, 2, 2, 2, 2, 2.1, 2.1, 2.1, 2.1, 2.1, 2.2, 2.2, 2.2, 2.3, 2.3]
+  },
+  "ndis": {
+   "name": "NDIS",
+   "chart": "Chart 12.17",
+   "definition": "Total National Disability Insurance Scheme spending, % of GDP. It includes the part paid by the states and territories.",
+   "first": "2015-16",
+   "values": [0, 0.1, 0.3, 0.5, 0.9, 1.1, 1.2, 1.4, 1.6, 1.7, 1.7, 1.7, 1.7, 1.6, 1.5, 1.5, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.7, 1.7, 1.7, 1.7, 1.7, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 2, 2, 2, 2, 2]
+  }
+ }
+}

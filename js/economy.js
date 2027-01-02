@@ -58,6 +58,17 @@ export function unemploymentFinding(monthly) {
   };
 }
 
+/** Youth unemployment beside the rate for everyone in the same month. */
+export function youthFinding(youth, all) {
+  const now = monthPoints(youth).findLast((x) => x.value != null);
+  if (!now) return null;
+  const everyone = monthPoints(all).find((x) => x.month === now.month)?.value;
+  return {
+    headline: `${pct(now.value)} of the workforce aged 15 to 24 was unemployed in ${monthName(now.month)}`,
+    detail: everyone == null ? '' : `The rate for the whole workforce was ${pct(everyone)}.`,
+  };
+}
+
 /** Unemployed people for every vacancy, from the two counts (thousands). */
 export const perVacancy = (unemployed, vacancies) => mapSeries(vacancies, (v, q) => { const u = at(unemployed, q); return u == null || v === 0 ? null : u / v; });
 export function vacancyFinding(ratio) {

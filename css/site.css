@@ -222,6 +222,7 @@ label.field { display: flex; flex-direction: column; gap: .25rem; font-size: .85
 .bar.au .lbl { color: var(--au-text); font-weight: 700; }
 .bar.debt .b { background: var(--debt); }
 .bar.debt .lbl { color: var(--debt-text); font-weight: 700; }
+.bar.part .b { background: var(--debt-2); }
 .bar .v { font-family: var(--mono); color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bar.none .v { color: var(--text-3); font-style: italic; font-family: var(--sans); }
 @media (max-width: 480px) { .bar { grid-template-columns: 1fr; gap: .2rem; } }
@@ -755,3 +756,15 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); }
 .lg-cell[data-s="strong"] { --p: 62%; }
 .lg-cell[data-dir="same"] { background: color-mix(in srgb, var(--heat-1) var(--p), var(--surface)); }
 .lg-cell[data-dir="opposite"] { background: color-mix(in srgb, var(--heat-2) var(--p), var(--surface)); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Folded sections on Debt: the summary is the finding, so it can be read without opening it */
+.fold { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin: 0 0 .75rem; padding: 0 1rem; }
+.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: .6rem; min-height: 44px; padding: .75rem 0; font-weight: 600; color: var(--text); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: "+"; font-family: var(--mono); color: var(--link); }
+.fold[open] > summary::before { content: "−"; }
+.fold[open] { padding-bottom: 1rem; }
+#combined { margin-top: 1.5rem; }
+.sub-finding { margin-top: 2.5rem; font-size: 1.25rem; }
+#more .finding { margin-bottom: 1rem; }
+#mt-bars .bar.debt .lbl { color: var(--text); font-weight: 400; }

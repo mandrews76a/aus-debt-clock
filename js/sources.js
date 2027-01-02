@@ -34,11 +34,12 @@ function table(title, rows) {
 }
 
 /** Every figure, with its definition, date and source, written into `out`. */
-export function renderSources(out, { federal, pop, states, fx, imf, history, spending, money, prices, tax }) {
+export function renderSources(out, { federal, pop, states, fx, imf, history, spending, money, prices, tax, detail }) {
   if (federal) {
     out.append(...table('Federal debt and interest', Object.values(federal.figures).filter((f) => f.value !== 0)));
     out.append(...table('Facts used in the explainers', Object.entries(federal.facts || {}).map(([k, f]) => ({ label: k, ...f }))));
   }
+  if (detail) out.append(...table('Public service super, and the rate assumed on new bonds', [...Object.values(detail.super), detail.newBorrowing]));
   if (states) out.append(...table('State and territory net debt, 30 June 2027', states.states.map((s) => ({ label: s.name, value: s.netDebt, ...s }))));
   if (pop) {
     out.append(...table('Population and taxpayers', [pop.population, pop.taxpayers]));

@@ -225,15 +225,15 @@ export function headHtml(p) {
 
 /** The Explained page's word list: one entry per explainer, grouped by topic. Text is filled in from explainers.json. */
 export const GLOSSARY = [
-  { id: 'words-debt', title: 'Debt', keys: ['gross-debt', 'net-debt', 'interest', 'pct-gdp', 'debt-per-person', 'debt-per-taxpayer', 'state-debt'] },
+  { id: 'words-debt', title: 'Debt', keys: ['gross-debt', 'net-debt', 'interest', 'pct-gdp', 'debt-per-person', 'debt-per-taxpayer', 'state-debt', 'debt-forecasts', 'debt-change', 'debt-maturing', 'unfunded-super', 'combined-debt'] },
   { id: 'words-money', title: 'Money supply in Australia', keys: ['au-currency', 'au-base', 'au-m1', 'au-m3', 'au-broad'] },
   { id: 'words-money-world', title: 'Money in other countries', keys: ['m2', 'm3', 'us-m2', 'ea-m3', 'gb-m4ex', 'jp-m3', 'cn-m2', 'ca-m2pp', 'nz-broad'] },
   { id: 'words-prices', title: 'Money and prices', keys: ['mp-inflation', 'mp-correlation', 'mp-why-up', 'mp-why-not', 'mp-delay', 'mp-pandemic', 'mp-research'] },
-  { id: 'words-jobs', title: 'Jobs', keys: ['jb-unemployment', 'jb-participation', 'jb-vacancies', 'jb-notcounted', 'jb-why'] },
+  { id: 'words-jobs', title: 'Jobs', keys: ['jb-unemployment', 'jb-youth', 'jb-under', 'jb-participation', 'jb-vacancies', 'jb-notcounted', 'jb-why'] },
   { id: 'words-productivity', title: 'Productivity', keys: ['pd-output', 'pd-unitcost', 'pd-ppp', 'pd-why', 'pd-slow'] },
   { id: 'words-rates', title: 'Interest rates', keys: ['rt-bond', 'rt-real', 'rt-why', 'rt-spread'] },
   { id: 'words-households', title: 'Households', keys: ['hh-income', 'hh-perperson', 'hh-saving', 'hh-debt', 'hh-repayments', 'hh-gap', 'hh-wealth', 'hh-energy', 'hh-feel', 'hh-risk'] },
-  { id: 'words-budget', title: 'Tax and spending', keys: ['bg-balance', 'bg-receipts', 'bg-spending', 'bg-share', 'bg-headline', 'bg-deficit'] },
+  { id: 'words-budget', title: 'Tax and spending', keys: ['bg-balance', 'bg-receipts', 'bg-spending', 'bg-share', 'bg-headline', 'bg-deficit', 'bg-interest100', 'bg-rate', 'bg-ageing', 'bg-care'] },
   { id: 'words-trade', title: 'Trade and the dollar', keys: ['tr-balance', 'tr-dollar', 'tr-terms', 'tr-current', 'tr-falls', 'tr-why', 'tr-real'] },
   { id: 'words-building', title: 'Building and population', keys: ['bd-approvals', 'bd-homes', 'bd-spend', 'bd-built'] },
   { id: 'words-business', title: 'Business', keys: ['bz-invest', 'bz-insolvency', 'bz-why', 'bz-closed'] },

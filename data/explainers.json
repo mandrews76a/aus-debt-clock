@@ -1484,6 +1484,152 @@
         "Figures for new homes are not a good guide to all homes, because many homes are decades old and differ in size.",
         "Estimates exist, but this site shows official figures only. The share of income left after housing costs is shown instead."
       ]
+    },
+    "debt-forecasts": {
+      "title": "Why do debt forecasts change?",
+      "short": "Each Budget and mid-year update (MYEFO) starts again with the latest information.",
+      "body": [
+        "Twice a year the government estimates its debt at the end of this financial year and the next few. Each new estimate includes decisions made since the last one, and new information about tax, costs and the economy.",
+        "Forecasts have turned out both too high and too low. The estimates made in 2019, for example, came before the pandemic.",
+        "The budget papers explain how each update differs from the one before. This chart only shows the size of the difference."
+      ],
+      "link": {
+        "text": "MYEFO 2026-27, Part 4: Debt Statement",
+        "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
+      }
+    },
+    "debt-change": {
+      "title": "What makes debt go up or down?",
+      "short": "Debt changes with the budget balance and with money the government lends or invests.",
+      "body": [
+        "If the government pays out more than it receives, it usually borrows the gap. That is the budget deficit.",
+        "It also borrows to lend or invest, for example in student loans and government-owned businesses. That is not in the budget deficit.",
+        "Everything else includes changes in the cash the government holds, and the price investors pay for bonds. If a $100 bond sells for less than $100, the government must sell more bonds to raise the same money."
+      ],
+      "link": {
+        "text": "MYEFO 2026-27, Part 4: Debt Statement",
+        "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
+      }
+    },
+    "debt-maturing": {
+      "title": "What happens when a bond matures?",
+      "short": "The government pays back the full amount, often with money raised by selling new bonds.",
+      "body": [
+        "A bond is a loan with a fixed end date. On that date, called maturity, the government repays its face value to whoever holds it.",
+        "Usually the government sells new bonds to raise the money. This is called refinancing. The debt stays, but at the interest rate of the day, which can be higher or lower than the old one.",
+        "Spreading the dates means only part of the debt changes interest rate each year. Gross debt can rise for a short time before a large repayment, because the cash is raised ahead of it."
+      ],
+      "link": {
+        "text": "MYEFO 2026-27, Part 4: Debt Statement",
+        "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
+      }
+    },
+    "unfunded-super": {
+      "title": "What is unfunded super?",
+      "short": "Super the government has promised to public servants and defence members but has not set money aside for in their accounts.",
+      "body": [
+        "Older public service and military schemes promise a pension based on salary and years of service. The government pays these from its budget when people retire, so it counts what it expects to owe as a liability.",
+        "This is not part of gross or net debt. Nobody has lent the government this money.",
+        "The Future Fund was set up to help pay these costs. Withdrawals from it are not due to start before 2032-33."
+      ],
+      "link": {
+        "text": "2026 Intergenerational Report, Chapter 14",
+        "url": "https://treasury.gov.au/publication/2026-intergenerational-report"
+      }
+    },
+    "combined-debt": {
+      "title": "Can the governments' debts be added together?",
+      "short": "Adding them gives a rough total, because each government counts net debt a little differently.",
+      "body": [
+        "Each state and territory borrows for itself, and the federal government does not owe those debts. Adding them shows roughly what all these governments owe, minus some of their financial assets.",
+        "The total is approximate because the definitions differ, and because each budget was prepared at a different time.",
+        "The World page shows a different figure for all levels of government, worked out by the International Monetary Fund with one set of rules for every country."
+      ],
+      "link": {
+        "text": "Sources and method",
+        "url": "explained.html#sources"
+      }
+    },
+    "bg-interest100": {
+      "title": "Interest for every $100 received",
+      "short": "How much of each $100 the government receives goes to paying interest.",
+      "what": "Interest paid in a year, divided by all the cash the government receives.",
+      "contains": "Interest on government bonds, other loans and leases.",
+      "goodFor": "Seeing how much interest takes from the budget, in any year.",
+      "notTell": "What the borrowing paid for, or how much interest the government earned.",
+      "risesFalls": "It rises when debt or interest rates grow faster than receipts. It falls when receipts grow faster.",
+      "official": {
+        "text": "Interest paid consists of all cash interest payments of the general government sector, including those relating to AGS on issue.",
+        "source": "MYEFO 2026-27, Table E.5",
+        "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
+      }
+    },
+    "bg-rate": {
+      "title": "Why compare interest with growth in the economy?",
+      "short": "Interest rates and growth both affect how debt changes as a share of the economy.",
+      "body": [
+        "Interest adds to what the government must pay. Growth makes the economy that debt is measured against bigger.",
+        "If the government's other payments and receipts were equal, debt would shrink as a share of the economy when growth was higher than the interest rate, and grow when it was lower. In practice the budget balance matters too.",
+        "The average rate changes slowly. Each bond keeps the rate it was sold at until it is repaid, so new rates only apply to new bonds."
+      ],
+      "link": {
+        "text": "MYEFO 2026-27, Part 4: Debt Statement",
+        "url": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf"
+      }
+    },
+    "bg-ageing": {
+      "title": "Working-age people for each older person",
+      "short": "How many people aged 15 to 64 there are for each person aged 65 or over.",
+      "what": "The number of people aged 15 to 64 divided by the number aged 65 or over.",
+      "contains": "Everyone in those age groups, whether or not they work.",
+      "goodFor": "Seeing how the mix of ages is changing.",
+      "notTell": "How many people have a job. Some people over 65 work, and some under 65 do not.",
+      "risesFalls": "It falls when people live longer or have fewer children. Younger migrants raise it.",
+      "official": {
+        "text": "The old-age dependency ratio measures the number of people aged 65 and over for every 100 people of working-age (15-64).",
+        "source": "2026 Intergenerational Report, Chart 4.3 notes",
+        "url": "https://treasury.gov.au/publication/2026-intergenerational-report"
+      }
+    },
+    "bg-care": {
+      "title": "Is ageing the only reason these costs change?",
+      "short": "Treasury says ageing is one of several reasons these costs are projected to change.",
+      "body": [
+        "Treasury says about 33% of the projected rise in health spending, as a share of the economy, is due to the population ageing. New treatments, higher quality care and government decisions also matter.",
+        "It says the past rise in aged care costs mostly reflects ageing, along with changes to improve care.",
+        "People must be under 65 when they apply for the NDIS. The projection assumes that changes announced in the 2026-27 Budget go ahead as planned."
+      ],
+      "link": {
+        "text": "2026 Intergenerational Report, Chapter 12",
+        "url": "https://treasury.gov.au/publication/2026-intergenerational-report"
+      }
+    },
+    "jb-youth": {
+      "title": "Why is youth unemployment measured separately?",
+      "short": "It shows how people aged 15 to 24 are faring, which the rate for everyone can hide.",
+      "body": [
+        "The rate covers people aged 15 to 24 who are working or looking for work. Students who are not looking for a job are not counted.",
+        "So 11% does not mean 11% of all young people are unemployed. It means 11 out of every 100 who have a job or want one now.",
+        "Few young people are surveyed each month, so the rate can jump around. The longer trend says more than one month."
+      ],
+      "link": {
+        "text": "RBA, Unemployment: Its Measurement and Types",
+        "url": "https://www.rba.gov.au/education/resources/explainers/unemployment-its-measurement-and-types.html"
+      }
+    },
+    "jb-under": {
+      "title": "Underemployment",
+      "short": "People who have a job but want, and are available for, more hours.",
+      "what": "Workers who are not getting as many hours as they would like.",
+      "contains": "Part-time workers who want more hours, and full-time workers whose hours were cut.",
+      "goodFor": "Seeing pressure on workers that the unemployment rate misses.",
+      "notTell": "How many more hours people want, or who has no job at all.",
+      "risesFalls": "It rises when employers cut hours, and falls when workers get the hours they want.",
+      "official": {
+        "text": "Underemployment occurs when people are employed, but would like and are available to work more hours.",
+        "source": "RBA, Unemployment: Its Measurement and Types",
+        "url": "https://www.rba.gov.au/education/resources/explainers/unemployment-its-measurement-and-types.html"
+      }
     }
   }
 }

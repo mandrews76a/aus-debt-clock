@@ -17,6 +17,7 @@
     "update:business": "node scripts/fetch-business.mjs",
     "update:living": "node scripts/fetch-living.mjs",
     "update:life": "node scripts/fetch-life.mjs",
+    "update:borrowing": "node scripts/fetch-borrowing.mjs",
     "update:households": "node scripts/fetch-households.mjs",
     "serve": "node scripts/serve.mjs"
   },

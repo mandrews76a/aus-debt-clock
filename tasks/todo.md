@@ -314,3 +314,17 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 - A new check reads every visible word on all 16 pages in both themes: all have at least 4.5:1 contrast.
 - Found and fixed along the way: the header button made the page 21px too wide at 768px; "United Kingdom" was cut off on the World chart; "Brighter means closer" was wrong in the light theme.
 - No extra data is downloaded. Home loads about 8 KB more script before compression (`js/sparks.js`, `js/theme.js`).
+
+## Improvements, stage 4: new metrics (2 Jan 2027)
+- [x] Debt: past forecasts by Budget and MYEFO; what changed debt; bonds maturing; public service super; federal and state debt together; credit rating sentence
+- [x] Tax and spending: interest per $100 received; average rate and growth; ageing; health, aged care and NDIS
+- [x] Jobs: youth unemployment; underemployment marked unavailable
+- [x] Monthly borrowing download, explainers, sources, tests, `UPDATING.md`
+- [x] All tests, then screenshots for approval
+- [ ] Youth unemployment history before August 2026: the OECD's server refused the download on 2 Jan 2027
+- [ ] Underemployment: add once the ABS site is back (4 January 2027); check its terms first
+
+### Review
+- 268 unit tests and 416 browser checks pass; every existing figure compared with `main` matches.
+- Every stored forecast was found again in the text of its source document, and bond totals by year matched a second way of reading the AOFM files.
+- Removed before approval: two explainer sentences that stated a cause or a fact with no official source.

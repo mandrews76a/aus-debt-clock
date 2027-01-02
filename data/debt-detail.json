@@ -1,0 +1,363 @@
+{
+ "schemaVersion": 1,
+ "note": "Federal debt in more detail, entered by hand after each Budget, MYEFO and Final Budget Outcome. years: gross debt at 30 June and cash interest paid in the year, $ million. forecasts: gross debt at 30 June expected in each Budget and MYEFO, $ billion.",
+ "years": {
+  "definition": "gross: face value of Australian Government Securities subject to the Treasurer's Direction at 30 June, $ million (not published before 2008-09). interestPaid: all cash interest payments of the general government sector, $ million. Estimates of gross debt are rounded to the nearest $1 billion.",
+  "source": "MYEFO 2026-27, Appendix E, Table E.5",
+  "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+  "lastChecked": "2027-01-02",
+  "rows": [
+   { "year": "1970-71", "estimate": false, "gross": null, "interestPaid": 580 },
+   { "year": "1971-72", "estimate": false, "gross": null, "interestPaid": 614 },
+   { "year": "1972-73", "estimate": false, "gross": null, "interestPaid": 675 },
+   { "year": "1973-74", "estimate": false, "gross": null, "interestPaid": 712 },
+   { "year": "1974-75", "estimate": false, "gross": null, "interestPaid": 893 },
+   { "year": "1975-76", "estimate": false, "gross": null, "interestPaid": 1001 },
+   { "year": "1976-77", "estimate": false, "gross": null, "interestPaid": 1485 },
+   { "year": "1977-78", "estimate": false, "gross": null, "interestPaid": 1740 },
+   { "year": "1978-79", "estimate": false, "gross": null, "interestPaid": 2080 },
+   { "year": "1979-80", "estimate": false, "gross": null, "interestPaid": 2356 },
+   { "year": "1980-81", "estimate": false, "gross": null, "interestPaid": 2723 },
+   { "year": "1981-82", "estimate": false, "gross": null, "interestPaid": 3058 },
+   { "year": "1982-83", "estimate": false, "gross": null, "interestPaid": 3580 },
+   { "year": "1983-84", "estimate": false, "gross": null, "interestPaid": 4558 },
+   { "year": "1984-85", "estimate": false, "gross": null, "interestPaid": 5952 },
+   { "year": "1985-86", "estimate": false, "gross": null, "interestPaid": 7394 },
+   { "year": "1986-87", "estimate": false, "gross": null, "interestPaid": 8339 },
+   { "year": "1987-88", "estimate": false, "gross": null, "interestPaid": 8139 },
+   { "year": "1988-89", "estimate": false, "gross": null, "interestPaid": 8222 },
+   { "year": "1989-90", "estimate": false, "gross": null, "interestPaid": 8064 },
+   { "year": "1990-91", "estimate": false, "gross": null, "interestPaid": 6994 },
+   { "year": "1991-92", "estimate": false, "gross": null, "interestPaid": 6819 },
+   { "year": "1992-93", "estimate": false, "gross": null, "interestPaid": 6487 },
+   { "year": "1993-94", "estimate": false, "gross": null, "interestPaid": 7709 },
+   { "year": "1994-95", "estimate": false, "gross": null, "interestPaid": 9144 },
+   { "year": "1995-96", "estimate": false, "gross": null, "interestPaid": 10325 },
+   { "year": "1996-97", "estimate": false, "gross": null, "interestPaid": 10653 },
+   { "year": "1997-98", "estimate": false, "gross": null, "interestPaid": 9453 },
+   { "year": "1998-99", "estimate": false, "gross": null, "interestPaid": 9299 },
+   { "year": "1999-00", "estimate": false, "gross": null, "interestPaid": 8509 },
+   { "year": "2000-01", "estimate": false, "gross": null, "interestPaid": 7335 },
+   { "year": "2001-02", "estimate": false, "gross": null, "interestPaid": 6270 },
+   { "year": "2002-03", "estimate": false, "gross": null, "interestPaid": 4740 },
+   { "year": "2003-04", "estimate": false, "gross": null, "interestPaid": 4096 },
+   { "year": "2004-05", "estimate": false, "gross": null, "interestPaid": 3902 },
+   { "year": "2005-06", "estimate": false, "gross": null, "interestPaid": 4628 },
+   { "year": "2006-07", "estimate": false, "gross": null, "interestPaid": 3959 },
+   { "year": "2007-08", "estimate": false, "gross": null, "interestPaid": 3754 },
+   { "year": "2008-09", "estimate": false, "gross": 95103, "interestPaid": 3970 },
+   { "year": "2009-10", "estimate": false, "gross": 141806, "interestPaid": 6411 },
+   { "year": "2010-11", "estimate": false, "gross": 186704, "interestPaid": 9551 },
+   { "year": "2011-12", "estimate": false, "gross": 229389, "interestPaid": 10875 },
+   { "year": "2012-13", "estimate": false, "gross": 252791, "interestPaid": 11846 },
+   { "year": "2013-14", "estimate": false, "gross": 316952, "interestPaid": 13972 },
+   { "year": "2014-15", "estimate": false, "gross": 366202, "interestPaid": 13924 },
+   { "year": "2015-16", "estimate": false, "gross": 417936, "interestPaid": 14977 },
+   { "year": "2016-17", "estimate": false, "gross": 498510, "interestPaid": 15290 },
+   { "year": "2017-18", "estimate": false, "gross": 529467, "interestPaid": 16568 },
+   { "year": "2018-19", "estimate": false, "gross": 541986, "interestPaid": 18951 },
+   { "year": "2019-20", "estimate": false, "gross": 684292, "interestPaid": 16524 },
+   { "year": "2020-21", "estimate": false, "gross": 816985, "interestPaid": 17102 },
+   { "year": "2021-22", "estimate": false, "gross": 895247, "interestPaid": 17423 },
+   { "year": "2022-23", "estimate": false, "gross": 889785, "interestPaid": 18862 },
+   { "year": "2023-24", "estimate": false, "gross": 906934, "interestPaid": 22774 },
+   { "year": "2024-25", "estimate": false, "gross": 928634, "interestPaid": 24270 },
+   { "year": "2025-26", "estimate": false, "gross": 971442, "interestPaid": 26971 },
+   { "year": "2026-27", "estimate": true, "gross": 1026000, "interestPaid": 30900 },
+   { "year": "2027-28", "estimate": true, "gross": 1115000, "interestPaid": 35951 },
+   { "year": "2028-29", "estimate": true, "gross": 1208000, "interestPaid": 39124 },
+   { "year": "2029-30", "estimate": true, "gross": 1268000, "interestPaid": 44063 }
+  ]
+ },
+ "forecasts": {
+  "definition": "Face value of Australian Government Securities on issue at 30 June, subject to the Treasurer's Direction, as estimated in each document's Debt Statement or budget aggregates table, $ billion.",
+  "source": "Each Budget and MYEFO since Budget 2017-18",
+  "lastChecked": "2027-01-02",
+  "updates": [
+   {
+    "name": "Budget 2017-18",
+    "month": "2017-05",
+    "sourceUrl": "https://archive.budget.gov.au/2017-18/bp1/bp1.pdf",
+    "values": {
+     "2017-18": 537,
+     "2018-19": 579,
+     "2019-20": 603,
+     "2020-21": 606
+    }
+   },
+   {
+    "name": "MYEFO 2017-18",
+    "month": "2017-12",
+    "sourceUrl": "https://archive.budget.gov.au/2017-18/myefo/myefo_2017-18.pdf",
+    "values": {
+     "2017-18": 531,
+     "2018-19": 565,
+     "2019-20": 588,
+     "2020-21": 583
+    }
+   },
+   {
+    "name": "Budget 2018-19",
+    "month": "2018-05",
+    "sourceUrl": "https://archive.budget.gov.au/2018-19/bp1/bp1.pdf",
+    "values": {
+     "2018-19": 561,
+     "2019-20": 578,
+     "2020-21": 566,
+     "2021-22": 578
+    }
+   },
+   {
+    "name": "MYEFO 2018-19",
+    "month": "2018-12",
+    "sourceUrl": "https://archive.budget.gov.au/2018-19/myefo/myefo_2018-19.pdf",
+    "values": {
+     "2018-19": 542,
+     "2019-20": 558,
+     "2020-21": 563,
+     "2021-22": 567
+    }
+   },
+   {
+    "name": "Budget 2019-20",
+    "month": "2019-04",
+    "sourceUrl": "https://archive.budget.gov.au/2019-20/bp1/download/bp1.pdf",
+    "values": {
+     "2019-20": 560,
+     "2020-21": 567,
+     "2021-22": 573,
+     "2022-23": 569
+    }
+   },
+   {
+    "name": "MYEFO 2019-20",
+    "month": "2019-12",
+    "sourceUrl": "https://archive.budget.gov.au/2019-20/myefo/download/MYEFO_2019-20.pdf",
+    "values": {
+     "2019-20": 556,
+     "2020-21": 558,
+     "2021-22": 576,
+     "2022-23": 576
+    }
+   },
+   {
+    "name": "Budget 2020-21",
+    "month": "2020-10",
+    "sourceUrl": "https://archive.budget.gov.au/2020-21/bp1/download/bp1_w.pdf",
+    "values": {
+     "2020-21": 872,
+     "2021-22": 1016,
+     "2022-23": 1083,
+     "2023-24": 1138
+    }
+   },
+   {
+    "name": "MYEFO 2020-21",
+    "month": "2020-12",
+    "sourceUrl": "https://archive.budget.gov.au/2020-21/myefo/download/myefo-2020-21.pdf",
+    "values": {
+     "2020-21": 852,
+     "2021-22": 991,
+     "2022-23": 1059,
+     "2023-24": 1138
+    }
+   },
+   {
+    "name": "Budget 2021-22",
+    "month": "2021-05",
+    "sourceUrl": "https://archive.budget.gov.au/2021-22/bp1/download/bp1_2021-22.pdf",
+    "values": {
+     "2020-21": 829,
+     "2021-22": 963,
+     "2022-23": 1058,
+     "2023-24": 1134,
+     "2024-25": 1199
+    }
+   },
+   {
+    "name": "MYEFO 2021-22",
+    "month": "2021-12",
+    "sourceUrl": "https://archive.budget.gov.au/2021-22/myefo/download/myefo-2021-22.pdf",
+    "values": {
+     "2021-22": 919,
+     "2022-23": 1017,
+     "2023-24": 1110,
+     "2024-25": 1189
+    }
+   },
+   {
+    "name": "Budget 2022-23 (March)",
+    "month": "2022-03",
+    "sourceUrl": "https://archive.budget.gov.au/2022-23/bp1/download/bp1_2022-23.pdf",
+    "values": {
+     "2021-22": 906,
+     "2022-23": 977,
+     "2023-24": 1056,
+     "2024-25": 1117,
+     "2025-26": 1169
+    }
+   },
+   {
+    "name": "PEFO 2022",
+    "month": "2022-04",
+    "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+    "note": "The 2022 Pre-election Economic and Fiscal Outlook printed yearly amounts only to 2025-26. This later figure is as quoted in MYEFO 2026-27, Part 4.",
+    "values": {
+     "2026-27": 1224
+    }
+   },
+   {
+    "name": "Budget 2022-23 (October)",
+    "month": "2022-10",
+    "sourceUrl": "https://archive.budget.gov.au/2022-23-october/bp1/download/bp1_bs-7.pdf",
+    "values": {
+     "2022-23": 927,
+     "2023-24": 1004,
+     "2024-25": 1091,
+     "2025-26": 1159
+    }
+   },
+   {
+    "name": "Budget 2023-24",
+    "month": "2023-05",
+    "sourceUrl": "https://archive.budget.gov.au/2023-24/bp1/download/bp1_2023-24.pdf",
+    "values": {
+     "2022-23": 887,
+     "2023-24": 923,
+     "2024-25": 958,
+     "2025-26": 1015,
+     "2026-27": 1067
+    }
+   },
+   {
+    "name": "MYEFO 2023-24",
+    "month": "2023-12",
+    "sourceUrl": "https://archive.budget.gov.au/2023-24/myefo/download/myefo2023-24.pdf",
+    "values": {
+     "2023-24": 909,
+     "2024-25": 934,
+     "2025-26": 1007,
+     "2026-27": 1058
+    }
+   },
+   {
+    "name": "Budget 2024-25",
+    "month": "2024-05",
+    "sourceUrl": "https://archive.budget.gov.au/2024-25/bp1/download/bp1_bs-7.pdf",
+    "values": {
+     "2023-24": 904,
+     "2024-25": 934,
+     "2025-26": 1007,
+     "2026-27": 1064,
+     "2027-28": 1112
+    }
+   },
+   {
+    "name": "MYEFO 2024-25",
+    "month": "2024-12",
+    "sourceUrl": "https://archive.budget.gov.au/2024-25/myefo/download/myefo2024-25.pdf",
+    "values": {
+     "2024-25": 940,
+     "2025-26": 1028,
+     "2026-27": 1100,
+     "2027-28": 1161
+    }
+   },
+   {
+    "name": "Budget 2025-26",
+    "month": "2025-03",
+    "sourceUrl": "https://archive.budget.gov.au/2025-26/bp1/download/bp1_2025-26.pdf",
+    "values": {
+     "2024-25": 940,
+     "2025-26": 1022,
+     "2026-27": 1092,
+     "2027-28": 1161,
+     "2028-29": 1223
+    }
+   },
+   {
+    "name": "MYEFO 2025-26",
+    "month": "2025-12",
+    "sourceUrl": "https://archive.budget.gov.au/2025-26/myefo/download/myefo-2025-26.pdf",
+    "values": {
+     "2025-26": 993,
+     "2026-27": 1069,
+     "2027-28": 1142,
+     "2028-29": 1213
+    }
+   },
+   {
+    "name": "Budget 2026-27",
+    "month": "2026-05",
+    "sourceUrl": "https://budget.gov.au/content/bp1/download/bp1_bs-7.pdf",
+    "values": {
+     "2025-26": 982,
+     "2026-27": 1051,
+     "2027-28": 1120,
+     "2028-29": 1193,
+     "2029-30": 1249
+    }
+   },
+   {
+    "name": "MYEFO 2026-27",
+    "month": "2026-12",
+    "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+    "values": {
+     "2026-27": 1026,
+     "2027-28": 1115,
+     "2028-29": 1208,
+     "2029-30": 1268
+    }
+   }
+  ]
+ },
+ "newBorrowing": {
+  "label": "Average interest rate assumed on new Treasury Bonds",
+  "value": 5.0,
+  "unit": "%",
+  "asAt": "2026-27 to 2029-30",
+  "definition": "The assumed weighted average cost of borrowing for future issuance of Treasury Bonds over the forward estimates.",
+  "source": "MYEFO 2026-27, Part 4: Debt Statement",
+  "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+  "lastChecked": "2027-01-02"
+ },
+ "super": {
+  "liability": {
+   "label": "Superannuation liability",
+   "value": 309912000000,
+   "unit": "AUD",
+   "asAt": "2026-06-30",
+   "definition": "What the federal government expects to owe current and former public servants and defence force members for defined benefit super, in today's dollars, valued at long-term government bond rates on 30 June 2026 (between 4.6% and 5.4%).",
+   "source": "Final Budget Outcome 2025-26, Note 17",
+   "sourceUrl": "https://archive.budget.gov.au/2025-26/fbo/download/00_fbo_2025-26.pdf",
+   "lastChecked": "2027-01-02"
+  },
+  "liabilityBudgetBasis": {
+   "label": "Superannuation liability, budget method",
+   "value": 329905000000,
+   "unit": "AUD",
+   "asAt": "2027-06-30",
+   "definition": "The same liability as estimated for 30 June 2027, valued at a fixed 5.0%, the long-term rate used in budget documents.",
+   "source": "MYEFO 2026-27, Part 7, Note 17",
+   "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+   "lastChecked": "2027-01-02"
+  },
+  "futureFund": {
+   "label": "Future Fund",
+   "value": 289700000000,
+   "unit": "AUD",
+   "asAt": "2026-06-30",
+   "definition": "Financial assets of the Future Fund. Other government investment funds are not included.",
+   "source": "2026 Intergenerational Report, Chapter 14",
+   "sourceUrl": "https://treasury.gov.au/publication/2026-intergenerational-report",
+   "lastChecked": "2027-01-02"
+  }
+ },
+ "rating": {
+  "text": "Australia is one of only nine countries with a AAA credit rating from all three major ratings agencies",
+  "asAt": "2026-12",
+  "source": "MYEFO 2026-27, Part 3",
+  "sourceUrl": "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
+  "lastChecked": "2027-01-02"
+ }
+}

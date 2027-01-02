@@ -77,7 +77,7 @@ jobs:
           - IMF DataMapper ($release): step result $IMF_OUTCOME. If the IMF has published a new World Economic Outlook, update the check values in tests/imf.test.mjs.
           - Money supply: step result $MONEY_OUTCOME. If this is 'failure', some countries kept their last good figures; see the workflow log for which and why.
           - Housing (BIS house prices; RBA consumer prices, wages and money): step result $HOUSING_OUTCOME. If this is 'failure', the affected series kept their last good figures.
-          - House price links (RBA cash rate and home loan rate; BIS central bank rates and consumer prices): step result $LINKS_OUTCOME. If this is 'failure', the affected series kept their last good figures.
+          - House price links (RBA cash rate; BIS central bank rates and consumer prices): step result $LINKS_OUTCOME. If this is 'failure', the affected series kept their last good figures.
 
           Please review the changes before merging."
           if gh pr view "$branch" >/dev/null 2>&1; then

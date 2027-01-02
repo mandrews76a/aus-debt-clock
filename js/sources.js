@@ -136,6 +136,6 @@ export function renderSources(out, { federal, pop, states, fx, imf, history, spe
     out.append(el('div', { className: 'table-wrap' }, t));
     const yr = '2022';
     out.append(P(`Cross-check: annual average inflation in ${yr} from the data used here, against the IMF World Economic Outlook (PCPIPCH): ${Object.values(prices.annual).map((a) => `${a.name} ${a.bis[yr] ?? '–'}% (IMF ${a.imf[yr] ?? '–'}%)`).join('; ')}.`));
-    out.append(el('p', {}, `${prices.sources.bis.citation} BIS statistics are used under the `, link('BIS terms of permitted use', prices.sources.bis.terms), '. Australian inflation: Source: ABS; RBA.'));
+    out.append(el('p', {}, `${prices.sources.bis.citation} BIS statistics are used under the `, link('BIS terms of permitted use', prices.sources.bis.terms), `. Australian inflation: Source: ABS; RBA ${prices.generatedAt.slice(0, 4)}.`));
   }
 }

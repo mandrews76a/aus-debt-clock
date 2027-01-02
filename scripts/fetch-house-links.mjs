@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Downloads the extra figures for "What moves with house prices?" and builds data/house-links.json:
-//   - Australia: cash rate target (RBA F1.1), advertised standard variable home loan rate (RBA F5),
-//     cash rate decisions and today's target (RBA A2), consumer prices (ABS CPI from RBA G1)
+//   - Australia: cash rate target (RBA F1.1), cash rate decisions and today's target (RBA A2), consumer prices (ABS CPI from RBA G1)
 //   - other economies: central bank policy rates (BIS WS_CBPOL) and consumer prices (BIS WS_LONG_CPI)
 // House prices come from data/housing.json and money supply from data/money-prices.json.
 //
@@ -36,7 +35,6 @@ const RBA = 'https://www.rba.gov.au/statistics/tables/csv';
 export const URLS = {
   rbaA2: `${RBA}/a2-data.csv`,
   rbaF11: `${RBA}/f1.1-data.csv`,
-  rbaF5: `${RBA}/f5-data.csv`,
   rbaG1: `${RBA}/g1-data.csv`,
   bisCbpol: 'https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip',
   bisCpi: 'https://data.bis.org/static/bulk/WS_LONG_CPI_csv_flat.zip',
@@ -45,12 +43,16 @@ export const URLS = {
 };
 
 const SOURCES = {
-  rba: { name: 'Reserve Bank of Australia statistical tables A2, F1.1, F5 and G1', url: 'https://www.rba.gov.au/statistics/tables/', terms: 'https://www.rba.gov.au/copyright/', credit: 'Source: RBA (Table F5 uses Canstar data); ABS.' },
+  rba: { name: 'Reserve Bank of Australia statistical tables A2, F1.1 and G1', url: 'https://www.rba.gov.au/statistics/tables/', terms: 'https://www.rba.gov.au/copyright/', credit: `Source: RBA ${today.slice(0, 4)}; ABS.` },
   bisCbpol: { name: 'BIS, Central bank policy rates (dataset WS_CBPOL)', url: 'https://data.bis.org/topics/CBPOL', terms: 'https://data.bis.org/help/legal', credit: 'Source: Bank for International Settlements (BIS), Central bank policy rates; national sources.' },
   bisCpi: { name: 'BIS, Consumer prices (dataset WS_LONG_CPI)', url: 'https://data.bis.org/topics/CPI', terms: 'https://data.bis.org/help/legal', credit: 'Sources: National sources; BIS long consumer prices database, www.bis.org/statistics/cp.htm.' },
   imf: { name: 'IMF, Public Finances in Modern History Database (indicators d and exp)', url: 'https://www.imf.org/external/datamapper/datasets/FPP', terms: 'https://www.imf.org/en/About/copyright-and-terms', credit: 'Source: International Monetary Fund, Public Finances in Modern History Database.' },
   ecb: { name: 'European Central Bank, Joining the euro area', url: 'https://www.ecb.europa.eu/euro/intro/html/index.en.html' },
 };
+
+// RBA Table F5 gives its source as "CANSTAR data; RBA". The RBA's copyright notice (section 2) says such material may not be
+// published without the third party's consent, so the rate is not downloaded or stored. See UPDATING.md to restore it.
+const HOME_LOAN = { status: 'unavailable', name: 'Advertised standard variable home loan rate (banks, owner-occupiers)', reason: "The advertised home loan rate uses data owned by Canstar, and this site does not have Canstar's permission to show it." };
 
 const from1970 = (m) => Object.fromEntries(Object.entries(m).filter(([q]) => q >= FIRST_QUARTER));
 const lastOf = (s) => {
@@ -62,28 +64,21 @@ const lastOf = (s) => {
 
 async function buildAustralia() {
   const f11 = parseRba(await get('rba-f1.1.csv', URLS.rbaF11));
-  const f5 = parseRba(await get('rba-f5.csv', URLS.rbaF5));
   const a2text = await get('rba-a2.csv', URLS.rbaA2);
   const a2 = parseRbaA2(a2text);
   const pub = /Publication date,(\d{2}-[A-Za-z]{3}-\d{4})/.exec(a2text)?.[1] ?? null;
   const g1 = parseRba(await get('rba-g1.csv', URLS.rbaG1));
-  for (const [t, id, unit] of [[f11, 'FIRMMCRT', /^Per cent/], [f5, 'FILRHLBVS', /^Per cent/], [g1, 'GCPIAG', /^Index/]]) {
+  for (const [t, id, unit] of [[f11, 'FIRMMCRT', /^Per cent/], [g1, 'GCPIAG', /^Index/]]) {
     if (!t.meta[id]) throw new Error(`RBA: series ${id} not found`);
     if (!unit.test(t.meta[id].units || '')) throw new Error(`RBA ${id}: unexpected units "${t.meta[id].units}"`);
   }
   if (!/Cash Rate Target/i.test(f11.meta.FIRMMCRT.title)) throw new Error(`RBA F1.1 FIRMMCRT is "${f11.meta.FIRMMCRT.title}"`);
-  if (!/Housing loans; Banks; Variable; Standard; Owner-occupier/.test(f5.meta.FILRHLBVS.title)) throw new Error(`RBA F5 FILRHLBVS is "${f5.meta.FILRHLBVS.title}"`);
   const last = a2.at(-1);
   return {
     cash: {
       name: 'Cash rate target', series: 'RBA F1.1 FIRMMCRT', units: 'Per cent',
       method: 'Average of the three monthly averages in each quarter. The Reserve Bank has set a cash rate target since August 1990, so the series starts in the first full quarter after that.',
       ...toSeries(monthlyToQuarterly(f11.data.FIRMMCRT)),
-    },
-    homeLoan: {
-      name: 'Advertised standard variable home loan rate (banks, owner-occupiers)', series: 'RBA F5 FILRHLBVS', units: 'Per cent per year',
-      method: 'Average of the three monthly figures in each quarter. This is the rate banks advertise; many borrowers pay less. It is never joined to RBA Table F6 (rates actually paid), which starts only in 2019.',
-      ...toSeries(from1970(monthlyToQuarterly(f5.data.FILRHLBVS))),
     },
     decisions: a2.filter((d) => d.date >= '1990-01-01'),
     today: { rate: last.rate, since: last.date, published: pub },
@@ -210,7 +205,7 @@ async function main() {
   const P = prevFile?.australia;
   const australia = {
     cash: choose('AU cash rate', au?.cash, P?.cash, rateErrors, problems),
-    homeLoan: choose('AU home loan rate', au?.homeLoan, P?.homeLoan, rateErrors, problems),
+    homeLoan: HOME_LOAN,
     decisions: au?.decisions ?? P?.decisions,
     today: au?.today ?? (P?.today ? { ...P.today, stale: true } : null),
     cpi: choose('AU inflation', au?.cpi, P?.cpi, inflationErrors, problems),

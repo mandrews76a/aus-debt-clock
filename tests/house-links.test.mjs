@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rbaYear } from '../js/format.js';
 import fs from 'node:fs';
 import * as H from '../js/house-links.js';
 import { addQuarters } from '../js/link.js';
@@ -162,7 +163,7 @@ test('no projection or estimate enters a calculation: every series ends at or be
   const gen = real.links.generatedAt;
   const genQ = `${gen.slice(0, 4)}-Q${Math.ceil(Number(gen.slice(5, 7)) / 3)}`;
   const lastQ = (s) => addQuarters(s.first, s.values.length - 1);
-  for (const s of [real.links.australia.cash, real.links.australia.homeLoan, real.links.australia.cpi, ...Object.values(real.links.rates), ...Object.values(real.links.inflation)]) {
+  for (const s of [real.links.australia.cash, real.links.australia.cpi, ...Object.values(real.links.rates), ...Object.values(real.links.inflation)]) {
     assert.ok(lastQ(s) < genQ, `${s.series} ends ${lastQ(s)}`);
   }
   assert.ok(!JSON.stringify(real.links).includes('"projected"'));
@@ -535,4 +536,26 @@ test('comparison rows carry the IMF series they describe, Australia included', (
   const au = H.compareRows(real, ['G7'], { measure: 'debt' }).rows[0];
   assert.equal(au.code, 'AU');
   assert.ok(Object.keys(au.m.x).every((k) => k.endsWith('-Q4')));
+});
+
+test('advertised home loan rate: no Canstar figures are stored, and old links say it is unavailable', () => {
+  const h = real.links.australia.homeLoan;
+  assert.equal(h.status, 'unavailable');
+  assert.ok(!('values' in h));
+  for (const f of fs.readdirSync(new URL('../data/', import.meta.url))) assert.doesNotMatch(fs.readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'), /FILRHLBVS/, f);
+  const s = H.parseLinkState('?lr=homeLoan', real);
+  assert.deepEqual([s.rate, s.country, s.notice], ['homeLoan', 'AU', null]);
+  const res = H.analyse(real, 'AU', s);
+  assert.equal(res.available, false);
+  assert.match(H.finding(real, res, s).text, /Data unavailable\. The advertised home loan rate uses data owned by Canstar/);
+  assert.equal(H.hasMeasure(real, 'AU', 'rates', { rate: 'cash' }), true);
+});
+
+test('Reserve Bank credits give the year', () => {
+  assert.equal(rbaYear('RBA H5 GLFSURSA (ABS); RBA Table G1', '2026-12-30'), 'RBA 2026, H5 GLFSURSA (ABS); RBA 2026, Table G1');
+  assert.equal(rbaYear('the RBA says', '2026-12-30'), 'the RBA says');
+  for (const f of ['building', 'business', 'economy', 'house-links', 'households', 'trade']) {
+    const d = JSON.parse(fs.readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
+    assert.match(d.sources.rba.credit, /^Source: RBA 20\d\d; /, f);
+  }
 });

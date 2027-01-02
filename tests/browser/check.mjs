@@ -1079,9 +1079,23 @@ async function togetherChecks() {
   const labels = await page.evaluate(() => [...document.querySelectorAll('#lk-delays button')].map((b) => b.textContent).join('|'));
   labels === 'Same year|1 year|2 years' && (await text('lk-notice')).includes('delay is now 1 year') ? pass('links: yearly pair uses yearly delays and says so') : fail(`links yearly: ${labels} "${await text('lk-notice')}"`);
   // A country without the measure falls back to Australia with a notice.
-  await page.goto(BASE + 'links.html?xa=homeLoan&xb=unemployment&xc=US&xd=0&xz=wages&xs=JP');
+  await page.goto(BASE + 'links.html?xa=wages&xb=unemployment&xc=US&xd=0&xz=cash&xs=JP');
   await page.waitForFunction(READY['links.html']);
-  (await page.inputValue('#lk-country')) === 'AU' && (await text('lk-notice')).includes('Australia is shown instead') && (await page.inputValue('#lc-control')) === 'wages' && (await text('lw-finding')).includes('for Australia only') ? pass('links: address settings, and a country without figures, are handled') : fail(`links address: ${await text('lk-notice')} | ${await text('lw-finding')}`);
+  (await page.inputValue('#lk-country')) === 'AU' && (await text('lk-notice')).includes('Australia is shown instead') && (await page.inputValue('#lc-control')) === 'cash' && (await text('lw-finding')).includes('for Australia only') ? pass('links: address settings, and a country without figures, are handled') : fail(`links address: ${await text('lk-notice')} | ${await text('lw-finding')}`);
+  // The home loan rate is hidden until Canstar agrees; old links still open and say so.
+  const offered = () => page.evaluate(() => !!document.querySelector('#lk-a option[value="homeLoan"]'));
+  const before = await offered();
+  await page.goto(BASE + 'links.html?xa=homeLoan&xb=unemployment');
+  await page.waitForFunction(() => document.getElementById('lk-finding').textContent.startsWith('Data unavailable'), null, { timeout: 5000 }).catch(() => {});
+  !before && (await offered()) && (await text('lk-finding')).includes('Canstar') && !(await page.evaluate(() => document.querySelector('#pair .chart-box svg'))) ? pass('links: old home loan rate link says data unavailable') : fail(`links home loan: ${before} ${await text('lk-finding')}`);
+  await page.goto(BASE + 'rates.html');
+  await page.waitForFunction(READY['rates.html']);
+  (await text('rt-loan-status')).startsWith('Data unavailable') && (await page.locator('#rt-lines button').count()) === 2 && !(await text('rt-table')).includes('home loan') ? pass('rates: home loan rate marked unavailable, two lines left') : fail(`rates home loan: ${await text('rt-loan-status')}`);
+  await page.goto(BASE + 'housing.html?lr=homeLoan');
+  await page.waitForFunction(() => document.getElementById('hl-finding').textContent.includes('Canstar'), null, { timeout: 5000 }).catch(() => {});
+  const old = [await text('hl-finding'), await page.isVisible('#hl-rate-row') && !(await page.isVisible('#hl-notice')) && (await page.evaluate(() => document.querySelector('#hl-country option:checked').textContent)) === 'Australia'];
+  await page.click('#hl-rate button:first-child');
+  old[0].includes('Data unavailable') && old[1] && !(await page.isVisible('#hl-rate-row')) && (await page.locator('#hl-chart-measure svg').count()) === 1 ? pass('housing: old home loan rate link says data unavailable, and the cash rate is one tap away') : fail(`housing home loan: ${old}`);
   // Another country works all the way through.
   await page.goto(BASE + 'links.html?xc=US');
   await page.waitForFunction(READY['links.html']);

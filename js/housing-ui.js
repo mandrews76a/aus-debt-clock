@@ -8,7 +8,7 @@ import { housingFinding, housingCompareFinding, growthWords } from './findings.j
 import { renderLineChart, onResize } from './linechart.js';
 import { initPicker } from './picker.js';
 import { mergeQuery, HOUSING_KEYS, HOUSING_PAGE_KEYS } from './url.js';
-import { pct, aud, dateLabel } from './format.js';
+import { pct, aud, dateLabel, rbaYear } from './format.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -95,14 +95,14 @@ export function initHousing({ housing, coverage }) {
   $('hp-methods').replaceChildren(
     ...LINES.map((k) => {
       const L = au.lines[k];
-      return el('li', {}, el('strong', { textContent: `${L.name}: ` }), `${L.source} (${L.series}; ${L.units}). Covers: ${L.coverage} ${L.method} Latest: ${quarterLabel(L.latest)}. Downloaded ${dateLabel(L.retrieved)}.`);
+      return el('li', {}, el('strong', { textContent: `${L.name}: ` }), `${L.source} (${rbaYear(L.series, L.retrieved)}; ${L.units}). Covers: ${L.coverage} ${L.method} Latest: ${quarterLabel(L.latest)}. Downloaded ${dateLabel(L.retrieved)}.`);
     }),
   );
   $('hp-breaks').replaceChildren(...au.breaks.map((b) => el('li', { textContent: `${quarterLabel(b.quarter)}: ${b.label}. ${b.detail}` })));
   $('hp-source').replaceChildren(
     `${housing.sources.bis.credit} BIS figures may be reused if the BIS is credited; this site is not endorsed by the BIS (`,
     el('a', { href: housing.sources.bis.terms, textContent: 'BIS terms of use' }),
-    '). Consumer prices and wages: ABS, from RBA Tables G1 and H4. Money supply: RBA Table D1.',
+    rbaYear('). Consumer prices and wages: ABS, from RBA Tables G1 and H4. Money supply: RBA Table D1.', housing.generatedAt),
   );
   const stale = LINES.filter((k) => au.lines[k].stale);
   if (stale.length) {

@@ -46,7 +46,7 @@ await updateFile({
   outFile,
   note: 'Quarterly series: { first, values } with one value per quarter from "first" (null = gap); ended = last quarter of a series that has stopped. currentAccount: % of GDP, seasonally adjusted. currency: real effective exchange rate, broad basket of 64 economies, index; a rise means the currency buys more abroad, allowing for prices.',
   sources: {
-    rba: { name: 'Reserve Bank of Australia statistical tables I1 and H1 (ABS figures)', url: 'https://www.rba.gov.au/statistics/tables/', terms: 'https://www.rba.gov.au/copyright/', credit: 'Source: RBA; ABS.' },
+    rba: { name: 'Reserve Bank of Australia statistical tables I1 and H1 (ABS figures)', url: 'https://www.rba.gov.au/statistics/tables/', terms: 'https://www.rba.gov.au/copyright/', credit: `Source: RBA ${new Date().getUTCFullYear()}; ABS.` },
     dollar: bisSource('US dollar exchange rates', 'WS_XRU', 'XRU'),
     currency: bisSource('Effective exchange rates', 'WS_EER', 'EER'),
     currentAccount: oecdSource('Balance of payments (current account)', BOP, 'OECD.SDD.TPS'),

@@ -328,3 +328,9 @@ Decisions: phone menu is Home, Debt, Housing, Links and More, with an "Economy" 
 - 268 unit tests and 416 browser checks pass; every existing figure compared with `main` matches.
 - Every stored forecast was found again in the text of its source document, and bond totals by year matched a second way of reading the AOFM files.
 - Removed before approval: two explainer sentences that stated a cause or a fact with no official source.
+
+## Advertised home loan rate hidden (2 Jan 2027)
+- [x] Figures removed from the pages, `data/house-links.json` and the monthly download; old links say "Data unavailable"
+- [x] Reserve Bank credits give the year, as its copyright notice asks
+- [x] All tests, then screenshots for approval
+- [ ] Canstar's answer (site owner to email); restore or replace the rate after that (see `UPDATING.md`, "Still to verify", point 6)

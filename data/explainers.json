@@ -494,8 +494,8 @@
     "hl-homeloan": {
       "title": "Advertised home loan rate",
       "short": "The standard variable rate big banks advertise. Many borrowers pay less.",
-      "what": "The standard variable rate big banks advertise for owner-occupier home loans.",
-      "contains": "One rate a month since 1959.",
+      "what": "The rate big banks advertise for owner-occupier home loans.",
+      "contains": "One rate a month since 1959. Not shown here for now.",
       "goodFor": "A long record of what home loans cost on paper.",
       "notTell": "What most borrowers actually pay. Many get a discount, and many have fixed rates.",
       "risesFalls": "It usually moves with the cash rate, though banks can change it at other times.",
@@ -854,7 +854,7 @@
       "body": [
         "The cash rate is what banks charge each other for overnight loans. It strongly influences other rates but doesn't set them.",
         "Banks also pay for deposits and longer-term borrowing, allow for loans that aren't repaid, and earn a profit. Competition matters too, so the gap changes over time.",
-        "The line here is the rate banks advertise. Many borrowers pay less."
+        "Banks advertise a standard rate, but many borrowers pay less."
       ],
       "link": {
         "text": "RBA, The Transmission of Monetary Policy",

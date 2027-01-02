@@ -1,7 +1,7 @@
 // The list of every source used on the site, with the date each was last checked (Explained page).
 import { dateLabel } from './format.js';
 
-export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing, links, payments, coverage, economy, households, budget, taxSpending, trade, building, business, living, life }) {
+export function sourcesList(ul, { federal, population: popData, states: statesData, fx, imf, money, prices, housing, links, payments, coverage, economy, households, budget, taxSpending, trade, building, business, living, life, detail, borrowing, ageing }) {
   const add = (text, url, checked) => {
     const li = document.createElement('li');
     const a = document.createElement('a');
@@ -39,6 +39,15 @@ export function sourcesList(ul, { federal, population: popData, states: statesDa
     add(`${households.sources.dashboard.name}: household income, saving and debt`, households.sources.dashboard.url, households.generatedAt);
     add(`${households.sources.output.name}: country comparisons`, households.sources.output.url, households.generatedAt);
   }
+  if (economy?.more?.youth) add(`${economy.more.youth.name}, Australia: ${economy.more.youth.series}`, economy.sources.unemployment.url, economy.more.youth.retrieved);
+  if (detail) {
+    add(`Gross debt each year and interest paid: ${detail.years.source}`, detail.years.sourceUrl, detail.years.lastChecked);
+    for (const u of detail.forecasts.updates) add(`Gross debt forecasts: ${u.note ? 'PEFO 2022, as quoted in MYEFO 2026-27' : u.name}`, u.sourceUrl, detail.forecasts.lastChecked);
+    for (const f of [...Object.values(detail.super), detail.newBorrowing]) add(`${f.label}: ${f.source}`, f.sourceUrl, f.lastChecked);
+    add(`Credit rating: ${detail.rating.source}`, detail.rating.sourceUrl, detail.rating.lastChecked);
+  }
+  if (borrowing) for (const [k, t] of [['bonds', 'Bonds maturing each year'], ['cost', 'Average interest rate on federal debt'], ['gdp', 'Growth in the economy, by financial year']]) add(`${t}: ${borrowing[k].source}`, borrowing[k].sourceUrl, borrowing[k].lastChecked);
+  if (ageing) add(`Ageing, health, aged care and NDIS projections: ${ageing.source}`, ageing.sourceUrl, ageing.lastChecked);
   if (budget) add(`Federal receipts, payments and tax: ${budget.source}`, budget.sourceUrl, budget.lastChecked);
   if (taxSpending) for (const s of Object.values(taxSpending.sources)) add(`${s.name}: country comparisons`, s.url, taxSpending.generatedAt);
   if (trade) {

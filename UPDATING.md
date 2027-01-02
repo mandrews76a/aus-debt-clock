@@ -114,6 +114,24 @@ Credit: "Sources: National sources; BIS long consumer prices database, www.bis.o
 - The RBA's code for growth per person, `GGDPCVGDPFY`, looks like a farm series. Its title and description say per capita, and a test checks it against the OECD's figure.
 - Chile's income jumped 46% in the September quarter 2020 because people could withdraw pension savings early. The jump limit allows for it.
 
+### Youth unemployment and underemployment (`more` in the same file)
+- `more.youth`: OECD monthly rate for Australians aged 15 to 24, seasonally adjusted. On 2 Jan 2027 the OECD's server answered the request for the full history with a check for human visitors, so only August to November 2026 are stored. The page shows a table until there are 24 months, then a chart. Do not try to get around the check.
+- `more.underemployment`: unavailable until the ABS site is back (4 January 2027). Check the ABS terms and definition before adding it.
+
+## Automated: federal borrowing (`data/borrowing.json`)
+- `node scripts/fetch-borrowing.mjs` (or `npm run update:borrowing`). The Action `.github/workflows/borrowing-monthly.yml` runs it on the 12th of each month and opens a pull request if anything changed.
+- **Bonds by maturity date and the average interest rate:** AOFM data hub. File addresses change, so they are read from the hub page. The bonds in each spreadsheet must add up to its own total.
+- **Growth in the economy:** RBA Table H1, nominal GDP, whole financial years. For 2025-26 this gives 5.5%; MYEFO 2026-27 says 5.4%. The gap comes from using the seasonally adjusted quarters.
+
+## Manual: federal debt in detail (`data/debt-detail.json`)
+- **After each Budget and MYEFO:** add an entry to `forecasts.updates` with gross debt at the end of each year, from the Debt Statement table "Estimates of AGS on issue subject to the Treasurer's Direction" (face value, end of year). Then update `years.rows` from Table E.5, `newBorrowing` and `rating` (quote the document exactly; the agencies' own pages may not be copied).
+- **After each Final Budget Outcome (September):** update the last actual year, and `super.liability` (Note 17).
+- When a new Budget comes out, the previous one moves from `budget.gov.au` to `archive.budget.gov.au`. Update the old links.
+- The 2022 PEFO did not print a figure for 30 June 2027. The one shown is quoted in MYEFO 2026-27, Part 4.
+
+## Manual: ageing (`data/ageing.json`)
+From the chart data of the 2026 Intergenerational Report (charts 4.3, 12.9, 12.15 and 12.17). Replace it when Treasury publishes the next report.
+
 ## Tax and spending (`data/budget.json`, `data/tax-spending.json`)
 - **Federal figures, by hand, after each Budget and MYEFO:** save the pages holding the cash receipts table (MYEFO Table 3.6) and Tables E.1, E.2 and E.3 as text, with their titles, then run `node scripts/update-budget.mjs <tables.txt> "MYEFO 2026-27" <pdf url>`. It stops if the tables do not add up, disagree, or change a past year by more than 1% of GDP. Update `data/spending.json` and `data/federal-payments.json` from the same document: the tests check they show the same year. Then change the document name in the "Tax and spending" sources on `explained.html`.
 - Money in and out is on a cash basis. Spending by area (Appendix B) is on an accrual basis, so the totals differ a little.
@@ -163,7 +181,7 @@ Nothing here needs updating with new figures.
 Every figure on the page has a one-sentence explainer and an expanded one (under 120 words). The money-and-prices questions (`mp-…`) use short paragraphs (`body`) instead of the fixed headings. The tests fail if one is missing or too long. Debt explainers take their official definition from the data files (`officialFrom`), so update the definition there, not here. Keep the wording at about a reading age of 12, with no predictions, advice or opinion.
 
 ## Manual: AOFM and budget figures
-No reliable machine-readable source is available. The AOFM website and the ACT and NT Treasury sites block automated downloads, and budget papers are PDFs. Update these by hand.
+The ACT and NT Treasury sites block automated downloads, and budget papers are PDFs, so these are updated by hand. The AOFM's bond tables are downloaded automatically (see "Federal borrowing"), but they count a little more than the gross debt figure, so that stays a manual entry.
 
 | What | File / key | Where to find it | When |
 |---|---|---|---|

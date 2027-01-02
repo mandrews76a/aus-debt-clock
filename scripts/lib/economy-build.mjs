@@ -156,6 +156,24 @@ export function seriesErrors(key, kind, s, prev, { minQuarters = 20 } = {}) {
   return errs;
 }
 
+/** A monthly series { first: "1978-02", values }: range, jumps in one month, revisions and end month. */
+export function monthlyErrors(key, s, prev, { min, max, maxMove, maxRevision, minMonths = 120 }) {
+  const errs = [];
+  const month = (x, i) => { const t = Number(x.first.slice(0, 4)) * 12 + Number(x.first.slice(5)) - 1 + i; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`; };
+  if ((s?.values ?? []).filter((v) => v != null).length < minMonths) return [`${key}: fewer than ${minMonths} months`];
+  s.values.forEach((v, i, a) => {
+    if (v == null) return;
+    if (v < min || v > max) errs.push(`${key} ${month(s, i)} = ${v} is outside ${min}..${max}`);
+    if (i && a[i - 1] != null && Math.abs(v - a[i - 1]) > maxMove) errs.push(`${key} ${month(s, i)}: moved from ${a[i - 1]} to ${v} in one month`);
+  });
+  if (prev?.first) {
+    if (month(s, s.values.length - 1) < month(prev, prev.values.length - 1)) errs.push(`${key}: ends earlier than the last good file`);
+    const now = new Map(s.values.map((v, i) => [month(s, i), v]));
+    prev.values.forEach((v, i) => { const n = now.get(month(prev, i)); if (v != null && n != null && Math.abs(v - n) > maxRevision) errs.push(`${key} ${month(prev, i)} revised from ${v} to ${n}`); });
+  }
+  return errs;
+}
+
 // Current prices move with export prices: Norway's rose 37% in 2022 with the price of oil and gas.
 const MAX_YEAR_MOVE = { current: 0.45, constant: 0.3 };
 /** Output per hour in US dollars, yearly: { current, constant }. */

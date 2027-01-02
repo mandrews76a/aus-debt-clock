@@ -20,7 +20,7 @@ import { GROUPS } from './lib/imf-build.mjs';
 import { monthlyToQuarterly, toSeries, quarterOf } from './lib/house-links-build.mjs';
 import {
   parseOecd, byArea, quarterlySeries, yearlySeries, monthlySeries, onceAQuarter, lastQuarter,
-  seriesErrors, levelErrors, disagreements, OECD_GROUPS,
+  seriesErrors, monthlyErrors, levelErrors, disagreements, OECD_GROUPS,
 } from './lib/economy-build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,6 +65,15 @@ const FLOWS = {
     expect: { FREQ: 'M', MEASURE: 'IRLT', UNIT_MEASURE: 'PA' },
   },
 };
+
+// Australia only, each month: people aged 15 to 24.
+const YOUTH = {
+  file: 'oecd-youth-unemployment.csv', flow: 'DSD_LFS@DF_IALFS_UNE_M',
+  url: oecdUrl('OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M', 'AUS..PT_LF_SUB._Z.Y._T.Y15T24._Z.M', 1966),
+  expect: { REF_AREA: 'AUS', FREQ: 'M', MEASURE: 'UNE_LF_M', UNIT_MEASURE: 'PT_LF_SUB', ADJUSTMENT: 'Y', SEX: '_T', AGE: 'Y15T24' },
+};
+// The Reserve Bank's tables and the OECD do not publish Australia's underemployment rate. Fill this in when the ABS site is back.
+const UNDEREMPLOYMENT = { status: 'unavailable', reason: 'The Australian Bureau of Statistics publishes this figure, and its website is closed until 4 January 2027.' };
 
 const oecdSource = (name, page) => ({ name: `OECD, ${name}`, url: `https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=${encodeURIComponent(page.flow)}&df[ag]=${page.agency}`, terms: 'https://www.oecd.org/en/about/terms-conditions.html', credit: `Source: OECD, ${name}.` });
 const SOURCES = {
@@ -141,6 +150,11 @@ async function buildOecd(key, iso) {
   return split(all, (a) => quarterlySeries(a));
 }
 
+async function buildYouth(iso) {
+  const all = byArea(parseOecd(await get(YOUTH.file, YOUTH.url), YOUTH), iso);
+  return { name: 'Youth unemployment rate', series: 'OECD Monthly unemployment rates, Australia, ages 15 to 24 (ABS Labour Force)', units: 'Per cent of the labour force aged 15 to 24', method: 'Seasonally adjusted.', monthly: monthlySeries(all.AU.obs), retrieved: today };
+}
+
 async function main() {
   const prev = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')) : null;
   const iso = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/lib/iso3-to-iso2.json'), 'utf8'));
@@ -172,6 +186,12 @@ async function main() {
       intl.unemployment = null;
     }
   }
+
+  let youth = await attempt('OECD youth unemployment', () => buildYouth(iso));
+  const oldYouth = prev?.more?.youth;
+  const youthErrs = youth ? monthlyErrors('youth unemployment', youth.monthly, oldYouth?.monthly, { min: 3, max: 40, maxMove: 6, maxRevision: 1.5 }) : [];
+  problems.push(...youthErrs);
+  if (!youth || youthErrs.length) youth = oldYouth ? { ...oldYouth, stale: true, lastAttempt: today } : null;
 
   const KINDS = { unemployment: 'unemployment', participation: 'participation', vacancies: 'vacancies', vacancyCount: 'count', unemployedCount: 'count', productivity: 'productivity', labourCosts: 'growth', earnings: 'growth', wages: 'growth', realGdp: 'realGdp' };
   const fresh = { ...jobs, ...prod, ...gdp };
@@ -216,14 +236,15 @@ async function main() {
   const next = {
     schemaVersion: 1,
     generatedAt: today,
-    note: 'Quarterly series: { first, values } with one value per quarter from "first" (null = gap); breaks = quarters where the source marks a new way of measuring; ended = last quarter of a series that has stopped. unemployment: % of the labour force. productivity: GDP per person employed, index. gdpGrowth: real GDP, % change over the year. bond10: long-term (about 10 years) government bond yield, %. perHour: GDP per hour worked in US dollars at purchasing power parity, yearly; current = that year\'s prices, for comparing countries in one year; constant = inflation removed, for changes over time.',
+    note: 'Quarterly series: { first, values } with one value per quarter from "first" (null = gap); breaks = quarters where the source marks a new way of measuring; ended = last quarter of a series that has stopped. unemployment: % of the labour force. productivity: GDP per person employed, index. gdpGrowth: real GDP, % change over the year. bond10: long-term (about 10 years) government bond yield, %. perHour: GDP per hour worked in US dollars at purchasing power parity, yearly; current = that year\'s prices, for comparing countries in one year; constant = inflation removed, for changes over time. more: monthly figures for Australia only; youth = unemployment among people aged 15 to 24.',
     australia,
     measures,
+    more: { youth, underemployment: UNDEREMPLOYMENT },
     areas: { countries, groups },
     sources: SOURCES,
   };
   if (prev) {
-    const strip = (d) => JSON.stringify(d, (k, v) => (['generatedAt', 'lastAttempt'].includes(k) ? undefined : v));
+    const strip = (d) => JSON.stringify(d, (k, v) => (['generatedAt', 'lastAttempt', 'retrieved'].includes(k) ? undefined : v));
     if (strip(prev) === strip(next)) {
       console.log('Economy data unchanged.');
       if (problems.length) fail(problems);

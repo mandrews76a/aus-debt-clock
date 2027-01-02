@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { serve } from '../../scripts/serve.mjs';
 
 const shots = process.argv.includes('--shots');
-const PARTS = ['layout', 'general', 'housing', 'links', 'links2', 'economy', 'together', 'households', 'government', 'life', 'pages', 'theme'];
+const PARTS = ['layout', 'general', 'housing', 'links', 'links2', 'economy', 'together', 'households', 'government', 'life', 'pages', 'theme', 'metrics'];
 const only = process.argv.find((a) => a.startsWith('--part='))?.slice(7);
 if (only && !PARTS.includes(only)) throw new Error(`Unknown part "${only}": use ${PARTS.join(', ')}`);
 const runs = (part) => !only || only === part;
@@ -37,7 +37,7 @@ const READY = {
   'money.html': () => document.getElementById('pr-verdict-head').textContent.length > 0 && document.querySelectorAll('#mc-bars .bar').length > 0,
   'housing.html': () => document.querySelector('#hp-chart svg') && document.querySelectorAll('#hw-bars .bar').length > 0 && document.querySelector('#hl-chart-house svg') && document.querySelectorAll('#hlw-rows li').length > 0,
   'links.html': () => document.querySelectorAll('#pair .chart-box svg').length === 2 && (document.querySelectorAll('#lw-bars .bar').length > 0 || document.getElementById('lw-body').hidden) && document.querySelectorAll('.lg-cell').length > 0,
-  'budget.html': () => document.querySelectorAll('.chart-box svg').length === 3 && document.querySelectorAll('#w-bars .bar').length > 0,
+  'budget.html': () => document.querySelectorAll('.chart-box svg').length === 7 && document.querySelectorAll('#w-bars .bar').length > 0,
   'trade.html': () => document.querySelectorAll('.chart-box svg').length === 4 && document.querySelectorAll('#w-bars .bar').length > 0,
   'building.html': () => document.querySelectorAll('.chart-box svg').length === 4 && document.querySelectorAll('#w-bars .bar').length > 0,
   'business.html': () => document.querySelectorAll('.chart-box svg').length === 2 && document.querySelectorAll('#w-bars .bar').length > 0,
@@ -116,6 +116,7 @@ try {
 
   if (runs('pages')) await pageChecks();
   if (runs('theme')) await themeChecks();
+  if (runs('metrics')) await metricChecks();
 } finally {
   await browser.close();
   server.close();
@@ -130,7 +131,7 @@ async function pageChecks() {
   // ----- Every page: menu, headings, focus, data loaded, links -----
   const NEEDS = {
     '': ['federal', 'population', 'states', 'imf', 'fx', 'history', 'money-prices', 'economy', 'house-links', 'households', 'budget', 'trade', 'building', 'business', 'life', 'personal-tax'],
-    'debt.html': ['federal', 'population', 'states', 'history', 'spending', 'explainers'],
+    'debt.html': ['federal', 'population', 'states', 'history', 'spending', 'debt-detail', 'borrowing', 'budget', 'explainers'],
     'world.html': ['imf', 'fx', 'federal'],
     'money.html': ['money', 'money-prices', 'imf', 'population', 'explainers'],
     'housing.html': ['housing', 'housing-coverage', 'house-links', 'money-prices', 'history', 'federal-payments', 'imf-coverage', 'explainers'],
@@ -140,11 +141,11 @@ async function pageChecks() {
     'building.html': ['building', 'explainers'],
     'business.html': ['business', 'explainers'],
     'life.html': ['life', 'explainers'],
-    'budget.html': ['budget', 'spending', 'tax-spending', 'explainers'],
+    'budget.html': ['budget', 'spending', 'tax-spending', 'debt-detail', 'borrowing', 'ageing', 'explainers'],
     'trade.html': ['trade', 'explainers'],
     'productivity.html': ['economy', 'explainers'],
     'rates.html': ['economy', 'house-links', 'explainers'],
-    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links', 'federal-payments', 'imf-coverage', 'economy', 'households', 'budget', 'tax-spending', 'trade', 'building', 'business', 'living', 'life', 'personal-tax'],
+    'explained.html': ['explainers', 'federal', 'population', 'states', 'fx', 'imf', 'history', 'spending', 'money', 'money-prices', 'housing', 'house-links', 'federal-payments', 'imf-coverage', 'economy', 'households', 'budget', 'tax-spending', 'trade', 'building', 'business', 'living', 'life', 'debt-detail', 'borrowing', 'ageing', 'personal-tax'],
   };
   const hrefs = new Set();
   for (const path of PAGES) {
@@ -476,7 +477,7 @@ async function generalChecks() {
   // Money supply section and explainers
   // Explainers on every page that has them: Debt 7; Money & prices 5 (the selected measure, plus
   // inflation, correlation, delay and the pandemic years); Explained 28 (every explainer once, open).
-  for (const [path, want] of [['debt.html', 7], ['explained.html', 125]]) {
+  for (const [path, want] of [['debt.html', 12], ['explained.html', 136]]) {
     const { ctx, page, errors } = await open(390, BASE + path);
     const r = await page.evaluate(() => ({
       hosts: document.querySelectorAll('.explainer').length,
@@ -1285,4 +1286,59 @@ async function themeChecks() {
   h.dashed === 1 && h.lines === 2 && /forecast to be [\d.]+%/.test(h.note) ? pass('home: debt chart under the clock, forecast dashed') : fail(`home chart: ${JSON.stringify(h)}`);
   h.sparks.length === 8 && h.sparks.every(Boolean) ? pass('home: eight small charts, each with its figures in words') : fail(`home small charts: ${JSON.stringify(h.sparks)}`);
   await ctx.close();
+}
+
+async function metricChecks() {
+  // ----- Debt: past forecasts, folded sections, all governments together -----
+  for (const width of [320, 390, 1280]) {
+    const { ctx, page, errors } = await open(width, BASE + 'debt.html');
+    const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    const text = (id) => page.textContent(`#${id}`);
+    const first = await text('fc-finding');
+    const bars = await page.locator('#fc-bars .bar').count();
+    await page.selectOption('#fc-year', '2020-21');
+    const past = [await text('fc-finding'), await page.locator('#fc-bars .bar.debt .lbl').textContent()];
+    /now forecast to be/.test(first) && bars > 5 && /^Gross debt was \$817 billion at 30 June 2021$/.test(past[0]) && past[1] === 'What it was'
+      ? pass(`debt ${width}px: past forecasts follow the year chosen`) : fail(`debt ${width}px forecasts: ${first} ${bars} ${past}`);
+    const folds = await page.evaluate(() => [...document.querySelectorAll('.fold')].map((d) => ({ open: d.open, h: d.querySelector('summary').getBoundingClientRect().height, text: d.querySelector('summary').textContent.trim() })));
+    folds.length === 3 && folds.every((f) => !f.open && f.h >= 44 && /\d/.test(f.text)) ? pass(`debt ${width}px: three folded sections, each showing its finding`) : fail(`debt ${width}px folds: ${JSON.stringify(folds)}`);
+    for (const id of ['change', 'maturing', 'super']) await page.locator(`#${id} > summary`).press('Enter');
+    await page.click('#ch-years button:first-child');
+    const c = await text('ch-finding');
+    /rose by \$42\.8 billion in 2025-26/.test(c) && (await page.locator('#mt-bars .bar').count()) === 13 && (await page.locator('#su-bars .bar').count()) === 2 && (await wide()) <= 0
+      ? pass(`debt ${width}px: opened by keyboard, year buttons work, nothing off the side`) : fail(`debt ${width}px opened: ${c} wide ${await wide()}`);
+    /about \$1\.03 trillion/.test(await text('cb-finding')) && /one of only nine countries/.test(await text('rating')) ? pass(`debt ${width}px: combined debt and credit rating`) : fail(`debt ${width}px combined`);
+    errors.length ? fail(`debt ${width}px errors: ${errors.join(' | ')}`) : pass(`debt ${width}px: no errors`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(390, BASE + 'debt.html#super');
+    const r = await page.evaluate(() => ({ open: document.getElementById('super').open, others: document.getElementById('change').open, top: document.getElementById('super').getBoundingClientRect().top }));
+    r.open && !r.others && r.top > -5 && r.top < 500 ? pass('a link to a folded section opens it') : fail(`folded link: ${JSON.stringify(r)}`);
+    await ctx.close();
+  }
+  // ----- Tax & spending and Jobs -----
+  {
+    const { ctx, page, errors } = await open(390, BASE + 'budget.html');
+    const r = await page.evaluate(() => ({ f: ['ip', 'ir', 'ag', 'ac'].map((k) => document.getElementById(`${k}-finding`).textContent), dashed: ['ip', 'ag', 'ac'].map((k) => document.querySelectorAll(`#${k}-chart path[stroke-dasharray]`).length), rows: document.querySelectorAll('#ip-table tbody tr').length }));
+    r.f.every((t) => /\d/.test(t)) && r.dashed.every((n) => n > 0) && r.rows === 60 && !errors.length ? pass('budget: interest and ageing charts, estimates dashed') : fail(`budget metrics: ${JSON.stringify(r)} ${errors}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page, errors } = await open(390, BASE + 'jobs.html');
+    const r = await page.evaluate(() => ({ y: document.getElementById('jy-finding').textContent, u: document.getElementById('ju-status').textContent, shown: !!document.querySelector('#jy-chart svg') || document.querySelectorAll('#jy-table tbody tr').length > 0 }));
+    /aged 15 to 24/.test(r.y) && /^Data unavailable/.test(r.u) && r.shown && !errors.length ? pass('jobs: youth unemployment shown, underemployment marked unavailable') : fail(`jobs metrics: ${JSON.stringify(r)} ${errors}`);
+    await ctx.close();
+  }
+  // ----- A missing file must leave the rest of the page working -----
+  for (const [file, path, gone, still] of [['debt-detail', 'debt.html', 'fc-finding', 'mt-finding'], ['borrowing', 'debt.html', 'mt-finding', 'fc-finding'], ['ageing', 'budget.html', 'ag-finding', 'ip-finding'], ['debt-detail', 'budget.html', 'ip-finding', 'ag-finding']]) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.route(`**/data/${file}.json*`, (r) => r.fulfill({ status: 404, body: '' }));
+    await page.goto(BASE + path);
+    await page.waitForFunction((id) => /\d/.test(document.getElementById(id).textContent), still).catch(() => {});
+    const r = await page.evaluate(([a, b]) => [a, b].map((id) => document.getElementById(id).textContent), [gone, still]);
+    /unavailable/i.test(r[0]) && /\d/.test(r[1]) ? pass(`${path} without ${file}: says unavailable, the rest still works`) : fail(`${path} without ${file}: ${r.join(' / ')}`);
+    await ctx.close();
+  }
 }

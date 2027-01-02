@@ -72,8 +72,13 @@
         <li><a href="#debt-now">Federal debt now</a></li>
         <li><a href="#per-head">Per person</a></li>
         <li><a href="#history">Over time</a></li>
+        <li><a href="#forecasts">Past forecasts</a></li>
+        <li><a href="#change">What changed debt</a></li>
+        <li><a href="#maturing">Bonds to repay</a></li>
+        <li><a href="#super">Public service super</a></li>
         <li><a href="#spending">Interest and spending</a></li>
         <li><a href="#states">States and territories</a></li>
+        <li><a href="#combined">All governments</a></li>
       </ul>
     </nav>
 
@@ -166,6 +171,60 @@
       </details>
     </section>
 
+    <!-- ===== Past forecasts ===== -->
+    <section class="sec" id="forecasts" aria-labelledby="fc-finding">
+      <p class="sec-label">Past forecasts</p>
+      <h2 class="finding" id="fc-finding" aria-live="polite">How have debt forecasts changed?</h2>
+      <p class="summary" id="fc-finding-detail"></p>
+      <div data-explainer="debt-forecasts"></div>
+      <label class="field" for="fc-year">Debt at <select id="fc-year"></select></label>
+      <h3 class="chart-title" id="fc-heading"></h3>
+      <div class="bars" id="fc-bars"></div>
+      <p class="small-note" id="fc-note"></p>
+      <details class="dets">
+        <summary>Details and sources</summary>
+        <p id="fc-source"></p>
+        <h3>Every forecast since 2017</h3>
+        <div class="table-wrap" id="fc-table"></div>
+      </details>
+    </section>
+
+    <!-- ===== More about federal debt: folded ===== -->
+    <section class="sec" id="more" aria-labelledby="f-more">
+      <p class="sec-label">More about federal debt</p>
+      <h2 class="finding" id="f-more">What changes debt, and when must it be repaid?</h2>
+      <details class="fold" id="change">
+        <summary><span id="ch-finding">What changed federal debt this year?</span></summary>
+        <p class="summary" id="ch-finding-detail"></p>
+        <div data-explainer="debt-change"></div>
+        <div class="seg" role="group" aria-label="Year" id="ch-years"></div>
+        <h3 class="chart-title" id="ch-heading"></h3>
+        <div class="bars" id="ch-bars"></div>
+        <p id="ch-total"></p>
+        <p class="small-note">A plus sign adds to debt and a minus sign reduces it. "Everything else" is calculated by this site: the change in debt minus the other two. Estimates of debt are rounded to the nearest $1 billion.</p>
+        <p class="small-note" id="ch-source"></p>
+      </details>
+      <details class="fold" id="maturing">
+        <summary><span id="mt-finding">When do government bonds have to be repaid?</span></summary>
+        <p class="summary" id="mt-finding-detail"></p>
+        <div data-explainer="debt-maturing"></div>
+        <h3 class="chart-title" id="mt-heading"></h3>
+        <div class="bars" id="mt-bars"></div>
+        <p class="small-note" id="mt-notes"></p>
+        <div class="table-wrap" id="mt-table"></div>
+        <p class="small-note" id="mt-source"></p>
+      </details>
+      <details class="fold" id="super">
+        <summary><span id="su-finding">What does the government owe for public service super?</span></summary>
+        <p class="summary" id="su-finding-detail"></p>
+        <div data-explainer="unfunded-super"></div>
+        <h3 class="chart-title">Super owed, and the fund set up to help pay it</h3>
+        <div class="bars" id="su-bars"></div>
+        <p class="small-note" id="su-rate"></p>
+        <p class="small-note" id="su-source"></p>
+      </details>
+    </section>
+
     <!-- ===== Interest vs spending ===== -->
     <section class="sec" id="spending" aria-labelledby="f-spend">
       <p class="sec-label">Interest and spending</p>
@@ -179,6 +238,8 @@
       </div>
       <h3 class="chart-title" id="spending-heading">Interest compared with major federal spending areas</h3>
       <div class="bars" id="spending-bars"></div>
+      <p class="small-note" id="rating"></p>
+      <p class="house-link"><a class="compare-link" href="budget.html#interest-cost">See interest for every $100 the government receives</a></p>
       <p class="house-link"><a class="compare-link" id="spending-house-link" href="housing.html?lm=spending#hl-main">Compare with house prices</a> <span class="small-note">Opens "What moves with house prices?" with government spending. It uses total federal payments as a share of the economy (MYEFO), not interest alone, and compares the change each financial year.</span></p>
       <details class="dets">
         <summary>Details and sources</summary>
@@ -200,6 +261,13 @@
         <p id="state-basis"></p>
         <p id="state-sources"></p>
       </details>
+      <div id="combined">
+        <h3 class="sub-title" id="cb-finding">What do all governments owe together?</h3>
+        <p id="cb-detail"></p>
+        <div data-explainer="combined-debt"></div>
+        <div class="bars" id="cb-bars"></div>
+        <p class="small-note">This total is approximate. It is calculated by this site, and each government counts net debt a little differently. Tasmania's figure includes leases and some long-term service contracts. The ACT's leaves out investments held for super. Councils and government-owned businesses are not included.</p>
+      </div>
     </section>
   </main>
 
